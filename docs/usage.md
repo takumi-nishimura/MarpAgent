@@ -268,6 +268,20 @@ and `endLine`, `renderedSlide`, `sectionId`, `page`, and `hidden`. A visible
 unnumbered cover has a rendered position and a null page. A hidden slide
 has null values for both. The command writes the map to standard output.
 
+To review a deck's headings and figure descriptions in sequence, run
+`marpx decks/example/slide.md --reading-map` or add `--format json`.
+Each visible slide retains its slide-map identity and source lines. The
+`heading` field gives the first heading in the rendered markup, with inline
+math represented as TeX. Each entry in `images` gives the rendered image's
+`src`, its `alt`, and the direct `figcaption` of its nearest enclosing
+figure. Missing values are `null`; an explicitly empty alt is `""`.
+
+The map covers ordinary Markdown and HTML images. It skips header/footer
+images, backgrounds, generated emoji, inline SVG, and elements explicitly
+marked hidden or images marked presentational. It reads markup without
+loading a browser or the image files. Check the source figure and slide
+render to assess wording, CSS visibility, crop, or legibility.
+
 Slide numbers come from one slide map computed with the configured Marp
 engine (`src/slide-map.js`), so hidden slides, empty slides, setext headings,
 and `headingDivider` count the way Marp renders them. Page arguments for
