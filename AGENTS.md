@@ -94,6 +94,8 @@ Japanese text is auto-wrapped at phrase boundaries by Google BudouX during
 render. Do not hand-tune line breaks; wrap a run in `<span class="nobr">…</span>`
 to keep it on one line. Applies to lab slide and paper layouts (see `marp-components`).
 
+When an edit request names a displayed page, locate its source range with `node bin/marpx.js decks/<name>/slide.md --slide-map --format json`. Check the surrounding content if multiple slides hold the same displayed number.
+
 ## Per-Slide Directives
 
 | Directive | Purpose |
