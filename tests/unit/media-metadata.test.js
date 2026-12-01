@@ -91,3 +91,30 @@ test("JPEG SOF and GIF dimensions are read without decoding pixels", (t) => {
         );
     }
 });
+
+test("simple lossy and lossless WebP dimensions come from the frame header", (t) => {
+    // Encoded from a 37 by 19 RGB image with cwebp.
+    for (const hex of [
+        "52494646440000005745425056503820380000003003009d012a250013003e91469e4b25a3a2a1a56800b012096700cb2c0f0a9a080000fef0d7032af57a32bf5eb4b736e7b2a7c40ce00000",
+        "524946461e000000574542505650384c110000002f2480040007d0a16674aaff8188e87f0000",
+    ]) {
+        const file = fixture(t, "sample.webp", Buffer.from(hex, "hex"));
+        const { width, height } = readMediaMetadata(file).dimensions;
+        assert.deepEqual([width, height], [37, 19]);
+        for (const maxDimensionBytes of [19, 24]) {
+            const limited = readMediaMetadata(file, { maxDimensionBytes });
+            assert.equal(limited.dimensions.width, null);
+            assert.equal(limited.metadataError, null);
+        }
+    }
+});
+
+test("extended WebP reports the canvas dimensions", (t) => {
+    const header = Buffer.from(
+        "524946461600000057454250565038580a00000000000000240000120000",
+        "hex",
+    );
+    const file = fixture(t, "extended.webp", header);
+    const { width, height } = readMediaMetadata(file).dimensions;
+    assert.deepEqual([width, height], [37, 19]);
+});
