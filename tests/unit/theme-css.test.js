@@ -278,7 +278,7 @@ test("the Lab cover rule uses the shared accent treatment", () => {
 
 test("theme sources take Tailwind utilities only from the explicit safelist", () => {
   const themeNames = discoverThemeNames();
-  assert.deepEqual(themeNames, ["lab", "muji", "toshiba"]);
+  assert.deepEqual(themeNames, ["folio", "lab", "muji", "toshiba"]);
 
   for (const themeName of themeNames) {
     const css = fs.readFileSync(

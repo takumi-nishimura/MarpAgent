@@ -1,0 +1,78 @@
+---
+version: alpha
+name: Folio
+description: Editorial slides with Mincho headings, warm paper and restrained teal captions.
+colors:
+  primary: "#142D30"
+  tertiary: "{colors.accent-strong}"
+  secondary: "#475E60"
+  neutral: "#F5F2E9"
+  on-surface: "{colors.primary}"
+  surface-muted: "#E9E9DE"
+  accent-strong: "#225B60"
+  emphasis: "#C5D9D3"
+typography:
+  display:
+    fontFamily: Noto Serif JP
+    fontSize: 58px
+    fontWeight: 600
+    lineHeight: "1.20"
+    letterSpacing: -0.035em
+  body-md:
+    fontFamily: Noto Sans JP
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: "1.55"
+  caption:
+    fontFamily: Noto Sans JP
+    fontSize: 22px
+    fontWeight: 600
+    lineHeight: "1.35"
+  header-label:
+    fontFamily: Noto Sans JP
+    fontSize: 26px
+    fontWeight: 400
+    lineHeight: "1.3"
+    letterSpacing: 0em
+spacing:
+  slide-x: 56px
+  header-outdent: 16px
+components:
+  canvas:
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    padding: "{spacing.slide-x}"
+  title:
+    typography: "{typography.display}"
+    textColor: "{colors.primary}"
+  panel:
+    backgroundColor: "{colors.surface-muted}"
+    textColor: "{colors.secondary}"
+  accent:
+    textColor: "{colors.accent-strong}"
+  header-band:
+    typography: "{typography.header-label}"
+    padding: "{spacing.header-outdent}"
+  marker:
+    backgroundColor: "{colors.emphasis}"
+---
+
+# Folio Design
+
+## Overview
+
+Folio adapts the serif headings and paper palette of the B design study for Japanese talks with figures and tables.
+
+## Colors
+
+Dark ink carries the argument. Teal captions identify supporting material on warm paper.
+Shared components and named color schemes have defaults that can be overridden here.
+
+## Typography
+
+Use Mincho for the page heading and a sans serif for body copy, table labels and captions.
+
+## Layout
+
+Keep the caption close to the visible image. Give comparisons horizontal rules and align labels to the reading edge.

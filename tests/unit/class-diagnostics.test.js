@@ -285,7 +285,7 @@ test("authored class directives use their original declaration line and ignore g
 });
 
 test("the active compiled theme defines classes without a per-deck build", () => {
-    for (const theme of ["lab", "muji", "toshiba"]) {
+    for (const theme of ["folio", "lab", "muji", "toshiba"]) {
         const markdown = `---\ntheme: ${theme}\n---\n<div class="col visual place-center grid itmes-center">A</div>`;
         const findings = findClassFindings(markdown);
         assert.deepEqual(
