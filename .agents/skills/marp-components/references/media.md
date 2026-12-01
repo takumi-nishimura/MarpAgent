@@ -1,6 +1,6 @@
 # Figures, video, and Mermaid
 
-Keep media ownership and per-file cross-deck symlinks consistent with repository AGENTS.md. Verify local paths, captions, and source attribution. For PDF output, check a useful static representation of video when the user needs printable content.
+Keep media ownership and per-file cross-deck symlinks consistent with repository AGENTS.md. Verify local paths, captions, and source attribution.
 
 ## Discover and reuse existing media
 
@@ -69,6 +69,8 @@ Video:
 <figcaption>Demo video</figcaption>
 </figure>
 ```
+
+For a PDF handout, open the exported page and check which part of the demonstration a reader can actually see. A single frame can show the setup. If readers need to see an object change position or state, choose two frames from the clip, label their times, and check that the object is identifiable in both at the final size. Describe only the change those frames support. Claims about control rate or latency need timing measurements.
 
 ### Fit media and its caption to the remaining body
 
