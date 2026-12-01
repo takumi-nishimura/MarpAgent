@@ -1014,6 +1014,17 @@ async function validateDeckWithVisualCheck(deckPath, options = {}) {
       (finding) => !SUPERSEDED_BY_RENDER.has(finding.ruleId),
     );
     for (const slideAudit of measurement.slides) {
+      if (slideAudit.collapsedMedia?.length) {
+        const details = slideAudit.collapsedMedia.map(({ label, axis }) => `${label} (0px ${axis})`);
+        result.findings.push(buildFinding(
+          { number: slideAudit.slideNumber },
+          "figure-media-collapsed",
+          "error",
+          `Loaded media collapsed with its figure: ${details.join(", ")}.`,
+          "Give the figure and its containing flex layout space on the collapsed axis.",
+          "render",
+        ));
+      }
       if (slideAudit.scrollable?.maxScrollTop > 2) {
         result.findings.push(
           buildFinding(

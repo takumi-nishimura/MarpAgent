@@ -15,6 +15,66 @@ function fixture(name) {
   return path.join(__dirname, "../..", "fixtures", name);
 }
 
+test("validation reports loaded in-flow figure media squeezed flat by flex layout", async (t) => {
+  if (!(await supportsVisualChecks())) {
+    t.skip("Visual overflow checks are unavailable in this environment.");
+    return;
+  }
+  const { validateDeckWithVisualCheck } = require("../../src/deck-validator");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marp-collapsed-figure-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const [file, size] of [["photo.svg", 100], ["pixel.svg", 1]]) {
+    fs.writeFileSync(path.join(dir, file), [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">`,
+      '<rect width="100%" height="100%"/></svg>',
+    ].join(""));
+  }
+  const deckPath = path.join(dir, "slide.md");
+  fs.writeFileSync(deckPath, `---
+marp: true
+style: |
+  .column { display: flex; flex-direction: column; width: 200px; height: 50px; }
+  .spacer { flex: 0 0 50px; }
+  .column figure, .column img { display: flex; flex: 1 1 0px; min-height: 0; margin: 0; }
+---
+# Collapsed
+
+<div class="column">
+  <div class="spacer"></div>
+  <figure><img src="photo.svg"></figure>
+</div>
+
+---
+
+# Controls
+
+<div class="column"><figure><img src="photo.svg"></figure></div>
+<div class="column">
+  <div class="spacer"></div>
+  <figure><img src="pixel.svg"></figure>
+  <figure><img src="missing.svg"></figure>
+</div>
+<div class="column">
+  <div class="spacer"></div>
+  <figure style="visibility:hidden"><img src="photo.svg"></figure>
+  <figure style="opacity:0"><img src="photo.svg"></figure>
+  <figure style="display:none"><img src="photo.svg"></figure>
+</div>
+<div class="column" style="position:absolute">
+  <div class="spacer"></div>
+  <figure><img src="photo.svg"></figure>
+</div>
+`);
+  const result = await validateDeckWithVisualCheck(deckPath, { strictVisual: true });
+  const collapsed = result.findings.filter(({ ruleId }) => ruleId === "figure-media-collapsed");
+  assert.deepEqual(
+    collapsed.map(({ slide, severity, source }) => [slide, severity, source]),
+    [[1, "error", "render"]],
+  );
+  assert.match(collapsed[0].title, /photo\.svg.*0px height/);
+  assert.ok(result.findings.some((finding) => finding.slide === 2 && finding.title.includes("missing.svg")));
+});
+
 test("nested HTML sections do not shift slide or media identities", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marp-nested-section-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

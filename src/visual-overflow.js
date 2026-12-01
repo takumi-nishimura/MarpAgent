@@ -459,12 +459,36 @@ function auditSlidesInPage({
     return Math.round(value * 10) / 10;
   }
 
+  // A loaded figure can disappear when its flex column has no height to
+  // distribute. Check the figure and its media together so a deliberately
+  // small element in an otherwise normal figure is not treated as a failure.
+  function isCollapsedFigureMedia(element, rect, section) {
+    if (!element.matches("figure > img, figure > video")) return false;
+    if (element instanceof HTMLImageElement && !element.complete) return false;
+    if (element instanceof HTMLVideoElement && (element.error || element.readyState < 1)) return false;
+    const intrinsicWidth = element.naturalWidth ?? element.videoWidth;
+    const intrinsicHeight = element.naturalHeight ?? element.videoHeight;
+    if (intrinsicWidth <= 1 || intrinsicHeight <= 1) return false;
+    if (element.closest('[hidden], [aria-hidden="true"]')) return false;
+    const figure = element.parentElement;
+    if (!getComputedStyle(figure.parentElement).display.endsWith("flex")) return false;
+    for (let node = element; node && node !== section; node = node.parentElement) {
+      if (["absolute", "fixed"].includes(getComputedStyle(node).position)) return false;
+    }
+    const frame = figure.getBoundingClientRect();
+    if (rect.height === 0 && rect.width > 1) {
+      return frame.height === 0 && figure.offsetHeight === 0;
+    }
+    return rect.width === 0 && rect.height > 1 && frame.width === 0 && figure.offsetWidth === 0;
+  }
+
   return [...document.querySelectorAll("svg[data-marpit-svg] > foreignObject > section[id]")].map((section, slideIndex) => {
     const canvas = section.getBoundingClientRect();
     const scale = canvas.width / section.offsetWidth || 1;
     const width = section.offsetWidth;
     const height = section.offsetHeight;
     const boxes = [];
+    const collapsedMedia = [];
     const textRuns = [];
 
     const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
@@ -501,6 +525,11 @@ function auditSlidesInPage({
       const rect = element.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         boxes.push({ rect, element, media: true, label: describe(element) });
+      } else if (isCollapsedFigureMedia(element, rect, section)) {
+        collapsedMedia.push({
+          label: describe(element),
+          axis: rect.height === 0 ? "height" : "width",
+        });
       }
     }
 
@@ -572,6 +601,7 @@ function auditSlidesInPage({
       width,
       height,
       clipped,
+      collapsedMedia,
       maxOverflowPx: clipped.length > 0 ? clipped[0].overflowPx : 0,
       crowded,
       safeMarginPx: Math.round(margin),
@@ -918,6 +948,11 @@ function mergeScrollAudit(target, next) {
     (a, b) => a.overflowPx > b.overflowPx,
   );
   merge(
+    "collapsedMedia",
+    (item) => `${item.label}:${item.axis}`,
+    () => false,
+  );
+  merge(
     "crowded",
     (item) => `${item.label}:${item.edge}`,
     (a, b) => a.gapPx < b.gapPx,
@@ -1168,6 +1203,7 @@ async function measureRenderedSlides(deckPath, options = {}) {
         slideNumber: renderedToMarkdown[audit.slideIndex] ?? audit.slideIndex + 1,
         renderedSlide: audit.slideIndex + 1,
         clipped: audit.clipped,
+        collapsedMedia: audit.collapsedMedia,
         maxOverflowPx: audit.maxOverflowPx,
         crowded: audit.crowded,
         safeMarginPx: audit.safeMarginPx,
