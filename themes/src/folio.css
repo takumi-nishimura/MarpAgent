@@ -1,0 +1,47 @@
+/*!
+ * @theme folio
+ * @size 16:9 1280px 720px
+ * @size 4:3 1024px 768px
+ * @size a4-portrait 210mm 297mm
+ * @size a4-landscape 297mm 210mm
+ */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@600&display=swap");
+@import "tailwindcss" source(none);
+@import "./_shared/_safelist.css";
+
+@import "./_generated/_components-design-tokens.css" theme(static);
+
+@import "./_generated/folio-design-tokens.css" theme(static);
+@import "./_shared/_base.css";
+@import "./_shared/_colors.css";
+@import "./_shared/_typography.css";
+@import "./_shared/_layouts.css";
+@import "./_shared/_paper.css";
+@import "./_shared/_callouts.css";
+@import "./_shared/_code.css";
+@import "./_shared/_colorschemes.css";
+@import "./_shared/_scroll.css";
+@import "./_shared/_context-header.css";
+@import "./folio/_body.css";
+@import "./_shared/_covers.css";
+@import "./_shared/_cover-standard.css";
+@import "./_shared/_cover-choices.css";
+@import "./folio/_cover.css";
+@import "./_shared/_cover-plain.css";
+
+section {
+  --fg: var(--color-on-surface);
+  --bg: var(--color-neutral);
+  --fg-muted: var(--color-secondary);
+  --highlight: var(--color-accent-strong);
+  --gradient-mid: color-mix(in srgb, var(--highlight) 40%, var(--bg));
+  --bg-gray-5: var(--color-surface-muted);
+  --color-em: var(--color-emphasis);
+  --color-strong: var(--color-accent-strong);
+  --padding-x: var(--spacing-slide-x);
+  font-family: var(--font-body-md), "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: var(--text-body-md);
+  --header-height: var(--spacing-header-height, 60px);
+  --logo-title-size: var(--spacing-logo-title-size, 80px);
+  --logo-header-size: var(--spacing-logo-header-size, 40px);
+}

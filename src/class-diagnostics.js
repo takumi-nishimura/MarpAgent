@@ -11,8 +11,10 @@ const { buildSlideMap, createConfiguredMarp } = require("./slide-map");
 const THEME_DIR = path.join(__dirname, "..", "themes");
 // The shipped font import provides font faces, not author-facing classes.
 // Other imports, including the same URL in deck CSS, remain uninspected.
-const THEME_FONT_IMPORT =
-    'url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap")';
+const THEME_FONT_IMPORTS = [
+    'url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap")',
+    'url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@600&display=swap")',
+];
 const DYNAMIC_CLASS = /\$\{|\{\{|<%|\[\[/;
 const CLASS_BINDING =
     /^(?::class|v-bind:class|\[class(?:\.[^\]]+)?\]|class:.*)$/i;
@@ -370,7 +372,7 @@ function findClassFindings(markdown, options = {}) {
     const section = collectSectionClasses(slideMap, parsed.tokens, html);
     const theme = collectClassDefinitions(options.themeCss ?? parsed.themeCss, {
         fontOnlyImports:
-            options.themeCss === undefined ? [THEME_FONT_IMPORT] : [],
+            options.themeCss === undefined ? THEME_FONT_IMPORTS : [],
     });
     if (
         options.themeCss === undefined &&
