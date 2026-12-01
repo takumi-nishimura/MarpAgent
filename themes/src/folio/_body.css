@@ -18,23 +18,11 @@ section:not(.title):not(:has(> .paper-header)) {
   .body th { background: var(--bg-gray-5); }
   .body tbody tr:nth-child(even) { background: transparent; }
 
-  /* Let a short image and its caption sit together inside the flexible cell. */
-  .body figure:not(.figure-natural):has(> img):has(> figcaption) {
-    justify-content: center;
-
-    > img {
-      flex: 0 1 auto;
-      height: auto;
-      width: auto;
-      min-height: 0;
-      object-position: bottom;
-    }
-    > figcaption {
-      color: var(--highlight);
-      font-size: var(--text-caption);
-      font-weight: var(--font-weight-caption);
-      line-height: var(--leading-caption);
-    }
+  .body figure:not(.figure-natural):has(> img) > figcaption {
+    color: var(--highlight);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-caption);
+    line-height: var(--leading-caption);
   }
 }
 
