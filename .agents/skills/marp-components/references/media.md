@@ -39,6 +39,8 @@ Inspect the original image, then judge its size on the actual slide. What should
 - **Detail.** When explaining how a quotation is typeset, frame the quotation with its heading and enough neighboring text to see the typographic relationship. Keep the original asset; save a derived crop alongside the consuming deck's media or frame it locally in the slide.
 - **Context plus detail.** When the location matters too, show an overview with the region indicated and an enlarged view. For a chart or experimental image, retain the units, scale, legend, comparison conditions, and source needed to interpret the detail. Identify a detail view in the caption when readers could mistake it for the whole image.
 
+For a cropped process diagram, trace the path the audience needs from its input through the transformation to its output. If an important arrow crosses the crop, show the endpoint or name it beside the detail. Match the label to the arrowhead in the original. When two slides show parts of the same system, a small marked overview can locate both details while the enlarged views carry the readable labels.
+
 For example, a cover can show its full band and margins while a body-page detail shows a readable heading and quotation. If the point is simply that two styles can coexist, two full pages may communicate it better. Inspect the result at presentation size: can the viewer see the relevant feature, and does the crop change what the evidence appears to say?
 
 ## Figures and Media

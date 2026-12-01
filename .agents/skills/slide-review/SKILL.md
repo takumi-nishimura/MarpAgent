@@ -20,6 +20,8 @@ Review `slide.md` as the current presentation and the brief as its purpose and c
 
 Check the whole sequence as well as individual pages, using `--overview` when useful. Look for a missing reasoning step, duplicated point, unsupported heading, lost qualification, or a figure whose important observation is hard to find. Check whether wording and density fit the audience and delivery format. Use [marp-slide-types](../marp-slide-types/SKILL.md) for content-driven layout guidance. Repeated bullet or card patterns matter when they obscure the content; repetition itself and a consistent visual style are not errors. Report concrete pages, effects on the audience, and proportionate remedies rather than a generic “AI-like” score.
 
+For a figure-heavy sequence, `marpx <deck.md> --reading-map` lists headings, image descriptions, captions, and source lines together. Compare a suspect description with the original figure, including units, comparison direction, or the scope of a mathematical operator. Use its `renderedSlide` with `--screenshot rendered:N` to see what the audience sees.
+
 Record visual concerns by page or stable case ID, target region, image, observed effect, candidate remedy, confidence and verification state. Keep measured defects separate from unverified concerns and preferences. Inspect figure labels and legends in the image; zero validator errors do not establish their readability. For a shared layout/theme comparison, use the [baseline comparison method and review template](../../../fixtures/layout-baselines/README.md), preserving the source, images, font/browser conditions and adjustment reasons.
 
 ## When corrections are requested
