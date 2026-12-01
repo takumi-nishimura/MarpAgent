@@ -260,6 +260,14 @@ static bundle; D2 is used during export.
 
 ### Slide identities and validation output
 
+Use `npm run marpx -- decks/example/slide.md --slide-map` to locate the source
+lines for a displayed page. For a machine-readable array, run
+`node bin/marpx.js decks/example/slide.md --slide-map --format json`.
+Each entry gives the source slide index (`slide`), inclusive 1-based `line`
+and `endLine`, `renderedSlide`, `sectionId`, `page`, and `hidden`. A visible
+unnumbered cover has a rendered position and a null page. A hidden slide
+has null values for both. The command writes the map to standard output.
+
 Slide numbers come from one slide map computed with the configured Marp
 engine (`src/slide-map.js`), so hidden slides, empty slides, setext headings,
 and `headingDivider` count the way Marp renders them. Page arguments for

@@ -225,3 +225,31 @@ test("marpx --theme-new forwards scaffold options", () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("marpx --slide-map locates a displayed page in text and JSON", () => {
+  const args = ["fixtures/paginate-skip-slide.md", "--slide-map"];
+  const text = runNodeScript("bin/marpx.js", args);
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /^2\t2\t1\t11-13$/m);
+
+  const json = runNodeScript("bin/marpx.js", [...args, "--format", "json"]);
+  assert.equal(json.status, 0, json.stderr);
+  const [cover, firstPage] = JSON.parse(json.stdout);
+  assert.equal(cover.page, null);
+  assert.deepEqual(firstPage, {
+    slide: 2, renderedSlide: 2, sectionId: "2", page: 1, hidden: false,
+    line: 11, endLine: 13,
+  });
+});
+
+test("marpx --slide-map reports invalid inputs", () => {
+  for (const args of [
+    [], ["missing.md"], ["one.md", "two.md"],
+    ["fixtures/clean-slide.md", "--format", "sarif"],
+    ["fixtures/clean-slide.md", "--preview"],
+  ]) {
+    const result = runNodeScript("bin/marpx.js", ["--slide-map", ...args]);
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.trim());
+  }
+});

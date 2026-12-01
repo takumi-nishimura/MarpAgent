@@ -26,6 +26,7 @@ function printUsage() {
 
 Options:
   -p, --preview            Single-shot preview (like marp --preview)
+  --slide-map              List source lines, rendered positions, and displayed pages
   --overview               Open in overview mode
   --pdf                    Export to PDF
   --pptx                   Export to PPTX
@@ -112,6 +113,7 @@ try {
     args: cliArgs,
     options: {
       preview: { type: "boolean", short: "p", default: false },
+      "slide-map": { type: "boolean" },
       overview: { type: "boolean", default: false },
       pdf: { type: "boolean", default: false },
       pptx: { type: "boolean", default: false },
@@ -166,6 +168,7 @@ if (values.help) {
 const modes = [
   "preview",
   "overview",
+  "slide-map",
   "pdf",
   "pptx",
   "html",
@@ -254,9 +257,9 @@ if (values.strict && mode !== "validate" && mode !== "lint") {
   process.exit(1);
 }
 
-if (values.format && !["validate", "lint", "doctor"].includes(mode)) {
+if (values.format && !["validate", "lint", "doctor", "slide-map"].includes(mode)) {
   console.error(
-    "Error: --format can only be used with --validate, --lint, or --doctor",
+    "Error: --format can only be used with --validate, --lint, --doctor, or --slide-map",
   );
   process.exit(1);
 }
@@ -466,6 +469,30 @@ function runMarp(extraArgs, { timeoutMs = null } = {}) {
 }
 
 switch (mode) {
+  case "slide-map": {
+    if (positionals.length !== 1 || !["text", "json"].includes(values.format ?? "text")) {
+      console.error("Usage: marpx <deck.md> --slide-map [--format text|json]");
+      process.exitCode = 1;
+      break;
+    }
+    try {
+      const { buildSlideMapForFile } = require("../src/slide-map");
+      const rows = buildSlideMapForFile(positionals[0]).map(({ raw, ...identity }) => identity);
+      if (values.format === "json") {
+        console.log(JSON.stringify(rows, null, 2));
+      } else {
+        console.log("Source slide\tRendered\tPage\tSource lines");
+        for (const { slide, renderedSlide, page, line, endLine } of rows) {
+          console.log([slide, renderedSlide ?? "hidden", page ?? "-", `${line}-${endLine}`].join("\t"));
+        }
+      }
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
+      process.exitCode = 1;
+    }
+    break;
+  }
+
   case "zip": {
     if (positionals.length !== 1) {
       console.error("Error: exactly one file path required for --zip");
