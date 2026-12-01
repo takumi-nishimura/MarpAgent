@@ -32,6 +32,8 @@ For new decks or structural revisions, sketch rough headings and material in `sl
 
 Use [marp-slide-types](../marp-slide-types/SKILL.md) to choose a structure from the content and evidence, and [marp-components](../marp-components/SKILL.md) only for components being used. Preserve claims, terminology, sources, qualifications, units, comparison conditions, theme, and intentional human edits. Do not invent evidence, force equal bullet counts/cards, or change layouts merely for variety.
 
+When placing an image, identify what the audience should be able to see on the rendered slide. Keep the whole view for layout or context, enlarge a detail for local evidence, or pair the two when its location matters. Use the [figure framing examples](../marp-components/references/media.md#choose-the-view-from-the-reading-task) when deciding between them.
+
 For layout work, inspect default behavior, then supported theme parameters/utilities, before adding justified page-specific CSS. Record why an inline size, wrapper, or parameter is added or kept; preserve deliberate crop/scroll and emphasis. For shared layout/theme comparisons, use the [representative baselines and comparison method](../../../fixtures/layout-baselines/README.md) with matching browser and verified font conditions.
 
 Follow repository media ownership: keep one-off assets with their owning deck and reuse another deck's media through named relative file symlinks. Check consumers before changing owned assets. Preserve local/inherited directives, headers, pagination, media paths, and presenter notes when inserting or moving slides. If a required cut or split changes meaning or violates a fixed constraint, resolve that concrete tradeoff from the user's priorities or ask for the missing decision.

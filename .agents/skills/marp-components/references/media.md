@@ -31,6 +31,16 @@ repo escapes, directory reuse, and symlinks checked out as regular text files.
 Preview output stays in the system temporary directory. See
 `docs/media-assets.md` and `docs/media-reference-api.md` for the full contract.
 
+## Choose the view from the reading task
+
+Inspect the original image, then judge its size on the actual slide. What should a viewer be able to point to?
+
+- **Whole view.** When comparing the composition of two pages, keep both pages complete at comparable scales. Margins, proportions, and surrounding elements are part of the evidence.
+- **Detail.** When explaining how a quotation is typeset, frame the quotation with its heading and enough neighboring text to see the typographic relationship. Keep the original asset; save a derived crop alongside the consuming deck's media or frame it locally in the slide.
+- **Context plus detail.** When the location matters too, show an overview with the region indicated and an enlarged view. For a chart or experimental image, retain the units, scale, legend, comparison conditions, and source needed to interpret the detail. Identify a detail view in the caption when readers could mistake it for the whole image.
+
+For example, a cover can show its full band and margins while a body-page detail shows a readable heading and quotation. If the point is simply that two styles can coexist, two full pages may communicate it better. Inspect the result at presentation size: can the viewer see the relevant feature, and does the crop change what the evidence appears to say?
+
 ## Figures and Media
 
 ```markdown
