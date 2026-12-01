@@ -42,7 +42,9 @@ Follow repository media ownership: keep one-off assets with their owning deck an
 
 ## Inspect, correct, and deliver
 
-Rendering, self-checking, and correction are part of authoring; they do not require a separate review task. Use [marp-validator](../marp-validator/SKILL.md) and inspect the affected renders and neighbors. For a new deck or structural change, inspect the whole sequence; `--overview` is useful for that. Check reasoning, evidence, figure labels, readable density, and the requested balance of spoken explanation and standalone reading.
+Rendering, self-checking, and correction are part of authoring; they do not require a separate review task. Use [marp-validator](../marp-validator/SKILL.md) and inspect the affected renders and neighbors. For a new deck or structural change, inspect the whole sequence with `--overview` or the ordered `--images png` export. Check reasoning, evidence, figure labels, readable density, and the requested balance of spoken explanation and standalone reading.
+
+If a conclusion depends on an earlier page, ask what the audience should be able to explain after seeing both. `marpx <deck.md> --reading-map` puts their headings in sequence. Use the relevant `renderedSlide` values with `--screenshot rendered:N` when you need the full-size transition. Carry forward any comparison or qualification the audience needs to make the decision.
 
 Compare findings by rule and affected content after renumbering; unchanged totals can hide a regression. Correct introduced problems and report pre-existing ones separately. Preserve evidence when trimming or splitting, and readable body type when resizing figures. Recheck after meaningful corrections; stop repeating passed checks when no new relevant changes were made. A validator pass does not establish narrative, scientific support, or figure readability; disclose unavailable rendering rather than claiming visual success.
 
