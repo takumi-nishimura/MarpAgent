@@ -253,3 +253,17 @@ test("marpx --slide-map reports invalid inputs", () => {
     assert.ok(result.stderr.trim());
   }
 });
+
+test("marpx --reading-map prints visible headings with their identities", () => {
+  const args = ["fixtures/paginate-skip-slide.md", "--reading-map"];
+  const text = runNodeScript("bin/marpx.js", args);
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /Slide 2 \(rendered 2, page 1, lines 11-13\)/);
+  const json = runNodeScript("bin/marpx.js", [...args, "--format", "json"]);
+  assert.equal(json.status, 0, json.stderr);
+  const rows = JSON.parse(json.stdout);
+  assert.equal(rows[1].heading, "Page 1");
+  assert.deepEqual(rows[1].images, []);
+  assert.equal(runNodeScript("bin/marpx.js", [...args, "--slide-map"]).status, 1);
+  assert.equal(runNodeScript("bin/marpx.js", [...args, "--format", "sarif"]).status, 1);
+});

@@ -88,7 +88,7 @@ function toPage(value) {
  * Compute the identity of every slide in a deck from the configured Marp
  * engine, the same engine and plugins Marp CLI renders with.
  *
- * Returns one entry per Marpit slide, in source order:
+ * slideMap contains one entry per Marpit slide, in source order:
  * {
  *   slide,         // 1-based Markdown slide index (Marpit's slide order,
  *                  // counting hidden and empty slides)
@@ -105,12 +105,13 @@ function toPage(value) {
  * `---` inside code fences, setext headings, empty slides, hidden slides,
  * and `headingDivider` all follow Marp because the map comes from its tokens.
  */
-function buildSlideMap(markdown, options = {}) {
+function parseMappedSlides(markdown, options = {}) {
   const { configPath = DEFAULT_CONFIG_PATH } = options;
   const source = String(markdown || "");
   const marp = createConfiguredMarp(configPath);
   const probe = installSlideMapProbe(marp);
-  const tokens = marp.markdown.parse(source, {});
+  const env = {};
+  const tokens = marp.markdown.parse(source, env);
 
   const renderedOpens = new Set(
     tokens.filter((token) => token.type === "marpit_slide_open"),
@@ -121,7 +122,7 @@ function buildSlideMap(markdown, options = {}) {
   const slideOpens = probe.slideOpens || [];
 
   let renderedCount = 0;
-  return slideOpens.map((token, index) => {
+  const slideMap = slideOpens.map((token, index) => {
     const slideIndex = token.meta?.marpitSlide ?? index;
     const start = sources[slideIndex] || sources[sources.length - 1];
     const next = sources[slideIndex + 1];
@@ -142,6 +143,11 @@ function buildSlideMap(markdown, options = {}) {
       raw: lines.slice(startLine, endExclusive).join("\n"),
     };
   });
+  return { slideMap, md: marp.markdown, tokens, env };
+}
+
+function buildSlideMap(markdown, options = {}) {
+  return parseMappedSlides(markdown, options).slideMap;
 }
 
 function buildSlideMapForFile(deckPath, options = {}) {
@@ -200,5 +206,6 @@ module.exports = {
   findSlide,
   findSlideByDisplayedPage,
   formatSlideLabel,
+  parseMappedSlides,
   renderedSlides,
 };
