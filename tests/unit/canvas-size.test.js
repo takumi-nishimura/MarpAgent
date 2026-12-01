@@ -90,9 +90,15 @@ test("ensureCustomSizesForMarkdown lets Marp render custom pixel canvas", () => 
     fs.readFileSync(path.join(repoRoot, "themes/lab.css"), "utf8"),
   );
 
-  const markdown = "---\nmarp: true\ntheme: lab\nsize: 400x200\n---\n# Custom\n";
+  const markdown = "---\nmarp: true\ntheme: lab\nsize: '400x200' # viewport\n---\n# Custom\n";
   assert.equal(ensureCustomSizesForMarkdown(marp, markdown), true);
 
   const { html } = marp.render(markdown);
   assert.match(html, /viewBox="0 0 400 200"/);
+});
+
+test("canvas directives come from the top-level YAML mapping", () => {
+  const markdown = "---\nmetadata:\n  size: a4-portrait\nsize: a4-landscape\n---\n# Paper";
+  assert.equal(getCanvasSize(markdown), "a4-landscape");
+  assert.equal(isASeriesCanvas(markdown.replaceAll("\n", "\r")), true);
 });

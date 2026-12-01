@@ -1,3 +1,4 @@
+const { isMap, parseDocument } = require("yaml");
 const CUSTOM_PIXEL_SIZE_RE = /^([1-9]\d{0,4})x([1-9]\d{0,4})$/;
 const A_SERIES_SIZE_RE = /^a4-(?:portrait|landscape)$/i;
 const { frontmatterForMarkdown } = require("./markdown-input");
@@ -11,10 +12,10 @@ function getFrontmatterBlock(markdown) {
 function readFrontmatterValue(markdown, key) {
   const fm = getFrontmatterBlock(markdown);
   if (!fm) return "";
-  const pattern = new RegExp(`^\\s*${key}\\s*:\\s*(.+?)\\s*$`, "im");
-  const match = fm.match(pattern);
-  if (!match) return "";
-  return match[1].replace(/^['"]|['"]$/g, "").trim();
+  const document = parseDocument(fm, { schema: "failsafe" });
+  if (document.errors.length || !isMap(document.contents)) return "";
+  const value = document.get(key);
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function getCanvasSize(markdown) {
@@ -22,7 +23,7 @@ function getCanvasSize(markdown) {
 }
 
 function isASeriesCanvas(markdownOrSize) {
-  const size = String(markdownOrSize || "").includes("\n")
+  const size = /[\r\n]/.test(markdownOrSize)
     ? getCanvasSize(markdownOrSize)
     : String(markdownOrSize || "");
   return A_SERIES_SIZE_RE.test(size);
