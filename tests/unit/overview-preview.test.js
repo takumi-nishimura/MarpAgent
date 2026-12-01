@@ -58,15 +58,17 @@ test("overview output names cannot collide across decks or sessions", () => {
   for (const name of names) assert.match(name, /^\/decks\/\..+\.overview\.html$/);
 });
 
-test("buildOverviewDocument labels cards with the Markdown slide index", () => {
+test("buildOverviewDocument keeps the source slide index secondary when pagination skips the cover", () => {
   const html = buildOverviewDocument(
     renderedHtml.replace('<section id="2"', '<section id="3"'),
     { reloadToken: "token" },
   );
 
-  assert.match(html, /Slide 1<\/span>/);
-  assert.match(html, /Slide 3<\/span>/);
-  assert.doesNotMatch(html, /Slide 2<\/span>/);
+  assert.match(html, /__slide-number">Unnumbered<\/span>/);
+  assert.match(html, /Source slide 1<\/span>/);
+  assert.match(html, /__slide-number">Page 1<\/span>/);
+  assert.match(html, /__page-label">Source slide 3<\/span>/);
+  assert.doesNotMatch(html, /Source slide 2<\/span>/);
 });
 
 test("extractSlides returns every rendered slide svg", () => {
@@ -98,8 +100,8 @@ test("buildOverviewDocument preserves slide content and labels", () => {
 
   assert.match(html, /Example deck overview/);
   assert.match(html, /data-target-slide="2"/);
-  assert.match(html, /Slide 2/);
-  assert.match(html, /Displayed page 1/);
+  assert.match(html, /Source slide 2/);
+  assert.match(html, /Page 1/);
   assert.match(html, /scroll to skim the full deck/);
   assert.match(html, /marp-agent-overview__svg-root > svg/);
   assert.match(html, /\.marp-agent-overview__svg-root > svg > foreignObject > section/);
@@ -131,4 +133,11 @@ test("buildWaitingDocument includes polling live-reload script", () => {
   assert.match(html, /setInterval\(pollForReload, 500\)/);
   assert.match(html, /__marp_agent__\/meta/);
   assert.doesNotMatch(html, /WebSocket/);
+});
+
+test("unnumbered decks use visible positions across gaps in source slide IDs", () => {
+  const source = renderedHtml.replace('id="2" data-marpit-pagination="1"', 'id="3"');
+  const html = buildOverviewDocument(source, { reloadToken: "token" });
+  assert.match(html, /__slide-number">Slide 2<\/span>/);
+  assert.match(html, /__page-label">Source slide 3<\/span>/);
 });

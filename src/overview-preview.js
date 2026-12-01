@@ -102,15 +102,20 @@ function extractSlides(renderedHtml) {
 }
 
 function buildOverviewCards(slideSvgList) {
-  return slideSvgList
-    .map((slideSvg, index) => {
-      const sectionTag =
-        slideSvg.match(/<section\b[^>]*>/i)?.[0] ?? "<section>";
-      const slideId = readAttribute(sectionTag, "id") || String(index + 1);
-      const displayedPage = readAttribute(sectionTag, "data-marpit-pagination");
-      const label = displayedPage
-        ? `Displayed page ${displayedPage}`
-        : "No displayed page";
+  const slides = slideSvgList.map((svg, index) => {
+    const section = svg.match(/<section\b[^>]*>/i)?.[0] ?? "<section>";
+    return {
+      svg,
+      slideId: readAttribute(section, "id") || String(index + 1),
+      page: readAttribute(section, "data-marpit-pagination"),
+    };
+  });
+  const numbered = slides.some(({ page }) => page);
+  return slides
+    .map(({ svg: slideSvg, slideId, page }, index) => {
+      const label = numbered
+        ? (page ? `Page ${page}` : "Unnumbered")
+        : `Slide ${index + 1}`;
 
       return [
         `<article class="marp-agent-overview__card" data-slide-id="${escapeHtml(
@@ -119,8 +124,8 @@ function buildOverviewCards(slideSvgList) {
         '  <div class="marp-agent-overview__card-header">',
         // The section id is the Markdown slide index, the number the
         // validator reports, so a hidden slide leaves a gap here too.
-        `    <span class="marp-agent-overview__slide-number">Slide ${escapeHtml(slideId)}</span>`,
-        `    <span class="marp-agent-overview__page-label">${escapeHtml(label)}</span>`,
+        `    <span class="marp-agent-overview__slide-number">${escapeHtml(label)}</span>`,
+        `    <span class="marp-agent-overview__page-label">Source slide ${escapeHtml(slideId)}</span>`,
         "  </div>",
         '  <div class="marp-agent-overview__viewport">',
         '    <div class="marp-agent-overview__svg-root">',
