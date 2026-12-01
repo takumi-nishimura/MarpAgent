@@ -88,6 +88,20 @@ or uncertain page with an actual figure or table early, inspect it, and revise
 that same source before extending the deck. Update the brief when requirements
 change; ordinary page edits stay in the source.
 
+### Start from a working session
+
+| Starter | What you get |
+| :--- | :--- |
+| [workshop](template/starters/workshop.md) | A Japanese nine-minute paired exercise with a task, handoff, and concrete output at each stage. Adapt the exercise and timings to your participants. |
+| [research-update](template/starters/research-update.md) | A Japanese lab meeting deck with space for a comparison, observed evidence, its limits, and the next decision. Replace the bracketed prompts with your own material. |
+
+```bash
+npm run marpx -- -n decks/my-session --template workshop
+npm run marpx -- -n decks/lab-meeting --template research-update
+```
+
+Both starters create the usual editable `slide.md`, `brief.md`, and local asset directories.
+
 ## AI Agent Usage
 
 The repository's `.agents/skills/` contains guidance for agents that can read

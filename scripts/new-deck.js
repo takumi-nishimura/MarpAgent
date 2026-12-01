@@ -11,20 +11,30 @@ if (rawArgs.includes("--poster")) {
   process.exit(1);
 }
 
-const supportedFlags = new Set(["--paper", "--force"]);
-const unsupportedFlag = rawArgs.find(
-  (arg) => arg.startsWith("--") && !supportedFlags.has(arg),
-);
-if (unsupportedFlag) {
-  console.error(`Error: unsupported option ${unsupportedFlag}`);
+let options;
+try {
+  options = require("node:util").parseArgs({
+    args: rawArgs,
+    options: {
+      paper: { type: "boolean" },
+      force: { type: "boolean" },
+      template: { type: "string" },
+    },
+    allowPositionals: true,
+  });
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
 
-const paperMode = rawArgs.includes("--paper");
-const force = rawArgs.includes("--force");
-const name = rawArgs.find((arg) => !arg.startsWith("--"));
+const { paper: paperMode, force, template } = options.values;
+const [name] = options.positionals;
+if (template !== undefined && (paperMode || !["workshop", "research-update"].includes(template))) {
+  console.error("Error: --template accepts workshop or research-update for slide decks only.");
+  process.exit(1);
+}
 if (!name) {
-  console.error("Usage: marpx -n <path> [--paper] [--force]");
+  console.error("Usage: marpx -n <path> [--paper | --template <name>] [--force]");
   console.error("Path is relative to repository root.");
   console.error("Examples:");
   console.error("  marpx -n decks/2025/presentation");
@@ -46,7 +56,7 @@ const templateFiles = paperMode
     ]
   : [
       ["brief.md", "brief.md"],
-      ["slide.md", "slide.md"],
+      [template ? `starters/${template}.md` : "slide.md", "slide.md"],
     ];
 const date = new Date().toISOString().split("T")[0];
 

@@ -260,3 +260,29 @@ test("new-deck rejects absolute paths", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /must be inside decks\//);
 });
+
+test("marpx scaffolds named slide starters and rejects incompatible selections", (t) => {
+  const name = `decks/test-starter-${process.pid}`;
+  const target = path.join(repoRoot, name);
+  t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+  const run = (...args) => spawnSync(process.execPath, ["bin/marpx.js", ...args], {
+    cwd: repoRoot, encoding: "utf8",
+  });
+  for (const args of [
+    ["-n", name, "--template", "../paper"],
+    ["-n", name, "--template", "workshop", "--paper"],
+    [name, "--template", "workshop"],
+  ]) {
+    assert.equal(run(...args).status, 1);
+    assert.equal(fs.existsSync(target), false);
+  }
+  for (const starter of ["workshop", "research-update"]) {
+    const result = run("-n", name, "--template", starter, "--force");
+    assert.equal(result.status, 0, result.stderr);
+    const source = fs.readFileSync(path.join(target, "slide.md"), "utf8");
+    const original = fs.readFileSync(path.join(repoRoot, "template/starters", starter + ".md"), "utf8");
+    assert.equal(source, original.replaceAll("{{DATE}}", new Date().toISOString().slice(0, 10)));
+    assert.ok(fs.existsSync(path.join(target, "brief.md")));
+    assert.equal(run("-n", name, "--template", starter).status, 1);
+  }
+});

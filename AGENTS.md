@@ -36,6 +36,8 @@ findings without edits; requested fixes follow `slide-author` in the same task.
 The former `slide-new`, `slide-edit`, and `slide-add` skills are replaced by
 `slide-author`; see README's AI Agent Usage for migration examples.
 
+For a new hands-on session, consider `--template workshop` when participants need a timed task and a handoff. For a lab update with evidence to discuss, consider `--template research-update`. Adapt the sequence to the actual material, replace example tasks and bracketed prompts, and verify the evidence slide against the supplied source.
+
 Keep purpose, audience, constraints, and sources in a short `brief.md`. Draft the
 sequence directly in `slide.md`, try important or uncertain slides with actual
 assets early, then develop and revise that same file while inspecting renders.
