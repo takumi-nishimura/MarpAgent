@@ -63,6 +63,18 @@ test("marpx --images rejects an unsupported format", () => {
   assert.match(result.stderr, /--images must be "png" or "jpeg"/);
 });
 
+test("marpx --screenshot rejects invalid and out-of-range rendered positions", () => {
+  const args = ["fixtures/paginate-skip-slide.md", "--screenshot"];
+  for (const selector of ["", "rendered:", "rendered:0", "rendered:-1", "rendered:1.5", "rendered:2x"]) {
+    const result = runNodeScript("bin/marpx.js", [...args, selector]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /rendered:N/);
+  }
+  const result = runNodeScript("bin/marpx.js", [...args, "rendered:4"]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /rendered position 4 was not found/);
+});
+
 test("marpx --images defaults to png and requires a file", () => {
   const result = runNodeScript("bin/marpx.js", ["--images"]);
 

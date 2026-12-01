@@ -1,4 +1,5 @@
-const { buildSlideMapForFile, findSlideByDisplayedPage } = require("./slide-map");
+const path = require("node:path");
+const { buildSlideMapForFile, findSlideByDisplayedPage, renderedSlides } = require("./slide-map");
 
 /**
  * Resolve the page argument that `--screenshot`, serve, and `--overview`
@@ -21,6 +22,23 @@ function findSlideIdByDisplayedPage(deckPath, configPath, displayedPage) {
   };
 }
 
+function resolveScreenshotTarget(deckPath, configPath, selector) {
+  const rendered = /^rendered:(\d+)$/.exec(selector);
+  const number = Number(rendered ? rendered[1] : selector);
+  if (!Number.isInteger(number) || number < 1) {
+    throw new Error("--screenshot requires a positive integer page number or rendered:N");
+  }
+
+  const map = buildSlideMapForFile(deckPath, { configPath });
+  const entry = rendered ? renderedSlides(map)[number - 1] : findSlideByDisplayedPage(map, number);
+  if (!entry) {
+    const label = rendered ? "rendered position" : "displayed page";
+    throw new Error(`${label} ${number} was not found in ${path.relative(process.cwd(), deckPath)}`);
+  }
+  return { slideId: entry.sectionId, suffix: rendered ? `r${number}` : `p${number}` };
+}
+
 module.exports = {
   findSlideIdByDisplayedPage,
+  resolveScreenshotTarget,
 };
