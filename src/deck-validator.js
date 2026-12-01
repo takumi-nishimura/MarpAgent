@@ -1021,7 +1021,7 @@ async function validateDeckWithVisualCheck(deckPath, options = {}) {
           "figure-media-collapsed",
           "error",
           `Loaded media collapsed with its figure: ${details.join(", ")}.`,
-          "Give the figure and its containing flex layout space on the collapsed axis.",
+          "Find the listed media on this slide and give its figure space on the collapsed axis. If a lab .col row should fill the remaining body height, change its class from \"col\" to \"col fill\", then rerun validation.",
           "render",
         ));
       }

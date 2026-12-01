@@ -75,6 +75,46 @@ style: |
   assert.ok(result.findings.some((finding) => finding.slide === 2 && finding.title.includes("missing.svg")));
 });
 
+test("a lab author can find a collapsed figure and revalidate the repaired row", async (t) => {
+  if (!(await supportsVisualChecks())) {
+    t.skip("Visual overflow checks are unavailable in this environment.");
+    return;
+  }
+  const { validateDeckWithVisualCheck } = require("../../src/deck-validator");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marp-figure-repair-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.copyFileSync(fixture("body-layout-media.svg"), path.join(dir, "diagram.svg"));
+  const source = `---
+marp: true
+theme: lab
+---
+
+# Demo
+
+<div class="col">
+<div>
+
+Two columns share this row.
+
+</div>
+<div>
+<figure><img src="diagram.svg" alt="Diagram"></figure>
+</div>
+</div>
+`;
+  const deck = path.join(dir, "slide.md");
+  fs.writeFileSync(deck, source);
+  const before = await validateDeckWithVisualCheck(deck, { strictVisual: true });
+  const finding = before.findings.find(({ ruleId }) => ruleId === "figure-media-collapsed");
+  assert.equal(finding.slide, 1);
+  assert.match(finding.title, /diagram\.svg.*0px height/);
+  assert.match(finding.suggestion, /col fill/);
+
+  fs.writeFileSync(deck, source.replace('class="col"', 'class="col fill"'));
+  const after = await validateDeckWithVisualCheck(deck, { strictVisual: true });
+  assert.deepEqual(after.findings.filter(({ severity }) => severity === "error"), []);
+});
+
 test("nested HTML sections do not shift slide or media identities", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marp-nested-section-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
