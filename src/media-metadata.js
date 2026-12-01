@@ -96,14 +96,37 @@ function imageDimensions(bytes, extension) {
     }
     if (
         extension === "webp" &&
-        bytes.length >= 30 &&
-        bytes.toString("ascii", 0, 4) === "RIFF" &&
-        bytes.toString("ascii", 8, 16) === "WEBPVP8X"
+        bytes.length >= 20 &&
+        bytes.toString("latin1", 0, 4) === "RIFF" &&
+        bytes.toString("latin1", 8, 12) === "WEBP"
     ) {
-        return dimensions(
-            bytes.readUIntLE(24, 3) + 1,
-            bytes.readUIntLE(27, 3) + 1,
-        );
+        const format = bytes.toString("latin1", 12, 16);
+        const available = Math.min(bytes.length - 20, bytes.readUInt32LE(16));
+        if (format === "VP8X" && available >= 10) {
+            return dimensions(
+                bytes.readUIntLE(24, 3) + 1,
+                bytes.readUIntLE(27, 3) + 1,
+            );
+        }
+        if (
+            format === "VP8 " &&
+            available >= 10 &&
+            (bytes[20] & 1) === 0 &&
+            bytes.readUIntBE(23, 3) === 0x9d012a
+        ) {
+            return dimensions(
+                bytes.readUInt16LE(26) & 0x3fff,
+                bytes.readUInt16LE(28) & 0x3fff,
+            );
+        }
+        if (format === "VP8L" && available >= 5 && bytes[20] === 0x2f) {
+            const bits = bytes.readUInt32LE(21);
+            if (bits >>> 29 === 0)
+                return dimensions(
+                    (bits & 0x3fff) + 1,
+                    ((bits >>> 14) & 0x3fff) + 1,
+                );
+        }
     }
     if (extension === "svg") {
         const text = bytes.toString("utf8");
