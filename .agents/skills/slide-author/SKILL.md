@@ -30,6 +30,8 @@ Never re-scaffold or use `--force` to overwrite an existing deck as part of this
 
 For new decks or structural revisions, sketch rough headings and material in `slide.md`. Decide what the audience should notice first on each page. When an important page has two plausible compositions that would lead to different readings, render both with the actual material. For example, try the whole figure and a detail when the choice affects which evidence is legible. Compare thumbnails alongside neighboring slides for reading order, then inspect the labels, units, and caption at presentation size. Keep the version that makes the claim easiest to verify.
 
+When prose asks the audience to compare values, select one, or follow a step, try showing that relationship directly with the supplied material. Align the values being compared, or mark the selected value and place it beside the result it feeds. On the rendered slide, check whether a reader can tell what to compare or select and why. Keep the prose when it communicates the relationship more clearly.
+
 Expand, trim, reorder, combine, or split within the same file. For a local revision or insertion, proceed directly to the affected pages and check their transitions and cross-references.
 
 Use [marp-slide-types](../marp-slide-types/SKILL.md) to choose a structure from the content and evidence, and [marp-components](../marp-components/SKILL.md) only for components being used. Preserve claims, terminology, sources, qualifications, units, comparison conditions, theme, and intentional human edits. Do not invent evidence, force equal bullet counts/cards, or change layouts merely for variety.
