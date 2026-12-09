@@ -10,7 +10,7 @@ Resolve the target and requested outcome from the arguments or conversation. Wor
 
 ## Establish context and scope
 
-Read the supplied sources, actual figures/data, relevant brief, and reference slides. Identify the audience, intended outcome, delivery format, time, and genuine constraints. Follow the user's voice and design. Ask only for missing information that materially changes the result; state consequential assumptions and flag unsupported claims. Honor a requested outline or approval stage; otherwise continue to the requested finished draft.
+Read the supplied sources, actual figures/data, relevant brief, and reference slides. Identify the audience, intended outcome, delivery format, time, and genuine constraints. Follow the user's voice and design. Use [marp-design-principles](../marp-design-principles/SKILL.md) for general audience, storyline, evidence, and visual-design judgments; apply supplied user, organization, or venue style guidance before those defaults. Ask only for missing information that materially changes the result; state consequential assumptions and flag unsupported claims. Honor a requested outline or approval stage; otherwise continue to the requested finished draft.
 
 | Target state | Action |
 | --- | --- |
@@ -32,7 +32,7 @@ For new decks or structural revisions, sketch rough headings and material in `sl
 
 Expand, trim, reorder, combine, or split within the same file. For a local revision or insertion, proceed directly to the affected pages and check their transitions and cross-references.
 
-Use [marp-slide-types](../marp-slide-types/SKILL.md) to choose a structure from the content and evidence, and [marp-components](../marp-components/SKILL.md) only for components being used. Preserve claims, terminology, sources, qualifications, units, comparison conditions, theme, and intentional human edits. Do not invent evidence, force equal bullet counts/cards, or change layouts merely for variety.
+Use [marp-design-principles](../marp-design-principles/SKILL.md) for the underlying design judgment, [marp-slide-types](../marp-slide-types/SKILL.md) to choose a structure from the content and evidence, and [marp-components](../marp-components/SKILL.md) only for components being used. Preserve claims, terminology, sources, qualifications, units, comparison conditions, theme, and intentional human edits. Do not invent evidence, force equal bullet counts/cards, or change layouts merely for variety.
 
 When placing an image, identify what the audience should be able to see on the rendered slide. Keep the whole view for layout or context, enlarge a detail for local evidence, or pair the two when its location matters. Use the [figure framing examples](../marp-components/references/media.md#choose-the-view-from-the-reading-task) when deciding between them.
 
@@ -42,7 +42,7 @@ Follow repository media ownership: keep one-off assets with their owning deck an
 
 ## Inspect, correct, and deliver
 
-Rendering, self-checking, and correction are part of authoring; they do not require a separate review task. Use [marp-validator](../marp-validator/SKILL.md) and inspect the affected renders and neighbors. For a new deck or structural change, inspect the whole sequence; `--overview` is useful for that. Check reasoning, evidence, figure labels, readable density, and the requested balance of spoken explanation and standalone reading.
+Rendering, self-checking, and correction are part of authoring; they do not require a separate review task. Use [marp-validator](../marp-validator/SKILL.md) and inspect the affected renders and neighbors. For a new deck or structural change, inspect the whole sequence; `--overview` is useful for that. Check reasoning, evidence, figure labels, readable density, accessibility, and the requested balance of spoken explanation and standalone reading. Use the [visual QA reference](../marp-design-principles/references/visual-qa.md) to keep rendered design review distinct from mechanical validation.
 
 Compare findings by rule and affected content after renumbering; unchanged totals can hide a regression. Correct introduced problems and report pre-existing ones separately. Preserve evidence when trimming or splitting, and readable body type when resizing figures. Recheck after meaningful corrections; stop repeating passed checks when no new relevant changes were made. A validator pass does not establish narrative, scientific support, or figure readability; disclose unavailable rendering rather than claiming visual success.
 

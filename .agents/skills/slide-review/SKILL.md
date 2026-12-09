@@ -8,7 +8,7 @@ argument-hint: <deck-name-or-path/to/slide.md> [review-scope]
 
 Resolve `decks/<name>/slide.md` or the explicit deck path and requested review scope. Review without editing the deck by default, including when the request simply says "review" or "check". Run validation without `--autofix`; findings do not authorize repairs. When the user also requests fixes, continue with the correction path below within that scope.
 
-Read the deck and relevant brief/source material, then use [marp-validator](../marp-validator/SKILL.md):
+Read the deck and relevant brief/source material. Use [marp-design-principles](../marp-design-principles/SKILL.md) for general storyline, evidence, accessibility, and visual-design review judgments, while preserving the user's explicit style and any supplied organizational or venue guidance. Then use [marp-validator](../marp-validator/SKILL.md):
 
 ```sh
 npm run marpx -- decks/<name>/slide.md -v --strict
@@ -18,7 +18,7 @@ Read the findings and actual rendered slides: the validator does not check scien
 
 Review `slide.md` as the current presentation and the brief as its purpose and constraints. Do not score compliance with an obsolete outline or regenerate one to match the slides. Read a legacy outline for unique requirements if needed; preserve it unless asked to change it.
 
-Check the whole sequence as well as individual pages, using `--overview` when useful. Look for a missing reasoning step, duplicated point, unsupported heading, lost qualification, or a figure whose important observation is hard to find. Check whether wording and density fit the audience and delivery format. Use [marp-slide-types](../marp-slide-types/SKILL.md) for content-driven layout guidance. Repeated bullet or card patterns matter when they obscure the content; repetition itself and a consistent visual style are not errors. Report concrete pages, effects on the audience, and proportionate remedies rather than a generic “AI-like” score.
+Check the whole sequence as well as individual pages, using `--overview` when useful. Look for a missing reasoning step, duplicated point, unsupported heading, lost qualification, or a figure whose important observation is hard to find. Check whether wording and density fit the audience and delivery format. Use [marp-slide-types](../marp-slide-types/SKILL.md) for content-driven layout guidance and the [visual QA reference](../marp-design-principles/references/visual-qa.md) for rendered inspection. Repeated bullet or card patterns matter when they obscure the content; repetition itself and a consistent visual style are not errors. Report concrete pages, effects on the audience, and proportionate remedies rather than a generic “AI-like” score.
 
 Record visual concerns by page or stable case ID, target region, image, observed effect, candidate remedy, confidence and verification state. Keep measured defects separate from unverified concerns and preferences. Inspect figure labels and legends in the image; zero validator errors do not establish their readability. For a shared layout/theme comparison, use the [baseline comparison method and review template](../../../fixtures/layout-baselines/README.md), preserving the source, images, font/browser conditions and adjustment reasons.
 

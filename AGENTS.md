@@ -8,6 +8,7 @@ Detailed authoring reference is in `.agents/skills/`:
 | `marp-components` | callouts, figures, Mermaid, footnotes, CSS variables |
 | `marp-paper` | A-series paper authoring (header/columns/footer) |
 | `marp-validator` | validator rules, hard limits, remediation |
+| `marp-design-principles` | general audience, storyline, visual-design, data-viz, accessibility, and visual-QA principles |
 | `theme-new` | create or adapt a theme from a URL, brand guide, or DESIGN.md |
 | `/slide-author <name-or-slide.md>` | create, revise, restructure, or add pages to a deck |
 | `/slide-review <name-or-slide.md>` | inspect content and renders; edit only when fixes are requested |
