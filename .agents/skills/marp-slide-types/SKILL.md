@@ -6,7 +6,7 @@ user-invocable: false
 
 # Slide layouts
 
-Decide what the audience needs to understand on this page and which material supports it, then choose the visual structure and read only its example. Separate composition (reading order, proportions, alignment) from visual identity (colors, fonts, surfaces). Preserve the user's design and active theme; these patterns use shared components, so verify support before applying them to another theme.
+Use [marp-design-principles](../marp-design-principles/SKILL.md) for the underlying audience, storyline, evidence, and visual-design judgment. This skill turns that judgment into concrete MarpAgent structures. Decide what the audience needs to understand on this page and which material supports it, then choose the visual structure and read only its example. Separate composition (reading order, proportions, alignment) from visual identity (colors, fonts, surfaces). Preserve the user's design and active theme; these patterns use shared components, so verify support before applying them to another theme.
 
 ## Content before layout
 
