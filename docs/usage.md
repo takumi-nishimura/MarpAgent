@@ -317,7 +317,7 @@ In `marpx` live presentation and exported Bespoke HTML, the body scrolls with
 the wheel, trackpad, touch, or Up/Down/PageUp/PageDown/Home/End. Header, first
 top-level heading, footer, and page number stay fixed. Left/Right and existing
 page controls still change slides. Focused form controls keep their own keys.
-The shared `lab`, `muji`, and `toshiba` themes include this layout.
+The shared `folio`, `lab`, `muji`, and `toshiba` themes include this layout.
 
 Open the presenter window from the same presentation (`p` or the presenter
 button). The current page's scroll position synchronizes in either direction,
@@ -452,7 +452,7 @@ deck at `fixtures/<name>-slide.md`. The `theme-new` agent skill describes the fu
 extract-adapt-validate workflow for URL, brand-guide, and existing DESIGN.md
 sources.
 
-Use `theme: lab`, `theme: muji`, or `theme: toshiba` for slide decks and
+Use `theme: folio`, `theme: lab`, `theme: muji`, or `theme: toshiba` for slide decks and
 A-series paper layouts.
 Canvas size is an explicit frontmatter concern: `16:9`, `4:3`, `a4-portrait`,
 `a4-landscape`, or a custom pixel size such as `400x200`. Paper layout is

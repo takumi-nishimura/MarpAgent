@@ -1,0 +1,33 @@
+section:not(.title):not(:has(> .paper-header)) {
+  line-height: var(--leading-body-md);
+
+  > :is(h1, h2) {
+    font-family: var(--font-display), "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: var(--text-display);
+    font-weight: var(--font-weight-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .body :is(th, td) {
+    border: 0;
+    border-bottom: 1px solid var(--accent-rule);
+    text-align: start;
+  }
+
+  .body th { background: var(--bg-gray-5); }
+  .body tbody tr:nth-child(even) { background: transparent; }
+
+  .body figure:not(.figure-natural):has(> img) > figcaption {
+    color: var(--highlight);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-caption);
+    line-height: var(--leading-caption);
+  }
+}
+
+/* Paper headers follow the printable columns, including their logo insets. */
+section > header.paper-header {
+  left: auto;
+  width: auto;
+}
