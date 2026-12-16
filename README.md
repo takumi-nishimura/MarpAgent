@@ -88,6 +88,24 @@ or uncertain page with an actual figure or table early, inspect it, and revise
 that same source before extending the deck. Update the brief when requirements
 change; ordinary page edits stay in the source.
 
+## Create a presentation in a Vault
+
+Use a single Markdown file anywhere under the Vault root. Give it ordinary
+Marp frontmatter and write slides directly in it with headings, Markdown, and
+`---` between slides. The existing automatic body layout applies. A separate
+`brief.md` or `outline.md` is optional.
+
+```bash
+npm run marpx -- "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" -v --strict
+npm run marpx -- "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" --pdf --output "/path/to/output/talk.pdf"
+```
+
+Use `> [!internal]-` for local planning or research notes, and render the
+source only through `marpx --vault` so those blocks are omitted. Bare Marp
+can expose them. Reuse an existing image with `![[Project/attachments/figure.png|800]]`.
+Find it through `marpx assets search "figure" --vault "/path/to/vault"`.
+See the [Vault workflow and complete example](docs/usage.md#vault-presentations).
+
 ## AI Agent Usage
 
 The repository's `.agents/skills/` contains guidance for agents that can read
@@ -107,6 +125,9 @@ For an existing deck, name the source and requested change:
 Add a comparison of PDF and HTML distribution after the introduction.
 Preserve the sources and conditions, then check the affected renders.
 ```
+
+For a Vault presentation, give the agent the Markdown path and Vault root in
+the request. The agent works in that file using the Vault commands above.
 
 | Task skill | Use it for |
 | :--- | :--- |

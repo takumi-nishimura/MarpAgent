@@ -18,6 +18,16 @@ For a final claim that validation passed, require the rendered check rather than
 npm run marpx -- decks/<name>/slide.md -v --strict --report-dir out/<review-run>
 ```
 
+For a presentation in a Vault, use the supplied Markdown and Vault root:
+
+```sh
+npm run marpx -- "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" -v --strict
+```
+
+Keep `--vault` for render checks of this source so `> [!internal]-` blocks are
+omitted. Bare Marp can expose them. Use the [Vault workflow](../../../docs/usage.md#vault-presentations)
+when checking the actual artifact before release.
+
 `-v` is the single validation command; `--lint` remains only as a deprecated alias. `--autofix` applies the safe typography fixes (lifting `.text-xs2`/`.text-xs3` to `text-sm`, unwrapping `<small>`) before validating; add `--dry-run` to print a unified diff on stderr without writing. Fenced code and inline code spans are never rewritten.
 
 The same commands accept `paper.md`. The summary's `Visual check:` line says whether the deck was rendered and measured (`measured`) or not (`skipped (<reason>)`). If it was skipped, report partial validation and the reason; do not describe `Findings: 0` from fallback as a verified render. Use `--format json` or `sarif` only when structured results are useful. Read [rule interpretation](references/rules.md) for what each finding measures and how to respond.
