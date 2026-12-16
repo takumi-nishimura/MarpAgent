@@ -1,5 +1,5 @@
 const { isDeepStrictEqual } = require("node:util");
-const { layoutMarker } = require("./layout-markers");
+const { layoutMarker, parseLayoutMarker } = require("./layout-markers");
 const MarkdownIt = require("markdown-it");
 const autolink = require("markdown-it/lib/rules_inline/autolink.mjs").default;
 const htmlInline =
@@ -282,6 +282,46 @@ function rewriteResources(source, kind, onReference) {
     if (result.unsupported.length > 0)
         throw new Error(result.unsupported[0].message);
     return result.content;
+}
+
+function rewriteLayoutCss(css, rewriteAsset, quote) {
+    const staged = new Set();
+    const rewritten = rewriteCss(css, (reference, context) => {
+        const target = rewriteAsset(reference, context);
+        if (target !== reference) staged.add(target);
+        return target;
+    });
+    if (quote !== '"') return rewritten;
+    let output = rewritten;
+    for (const target of staged) {
+        output = output.replaceAll(`url("${target}")`, `url('${target}')`);
+    }
+    return output;
+}
+
+function rewriteLayoutMarker(token, lines, edits, rewriteAsset) {
+    const sourceLine = token.content.replace(/\n$/, "");
+    const command = layoutMarker(sourceLine);
+    if (!command) return false;
+    const { attributes, styleRange } = parseLayoutMarker(command);
+    if (styleRange) {
+        const commandStart = sourceLine.indexOf(command);
+        if (commandStart < 0)
+            throw new Error("Cannot locate layout attributes in the source.");
+        const quote = command[styleRange[0] - 1];
+        const value = rewriteLayoutCss(attributes.style, rewriteAsset, quote);
+        if (value !== attributes.style) {
+            addMappedEdit(
+                lines,
+                token,
+                commandStart + styleRange[0],
+                commandStart + styleRange[1],
+                value,
+                edits,
+            );
+        }
+    }
+    return true;
 }
 
 function renderComment(data, distribution, rewriteAsset) {
@@ -662,8 +702,12 @@ function rewriteBody(
         }
         if (token.type === "html_block") {
             // Keep layout instructions for the renderer even in distribution.
-            if (token.level === 0 && layoutMarker(token.content.replace(/\n$/, "")))
-                continue;
+            if (
+                token.level === 0 &&
+                atLine(line, () =>
+                    rewriteLayoutMarker(token, lines, edits, rewriteAsset),
+                )
+            ) continue;
             atLine(line, () => {
                 if (posterMarker.test(token.content)) {
                     const match = posterComment.exec(token.content.trimEnd());

@@ -406,3 +406,64 @@ The table carries the detail. This column explains the decision.
         expect(layout.detail.right).toBeCloseTo(layout.row.right, 1);
     });
 }
+
+for (const theme of ["lab", "muji", "toshiba"]) {
+    test(`${theme} applies explicit Markdown sizes and keeps column ratios`, async ({
+        page,
+    }) => {
+        await render(
+            page,
+            `## Results
+
+<!-- div class="flex items-center gap-4" -->
+
+<!-- class="text-xl3 tabular-nums" style="color: rgb(20, 50, 80);" -->
+
+**12.25**
+
+Reference
+
+<!-- /div -->
+
+<!-- columns: 2:3 style="gap: 36px;" -->
+
+<!-- class="text-xs" -->
+
+| A | B |
+| --- | --- |
+| 1 | 2 |
+
+<!-- column class="box place-middle" -->
+
+<!-- class="text-lg" -->
+
+### Other
+
+<!-- /columns -->`,
+            theme,
+        );
+        const read = (selector) =>
+            page.locator(selector).evaluate((el) => {
+                const style = getComputedStyle(el);
+                return {
+                    size:
+                        parseFloat(style.fontSize) /
+                        parseFloat(getComputedStyle(el.parentElement).fontSize),
+                    width: el.getBoundingClientRect().width,
+                    gap: style.columnGap,
+                    color: style.color,
+                    display: style.display,
+                };
+            });
+        expect((await read(".body > .flex")).display).toBe("flex");
+        const value = await read("p.text-xl3");
+        expect(value.size).toBeCloseTo(1.875, 2);
+        expect(value.color).toBe("rgb(20, 50, 80)");
+        expect((await read("table.text-xs")).size).toBeCloseTo(0.75, 2);
+        expect((await read("h3.text-lg")).size).toBeCloseTo(1.125, 2);
+        expect((await read(".marpagent-columns")).gap).toBe("36px");
+        const first = await read(".marpagent-column:first-child");
+        const last = await read(".marpagent-column.place-middle");
+        expect(first.width / last.width).toBeCloseTo(2 / 3, 2);
+    });
+}

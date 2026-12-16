@@ -1,8 +1,8 @@
 # Writing slides in Markdown
 
 Start with [the three-slide example](../template/markdown-native.md).
-Use the normal Marp heading and slide separator. Keep layout HTML and CSS
-out of new Vault manuscripts. Tables use ordinary Markdown, with alignment
+Use the normal Marp heading and slide separator. Keep Markdown outside raw HTML wrappers
+so Obsidian Live Preview can render headings and embeds. Tables use ordinary Markdown, with alignment
 specified in the separator row. Existing HTML decks still render.
 
 ## Columns and alignment
@@ -52,6 +52,74 @@ The same criteria apply to both conditions.
 - A titled Obsidian alert such as `> [!important] Key result` keeps its
   plain-text title. Vault mode also accepts the five standard lowercase
   alert types without titles. Use `> [!internal]-` only with `--vault`.
+
+## Styling Markdown blocks
+
+Use the [theme classes](theme-contract.md#tailwind-boundary) first. A single
+comment with quoted HTML attributes styles just the next Markdown block.
+For instance, the number below is large and the table keeps numeric columns
+aligned. The comment does not change later paragraphs or slides.
+
+```markdown
+<!-- class="text-xl3 tabular-nums" style="text-align: center;" -->
+
+**12.25**
+
+<!-- class="text-xs tabular-nums" -->
+
+| Group | Count |
+| ----- | ----: |
+| A     |     4 |
+```
+
+Use `=` for block attributes. Marp's `class:` and `_class:` still set slide
+classes. Only `class` and `style` are supported. Quote each value once with
+single or double quotes. Supply CSS declarations, not a stylesheet. In a
+Vault, local CSS images follow the same path checks as other local assets.
+
+For several blocks, open a group with `<!-- div -->` and close it with
+`<!-- /div -->`. The renderer creates the wrapper after parsing Markdown.
+Groups may nest. Close each inside its original column and slide.
+
+```markdown
+<!-- div class="col" style="gap: 36px;" -->
+<!-- div style="flex: 0 0 45%;" -->
+
+### Background
+
+- Shared control
+- Local updates
+
+<!-- /div -->
+<!-- div class="place-middle" -->
+
+### Aim
+
+Preserve prior commitments.
+
+<!-- /div -->
+<!-- /div -->
+```
+
+To retain the normal column ratios, add attributes to the row or the
+next column. Use a group inside the first column to style several blocks
+there. Keep the generated track variable reserved for the renderer.
+
+```markdown
+<!-- columns: 2:3 style="gap: 36px;" -->
+
+### Setup
+
+<!-- column class="box place-middle" -->
+
+### Evaluation
+
+<!-- /columns -->
+```
+
+Classes use the existing theme rules, including their parent/child
+requirements. A numeric size class on a table changes its font size, not
+cell padding. The validator still checks the rendered type size.
 
 ## Captions
 

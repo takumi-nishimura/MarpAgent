@@ -120,3 +120,47 @@ test("Vault indexes visible callout titles and captions without treating layout 
     assert.match(html, /class="important"/);
     assert.doesNotMatch(html, /\[!important\]/);
 });
+
+test("block attributes keep Vault search, notes and distribution separate", (t) => {
+    const input = vault(
+        t,
+        `## Results
+
+<!-- div class="col" style="gap: 36px;" -->
+<!-- div -->
+
+<!-- class="text-xl3" -->
+
+12.25
+
+<!-- /div -->
+<!-- div -->
+
+### System 2
+
+<!-- /div -->
+<!-- /div -->
+
+<!-- private cue -->
+
+> [!internal]- sources
+> private context
+`,
+    );
+    assert.deepEqual(lintSource(input), []);
+    const { slides } = extractVaultFile(input);
+    assert.deepEqual(
+        slides[0].speakerNotes.map((n) => n.text),
+        ["private cue"],
+    );
+    assert.match(slides[0].text, /12\.25/);
+    assert.match(slides[0].text, /System 2/);
+    assert.doesNotMatch(slides[0].text, /text-xl3|private|gap:|div class/);
+    const output = prepareVaultInput({ ...input, distribution: true });
+    const { html, comments } = createConfiguredMarp().render(output.markdown);
+    assert.match(html, /<div class="col" style="gap: 36px;">/);
+    assert.match(html, /<p [^>]*class="text-xl3"[^>]*>12\.25/);
+    assert.match(html, /<h3[^>]*>System 2/);
+    assert.doesNotMatch(html, /private/);
+    assert.deepEqual(comments.flat(), []);
+});

@@ -883,6 +883,9 @@ mark {
 mjx-container[jax="SVG"]:not([display]) > svg {
   display: inline-block;
 }
+section [data-marpagent-text-size] {
+  font-size: revert-layer;
+}
 @layer utilities {
   .author {
     margin-right: calc(var(--spacing) * 10);

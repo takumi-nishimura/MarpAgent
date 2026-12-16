@@ -1,4 +1,5 @@
 const { parseDocument } = require("htmlparser2");
+const { parseLayoutMarker } = require("../src/layout-markers");
 const { bodyGroups } = require("./scroll-slides-plugin");
 
 function fail(token, message) {
@@ -10,6 +11,94 @@ function fail(token, message) {
 
 function marker(token) {
     return token?.type === "marpagent_marker" ? token.content : undefined;
+}
+
+function parseMarker(token) {
+    const source = marker(token);
+    if (source === undefined) return undefined;
+    try {
+        return parseLayoutMarker(source);
+    } catch (error) {
+        fail(token, error.message);
+    }
+}
+
+function mergeStyle(existing, addition) {
+    if (!existing) return addition;
+    if (!addition) return existing;
+    const left = existing.trim().replace(/;+\s*$/, "");
+    const right = addition.trim().replace(/^;+/, "");
+    return `${left};${right}`;
+}
+
+const TEXT_SIZE_CLASSES = new Set([
+    "text-xl5",
+    "text-xl4",
+    "text-xl3",
+    "text-xl2",
+    "text-xl",
+    "text-lg",
+    "text-sm",
+    "text-xs",
+    "text-xs2",
+    "text-xs3",
+]);
+
+function joinClass(token, value) {
+    token.attrJoin("class", value);
+    if (value.split(/\s+/).some((name) => TEXT_SIZE_CLASSES.has(name)))
+        token.attrSet("data-marpagent-text-size", "true");
+}
+
+function mergeAttributes(token, attributes) {
+    if (attributes.class) joinClass(token, attributes.class);
+    if (attributes.style)
+        token.attrSet(
+            "style",
+            mergeStyle(token.attrGet("style"), attributes.style),
+        );
+}
+
+const ATTRIBUTE_TARGETS = new Set([
+    "paragraph_open",
+    "heading_open",
+    "table_open",
+    "bullet_list_open",
+    "ordered_list_open",
+    "blockquote_open",
+    "github_alert_open",
+]);
+
+function applyAttributes(groups) {
+    const output = [];
+    for (let i = 0; i < groups.length; i++) {
+        const group = groups[i];
+        const token = group[0];
+        const parsed = token.meta?.layoutAttributes;
+        if (!parsed) {
+            output.push(group);
+            continue;
+        }
+        const target = groups[i + 1];
+        if (!target)
+            fail(
+                token,
+                "attribute directive requires a following Markdown block",
+            );
+        if (target[0].meta?.layoutAttributes)
+            fail(target[0], "duplicate attribute directive");
+        if (marker(target[0]))
+            fail(
+                token,
+                "attribute directive requires a following Markdown block",
+            );
+        if (!ATTRIBUTE_TARGETS.has(target[0].type))
+            fail(token, "attributes are not supported for this block");
+        mergeAttributes(target[0], parsed);
+        output.push(target);
+        i++;
+    }
+    return output;
 }
 
 function media(group) {
@@ -52,13 +141,13 @@ function layout(tokens, Token) {
         const open = new Token(`marpagent_${name}_open`, tag, 1);
         const close = new Token(`marpagent_${name}_close`, tag, -1);
         open.block = close.block = true;
-        open.attrSet("class", classes);
-        for (const [key, value] of Object.entries(attributes))
-            open.attrSet(key, value);
+        if (classes) open.attrSet("class", classes);
+        mergeAttributes(open, attributes);
         return [open, ...groups.flat(), close];
     }
 
     function captions(groups) {
+        groups = applyAttributes(groups);
         const output = [];
         for (let i = 0; i < groups.length; i++) {
             const group = groups[i];
@@ -137,21 +226,39 @@ function layout(tokens, Token) {
         stack
             .at(-1)
             .groups.push(
-                wrap(frame.kind, "div", frame.classes, captions(frame.groups)),
+                wrap(
+                    frame.kind,
+                    "div",
+                    frame.classes,
+                    captions(frame.groups),
+                    frame.attributes,
+                ),
             );
     }
 
     for (const group of bodyGroups(tokens, Token)) {
         const token = group[0];
-        const command = marker(token);
+        const parsed = parseMarker(token);
+        const command = parsed?.command;
+        const attributes = parsed?.attributes || {};
         const frame = stack.at(-1);
         if (command === undefined) {
             const nested = group.find((part) => marker(part) !== undefined);
             if (nested)
                 fail(nested, "layout markers must be at slide block level");
             frame.groups.push(group);
-        } else if (command === "caption") {
+        } else if (command === "caption" || command === "attributes") {
+            if (command === "attributes")
+                token.meta = { ...token.meta, layoutAttributes: attributes };
             frame.groups.push(group);
+        } else if (command === "div") {
+            stack.push({ kind: "div", token, groups: [], attributes });
+        } else if (command === "/div") {
+            if (frame.kind !== "div") {
+                if (frame === root) fail(token, "unexpected /div");
+                fail(frame.token, `unclosed ${frame.kind} block`);
+            }
+            finishBlock();
         } else if (/^columns(?:\s|:|$)/.test(command)) {
             if (columns) fail(token, "nested columns are not supported");
             const spec = /^columns(?:\s*:\s*(\d+(?:\s*:\s*\d+)*))?$/.exec(
@@ -168,8 +275,13 @@ function layout(tokens, Token) {
                     token,
                     "expected columns or columns: positive integer ratios",
                 );
-            columns = { token, ratios, cells: [] };
-            stack.push({ kind: "column", token, groups: [] });
+            columns = { token, ratios, cells: [], attributes };
+            stack.push({
+                kind: "column",
+                token,
+                groups: [],
+                attributes: {},
+            });
         } else if (command === "column" || command === "/columns") {
             if (!columns) fail(token, `unexpected ${command}`);
             if (frame.implicit) finishBlock();
@@ -183,13 +295,18 @@ function layout(tokens, Token) {
                     "div",
                     "marpagent-column",
                     captions(cell.groups),
+                    cell.attributes,
                 ),
             );
             stack.pop();
             if (command === "column") {
-                stack.push({ kind: "column", token, groups: [] });
+                stack.push({ kind: "column", token, groups: [], attributes });
             } else {
-                const { cells, ratios } = columns;
+                const {
+                    cells,
+                    ratios,
+                    attributes: containerAttributes,
+                } = columns;
                 if (
                     cells.length < 2 ||
                     (ratios && ratios.length !== cells.length)
@@ -203,7 +320,11 @@ function layout(tokens, Token) {
                     .join(" ");
                 stack.at(-1).groups.push(
                     wrap("columns", "div", "marpagent-columns", cells, {
-                        style: `--marpagent-column-tracks: ${tracks}`,
+                        ...containerAttributes,
+                        style: mergeStyle(
+                            `--marpagent-column-tracks: ${tracks}`,
+                            containerAttributes.style,
+                        ),
                     }),
                 );
                 columns = undefined;
