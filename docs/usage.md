@@ -38,6 +38,8 @@ See [D2 setup, scope, diagnostics and acceptance tests](d2.md).
 
 ## Vault presentations
 
+See [Markdown layouts, captions, video and charts](markdown-native.md) for the single-file workflow.
+
 Use the Markdown file you intend to present and pass its Vault root explicitly.
 The source can have any Markdown filename and live anywhere under that root.
 Start with regular Marp frontmatter, headings, and slide separators. The same

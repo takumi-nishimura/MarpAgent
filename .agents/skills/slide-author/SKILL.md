@@ -29,6 +29,8 @@ Never re-scaffold or use `--force` to overwrite an existing deck as part of this
 
 ## Work in a Vault
 
+Use [the Markdown authoring guide](../../../docs/markdown-native.md). Prefer explicit column boundaries, Markdown tables, D2 and inline Vega-Lite. Keep captions unnumbered, without automatic emphasis. Run `--lint-source` before visual validation. Avoid layout HTML and deck CSS in new Vault notes.
+
 Follow the [Vault presentation workflow](../../../docs/usage.md#vault-presentations).
 Use the existing automatic body layout with plain headings and Markdown. Keep
 internal context in `> [!internal]-` blocks when it belongs in the working source.

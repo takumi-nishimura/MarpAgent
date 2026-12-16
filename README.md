@@ -14,6 +14,8 @@ automatic contents demonstrate those design options in the deck itself.
 
 Compare the built-in themes in the [cover and body gallery](designs/README.md#cover-and-body-gallery).
 
+See [Markdown layouts and captions](docs/markdown-native.md) and the [D2 and Vega-Lite example](template/markdown-native.md).
+
 ## Overview
 
 | Work | What MarpAgent provides |
