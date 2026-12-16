@@ -6,7 +6,6 @@
  * @size a4-portrait 210mm 297mm
  * @size a4-landscape 297mm 210mm
  */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap");
 @layer properties;
 @layer theme, base, components, utilities;
 @layer theme {
@@ -592,7 +591,8 @@ section {
   --logo-header-spacing: 35px;
   width: 1280px;
   height: 720px;
-  font-family: "Noto Sans JP", sans-serif;
+  --font-ja-fallback: "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-family: "Noto Sans JP", var(--font-ja-fallback);
   font-size: 26px;
   margin: 0;
   padding-top: var(--padding-top);
@@ -2071,7 +2071,7 @@ section:where(:not(:has(> .paper-header))) .caution {
   --lab-callout-color: var(--color-caution-strong);
 }
 section {
-  --font-body: var(--font-body-md), sans-serif;
+  --font-body: var(--font-body-md), var(--font-ja-fallback);
   --font-display: var(--font-body);
   font-family: var(--font-body);
 }
@@ -2243,7 +2243,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-deck-white: var(--color-neutral);
     --color-deck-black: var(--color-primary);
     --color-deck-gray: var(--color-secondary);
-    --font-body: var(--font-body-md), sans-serif;
+    --font-body: var(--font-body-md), var(--font-ja-fallback);
     --font-display: var(--font-body);
     --highlight: var(--color-accent-strong);
     --accent-rule: var(--highlight);
@@ -2280,7 +2280,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-em: var(--color-kinari);
     --color-strong: var(--color-muji-red);
     --cover-page-number-color: var(--color-text-tertiary);
-    --font-body: var(--font-body-md), Arial, "Noto Sans JP", "Noto Sans JP Fallback", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    --font-body: var(--font-body-md), Arial, "Noto Sans JP", var(--font-ja-fallback);
     line-height: 1.6;
   }
   &:where(.cover-toshiba) {

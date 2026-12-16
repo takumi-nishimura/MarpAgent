@@ -52,7 +52,8 @@ section {
 
   width: 1280px;
   height: 720px;
-  font-family: "Noto Sans JP", sans-serif;
+  --font-ja-fallback: "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-family: "Noto Sans JP", var(--font-ja-fallback);
   font-size: 26px;
 
   margin: 0;

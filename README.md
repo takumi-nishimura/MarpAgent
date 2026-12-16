@@ -44,6 +44,10 @@ Chromium is required for rendered validation and image/PDF/PPTX exports. D2 is
 used by the introduction example's distribution diagram. If another tool
 manages Node.js, run `npm ci` and the browser installation command directly;
 install D2 0.9.0 separately and put it on `PATH` or set `MARP_AGENT_D2_PATH`.
+Install [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+locally (variable or Regular and Bold) for Japanese slides. Built-in themes use
+installed fonts and work offline. Fallback fonts can change line breaks.
+
 See [D2 setup](docs/d2.md) for explicit tool and font configuration.
 
 Run `mise upgrade node` periodically to install the latest LTS updates;

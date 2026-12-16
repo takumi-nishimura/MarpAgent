@@ -4,7 +4,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-deck-white: var(--color-neutral);
     --color-deck-black: var(--color-primary);
     --color-deck-gray: var(--color-secondary);
-    --font-body: var(--font-body-md), sans-serif;
+    --font-body: var(--font-body-md), var(--font-ja-fallback);
     --font-display: var(--font-body);
     --highlight: var(--color-accent-strong);
     --accent-rule: color-mix(in srgb, var(--highlight) 40%, transparent);
@@ -42,7 +42,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-em: var(--color-kinari);
     --color-strong: var(--color-muji-red);
     --cover-page-number-color: var(--color-text-tertiary);
-    --font-body: var(--font-body-md), Arial, "Noto Sans JP", "Noto Sans JP Fallback", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    --font-body: var(--font-body-md), Arial, "Noto Sans JP", var(--font-ja-fallback);
     line-height: 1.6;
   }
 

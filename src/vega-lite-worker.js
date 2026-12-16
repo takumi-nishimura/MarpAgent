@@ -69,7 +69,7 @@ function validate(value, depth = 0, inline = false) {
     }
 }
 
-const font = "Noto Sans JP, Hiragino Sans, Yu Gothic, sans-serif";
+const font = "Noto Sans JP, Hiragino Kaku Gothic ProN, Meiryo, sans-serif";
 const config = {
     background: "transparent",
     view: {

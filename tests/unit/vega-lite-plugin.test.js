@@ -27,7 +27,7 @@ test("renders repeat charts with Japanese labels and distinct local clip IDs", (
     const { html } = marp().render(markdown);
     assert.equal([...html.matchAll(/data-marpagent-vega-lite/g)].length, 2);
     assert.match(html, />実測<\/text>/);
-    assert.match(html, /Noto Sans JP/);
+    assert.match(html, /Noto Sans JP, Hiragino Kaku Gothic ProN, Meiryo, sans-serif/);
     const ids = [...html.matchAll(/<clipPath id="([^"]+)"/g)].map(
         (match) => match[1],
     );

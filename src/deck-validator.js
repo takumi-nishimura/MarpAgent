@@ -901,6 +901,44 @@ function formatSmallTextTitle(slideAudit) {
   return `Text renders below the readable size floor${floors}: ${parts.join(", ")}${more}.`;
 }
 
+const FONT_WEIGHT_LABELS = {
+  400: "regular (400)",
+  700: "bold (700)",
+};
+
+/**
+ * One deck-level advisory when rendered text depends on Noto Sans JP but the
+ * browser cannot load a matching local face. This is deliberately a warning:
+ * fallback fonts may render the deck, and a missing recommended font is not a
+ * visible defect. It therefore never fails validation, including strict mode.
+ */
+function buildMissingNotoSansJpFinding(fontCheck, slideNumber) {
+  if (
+    !fontCheck ||
+    fontCheck.status !== "checked" ||
+    fontCheck.usedByRender !== true ||
+    !Array.isArray(fontCheck.missingWeights) ||
+    fontCheck.missingWeights.length === 0
+  ) {
+    return null;
+  }
+  const weights = fontCheck.missingWeights
+    .map((weight) => FONT_WEIGHT_LABELS[weight] || `weight ${weight}`)
+    .join(" and ");
+  return {
+    ...buildFinding(
+      { number: slideNumber },
+      "missing-noto-sans-jp",
+      "warning",
+      `The rendered font stack uses Noto Sans JP, but no local face could be loaded for ${weights}.`,
+      "Install Noto Sans JP locally with regular and bold weights (a variable font covering both is sufficient), or replace the deck font stack with an available custom font.",
+      "render",
+    ),
+    fontFamily: "Noto Sans JP",
+    missingWeights: fontCheck.missingWeights,
+  };
+}
+
 const RENDER_ERROR_RULES = {
   math: {
     ruleId: "math-render-error",
@@ -1013,13 +1051,21 @@ async function validateDeckWithVisualCheck(deckPath, options = {}) {
     slideMap,
   });
   result.visualCheck = measured
-    ? { status: "measured" }
+    ? {
+        status: "measured",
+        ...(measurement.fontCheck ? { fontCheck: measurement.fontCheck } : {}),
+      }
     : { status: "skipped", reason: measurement.reason };
 
   if (measured) {
     result.findings = result.findings.filter(
       (finding) => !SUPERSEDED_BY_RENDER.has(finding.ruleId),
     );
+    const fontFinding = buildMissingNotoSansJpFinding(
+      measurement.fontCheck,
+      measurement.slides[0]?.slideNumber || 1,
+    );
+    if (fontFinding) result.findings.push(fontFinding);
     for (const slideAudit of measurement.slides) {
       if (slideAudit.scrollable?.maxScrollTop > 2) {
         result.findings.push(
