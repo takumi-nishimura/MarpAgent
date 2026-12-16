@@ -584,7 +584,11 @@ function defaultImageExporter({ deckPath, reportDir, slideNumbers, slideMap }) {
 
   try {
     ensureDir(tempDeckDir);
-    copyDeckForRender(deckPath, copiedDeckDir);
+    if (process.env.MARP_AGENT_VAULT_RENDER === "distribution") {
+      fs.cpSync(path.dirname(deckPath), copiedDeckDir, { recursive: true });
+    } else {
+      copyDeckForRender(deckPath, copiedDeckDir);
+    }
 
     const marpCommand = getMarpCommand(repoRoot, [
       "--images",
@@ -633,11 +637,14 @@ function writeArtifacts(result, options = {}) {
     reportDir,
     imageExporter = defaultImageExporter,
     slideMap,
+    sourcePath = deckPath,
+    guardArtifactOutput,
   } = options;
   if (!reportDir) return { reportFiles: [], screenshotFiles: [] };
 
   const artifacts = { reportFiles: [], screenshotFiles: [], errors: [] };
   try {
+    guardArtifactOutput?.(reportDir);
     ensureDir(reportDir);
   } catch (error) {
     artifacts.errors.push({ stage: "report", message: error.message });
@@ -666,7 +673,7 @@ function writeArtifacts(result, options = {}) {
   const { screenshotFiles } = artifacts;
   const counts = countFindings(result.findings);
   const report = {
-    deckPath,
+    deckPath: sourcePath,
     slideCount: result.slideCount,
     visualCheck: result.visualCheck || { status: "not-run" },
     counts,
@@ -680,7 +687,7 @@ function writeArtifacts(result, options = {}) {
   const markdownLines = [
     "# Deck Validation Report",
     "",
-    `- Deck: ${deckPath}`,
+    `- Deck: ${sourcePath}`,
     `- Slides: ${result.slideCount}`,
     `- Visual check: ${describeVisualCheck(result.visualCheck)}`,
     `- Findings: ${counts.errors + counts.warnings} (errors: ${counts.errors}, warnings: ${counts.warnings})`,
@@ -1119,6 +1126,8 @@ async function validateDeckWithVisualCheck(deckPath, options = {}) {
 
   const artifacts = writeArtifacts(result, {
     deckPath,
+    sourcePath: options.sourcePath,
+    guardArtifactOutput: options.guardArtifactOutput,
     reportDir: options.reportDir,
     imageExporter: options.imageExporter,
     slideMap,
