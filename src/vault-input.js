@@ -36,13 +36,13 @@ function inspectCopiedAsset(source, extension) {
  * Metadata and internalNotes describe the original authoring input and belong
  * to local callers. Never put them in a published artifact.
  */
-function prepareVaultInput({ root, source, markdown, distribution = false }) {
+function prepareVaultInput({ root, source, markdown, distribution = false, staticMedia = false }) {
     if (typeof markdown !== "string")
         throw new TypeError("Vault Markdown must be a string.");
     const resolve = createVaultResolver(root, source);
     const assets = new Map();
 
-    function stage(reference, { wiki = false, attribute, tag } = {}) {
+    function stage(reference, { wiki = false, attribute, tag, expectedKind } = {}) {
         if (
             attribute === "href" &&
             ["a", "area"].includes(tag) &&
@@ -50,7 +50,7 @@ function prepareVaultInput({ root, source, markdown, distribution = false }) {
         ) {
             return reference;
         }
-        const asset = resolve(reference, { wiki });
+        const asset = resolve(reference, { wiki, expectedKind });
         if (!asset) return reference;
         if (!assets.has(asset.source)) {
             const extension = path.extname(asset.source).toLowerCase();
@@ -82,7 +82,9 @@ function prepareVaultInput({ root, source, markdown, distribution = false }) {
     const extracted = extractInternalNotes(paddedBody);
     const renderBody = applyEdits(
         extracted.markdown,
-        rewriteBody(extracted.markdown, distribution, stage),
+        rewriteBody(extracted.markdown, distribution, stage, {
+            renderHeader, staticMedia,
+        }),
     ).slice(headingLines);
     const output = (renderHeader + renderBody)
         .split("\n")

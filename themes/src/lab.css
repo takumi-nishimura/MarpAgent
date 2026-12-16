@@ -5,7 +5,6 @@
  * @size a4-portrait 210mm 297mm
  * @size a4-landscape 297mm 210mm
  */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap");
 @import "tailwindcss" source(none);
 @import "./_shared/_safelist.css";
 
@@ -25,7 +24,7 @@
 
 /* Lab theme font defaults remain overridable from deck-local styles. */
 section {
-  --font-body: var(--font-body-md), sans-serif;
+  --font-body: var(--font-body-md), var(--font-ja-fallback);
   --font-display: var(--font-body);
   font-family: var(--font-body);
 }

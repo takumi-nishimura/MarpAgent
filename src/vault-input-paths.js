@@ -173,15 +173,16 @@ function createVaultResolver(root, source) {
         return resolvePath(path.relative(root, matches[0]).split(path.sep));
     }
 
-    function resolve(reference, { wiki = false } = {}) {
+    function resolve(reference, { wiki = false, expectedKind } = {}) {
         const parsed = localReference(reference);
         if (!parsed) {
-            if (wiki) throw new Error("Vault embeds must name a local image.");
+            if (wiki) throw new Error("Vault embeds must name a local asset.");
             return null;
         }
         if (
             !isAsset(parsed.file) ||
-            (wiki && mediaKind(parsed.file) !== "image")
+            (expectedKind && mediaKind(parsed.file) !== expectedKind) ||
+            (wiki && !["image", "video"].includes(mediaKind(parsed.file)))
         ) {
             throw new Error("Unsupported Vault asset type.");
         }

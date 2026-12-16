@@ -326,7 +326,7 @@ test("inline HTML in lists and quotes retains the original use lines", () => {
     );
 });
 
-test("the bundled font import exemption never applies to deck imports", () => {
+test("explicit deck font imports remain external CSS", () => {
     const source =
         '---\ntheme: lab\n---\n<style>@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap");</style>\n\n<div class="missing">Text</div>';
     const findings = findClassFindings(source);
