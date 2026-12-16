@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+caller_cwd=$(pwd -P)
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$repo_root"
 
@@ -9,4 +10,20 @@ if ! command -v mise >/dev/null 2>&1; then
   exit 127
 fi
 
-MISE_LOG_LEVEL="${MISE_LOG_LEVEL:-error}" exec mise exec -- npm run --silent marpx -- "$@"
+export MISE_LOG_LEVEL="${MISE_LOG_LEVEL:-error}"
+
+# Load the project runtime here, then resolve Vault paths from the caller's directory.
+for arg do
+  case "$arg" in
+    --) break ;;
+    --vault|--vault=*)
+      exec mise exec -- /bin/sh -ec '
+        cd -- "$1"
+        shift
+        exec node "$@"
+      ' marpx "$caller_cwd" "$repo_root/bin/marpx.js" "$@"
+      ;;
+  esac
+done
+
+exec mise exec -- npm run --silent marpx -- "$@"
