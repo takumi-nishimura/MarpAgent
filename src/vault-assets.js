@@ -77,6 +77,7 @@ function nearbyContext(lines, lineNumber) {
             const value = lines[at + direction * distance]?.trim();
             if (!value) continue;
             if (/^---\s*$/.test(value)) break;
+            if (direction > 0 && /^<!--\s*caption\s*-->$/.test(value)) continue;
             if (direction < 0) selected.unshift(value);
             else selected.push(value);
             break;

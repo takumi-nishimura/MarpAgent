@@ -120,6 +120,9 @@ function collectSlideContent(markdown) {
             current.text = visibleText(fragments.join("\n"));
             current = undefined;
             break;
+          case "github_alert_open":
+            if (token.meta?.calloutTitle) fragments.push(escapeHtml(token.meta.calloutTitle));
+            break;
           case "heading_open":
             heading = true;
             break;

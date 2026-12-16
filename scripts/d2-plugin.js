@@ -59,7 +59,10 @@ function marpD2Plugin(md) {
                     process.env.MARP_AGENT_D2_CWD ||
                     process.cwd(),
             });
-            return `<div class="d2-diagram" data-marpagent-d2="true">${svg}</div>\n`;
+            // D2 anchors tall diagrams at the left of a height-limited SVG.
+            // Match the diagram container's centered alignment.
+            const centered = svg.replace('preserveAspectRatio="xMinYMin meet"', 'preserveAspectRatio="xMidYMid meet"');
+            return `<div class="d2-diagram" data-marpagent-d2="true">${centered}</div>\n`;
         } catch (error) {
             const preludeLines = PRELUDE.split("\n").length - 1;
             const sourceLocation = /(?:^|\s)-:(\d+):(\d+):/.exec(

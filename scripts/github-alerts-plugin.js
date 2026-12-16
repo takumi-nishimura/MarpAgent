@@ -9,13 +9,13 @@
 //   <p>Body text.</p>
 //   </div>
 //
-// The plugin is type-agnostic: any uppercase identifier between `[!` and `]`
+// The plugin is type-agnostic: an uppercase identifier or a marker with a custom title between `[!` and `]`
 // is lowercased and emitted as the div's class. The five GFM types
 // (NOTE, TIP, IMPORTANT, WARNING, CAUTION) are already styled in
 // themes/src/_shared/_callouts.css; additional types can be styled by
 // extending that file.
 
-const ALERT_LINE_RE = /^\[!([A-Z][A-Z0-9_-]*)\]\s*$/
+const ALERT_LINE_RE = /^\[!([a-z][a-z0-9_-]*)\](?:[ \t]+(.*))?$/i
 
 function findMatchingBlockquoteClose(tokens, openIdx) {
   let depth = 0
@@ -54,17 +54,20 @@ const marpGithubAlertsPlugin = (md) => {
 
       const lines = pInline.content.split('\n')
       const match = ALERT_LINE_RE.exec(lines[0])
-      if (!match) continue
+      if (!match || (!match[2]?.trim() && match[1] !== match[1].toUpperCase())) continue
 
       const closeIdx = findMatchingBlockquoteClose(tokens, i)
       if (closeIdx < 0) continue
 
       const type = match[1].toLowerCase()
+      if (type === 'internal') continue
+      const title = match[2]?.trim()
       const restContent = lines.slice(1).join('\n').replace(/^\n+/, '')
 
       open.type = 'github_alert_open'
       open.tag = 'div'
-      open.attrSet('class', type)
+      open.attrSet('class', title ? `${type} callout-titled` : type)
+      if (title) open.meta = { ...open.meta, calloutTitle: title }
 
       const close = tokens[closeIdx]
       close.type = 'github_alert_close'
@@ -79,8 +82,12 @@ const marpGithubAlertsPlugin = (md) => {
     }
   })
 
-  md.renderer.rules.github_alert_open = (tokens, idx, _options, _env, self) =>
-    `<div${self.renderAttrs(tokens[idx])}>\n`
+  md.renderer.rules.github_alert_open = (tokens, idx, _options, _env, self) => {
+    const token = tokens[idx]
+    const title = token.meta?.calloutTitle
+    const heading = title ? `<div class="callout-title">${md.utils.escapeHtml(title)}</div>\n` : ''
+    return `<div${self.renderAttrs(token)}>\n${heading}`
+  }
   md.renderer.rules.github_alert_close = () => '</div>\n'
 }
 
