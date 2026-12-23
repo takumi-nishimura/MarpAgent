@@ -236,10 +236,36 @@ test("lab default highlight follows the warm accent token", () => {
   }
 });
 
+test("compiled themes use installed Japanese fonts without remote imports", () => {
+  for (const theme of ["folio", "lab", "muji", "toshiba"]) {
+    const css = fs.readFileSync(
+      path.join(repoRoot, "themes", theme + ".css"),
+      "utf8",
+    );
+    assert.doesNotMatch(css, /fonts\.(googleapis|gstatic)\.com/);
+    assert.match(
+      css,
+      /--font-ja-fallback:\s*"Hiragino Kaku Gothic ProN", Meiryo, sans-serif/,
+    );
+    assert.match(
+      css,
+      /font-family:\s*"Noto Sans JP", var\(--font-ja-fallback\)/,
+    );
+    if (theme === "muji")
+      assert.match(
+        css,
+        /font-family: "Helvetica Neue", Arial, "Noto Sans JP", var\(--font-ja-fallback\)/,
+      );
+  }
+});
+
 test("lab font defaults remain overridable after theme compilation", () => {
   for (const relativePath of ["themes/src/lab.css", "themes/lab.css"]) {
     const css = fs.readFileSync(path.join(repoRoot, relativePath), "utf8");
-    assert.match(css, /--font-body:\s*var\(--font-body-md\),\s*sans-serif/);
+    assert.match(
+      css,
+      /--font-body:\s*var\(--font-body-md\),\s*var\(--font-ja-fallback\)/,
+    );
     assert.match(css, /--font-display:\s*var\(--font-body\)/);
     assert.match(css, /font-family:\s*var\(--font-body\)/);
     assert.match(

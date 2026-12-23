@@ -93,7 +93,6 @@ function themeCssTemplate(name) {
  * @size a4-portrait 210mm 297mm
  * @size a4-landscape 297mm 210mm
  */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap");
 @import "tailwindcss" source(none);
 @import "./_shared/_safelist.css";
 
@@ -127,7 +126,7 @@ section {
   --color-em: var(--color-emphasis);
   --color-strong: var(--color-accent-strong);
   --padding-x: var(--spacing-slide-x);
-  font-family: var(--font-body-md), sans-serif;
+  font-family: var(--font-body-md), var(--font-ja-fallback);
   font-size: var(--text-body-md);
   --header-height: var(--spacing-header-height, 60px);
   --logo-title-size: var(--spacing-logo-title-size, 80px);

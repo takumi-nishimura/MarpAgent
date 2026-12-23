@@ -8,12 +8,19 @@ Detailed authoring reference is in `.agents/skills/`:
 | `marp-components` | callouts, figures, Mermaid, footnotes, CSS variables |
 | `marp-paper` | A-series paper authoring (header/columns/footer) |
 | `marp-validator` | validator rules, hard limits, remediation |
+| `marp-design-principles` | general audience, storyline, visual-design, data-viz, accessibility, and visual-QA principles |
 | `theme-new` | create or adapt a theme from a URL, brand guide, or DESIGN.md |
-| `/slide-author <name-or-slide.md>` | create, revise, restructure, or add pages to a deck |
-| `/slide-review <name-or-slide.md>` | inspect content and renders; edit only when fixes are requested |
+| `/slide-author <name-or-markdown-path>` | create, revise, restructure, or add pages to a deck |
+| `/slide-review <name-or-markdown-path>` | inspect content and renders; edit only when fixes are requested |
 | `/paper-new <name>` | create a new A-series paper deck end-to-end |
 
 ## File Structure
+
+For a Vault presentation, use the chosen Markdown file under the explicit Vault
+root as the single source. Its filename and directory may vary. Use
+`marpx "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault"`, adding
+`-v --strict` for validation. Follow the [Vault workflow](docs/usage.md#vault-presentations).
+The following directory structure is for the deck-directory workflow.
 
 ```
 decks/<name>/
@@ -30,15 +37,27 @@ the required files under that directory with the same relative layout.
 
 ## Authoring Workflow
 
+Use [Markdown layouts](docs/markdown-native.md) for new Vault slides. Keep captions unnumbered and unbolded. Use D2 for diagrams and inline Vega-Lite for charts.
+
 Use `slide-author` for new and existing slide decks, including page additions.
 It includes rendering, self-checking, and correction. Use `slide-review` for
 findings without edits; requested fixes follow `slide-author` in the same task.
 The former `slide-new`, `slide-edit`, and `slide-add` skills are replaced by
 `slide-author`; see README's AI Agent Usage for migration examples.
 
-Keep purpose, audience, constraints, and sources in a short `brief.md`. Draft the
-sequence directly in `slide.md`, try important or uncertain slides with actual
-assets early, then develop and revise that same file while inspecting renders.
+In a Vault presentation, keep purpose, constraints, and working source references
+in the same Markdown when needed. Use `> [!internal]-` for internal material
+that must be omitted by `marpx --vault`. Always use that route for preview,
+validation, and export of such a source. Bare Marp can expose those blocks.
+Keep the source local and check exported artifacts before sharing. Read and
+preserve unique content in existing briefs and outlines when revising a deck.
+If a single-file migration is requested, carry that content into the Markdown
+without deleting the original planning files unless removal is requested.
+
+For a deck-directory project, keep purpose, audience, constraints, and sources
+in a short `brief.md`. Draft the sequence directly in `slide.md`, try important
+or uncertain slides with actual assets early, then develop and revise that same
+file while inspecting renders.
 Use `--overview` to review the sequence. Update the brief when requirements
 change; page edits and reordering do not need a separate plan to synchronize.
 
@@ -64,6 +83,12 @@ removal is requested. Honor an explicitly requested outline deliverable. The
 deprecated `--outline` command remains available for legacy eight-section briefs.
 
 ## Shared Media
+
+In Vault mode, find an existing image with `marpx assets search "figure" --vault "/path/to/vault"` or
+`marpx assets list --vault "/path/to/vault"`. Embed it directly with a resolvable
+reference such as `![[Project/attachments/figure.png|800]]`, with no copy or
+symlink. Check the intended asset and permission to show it. The following rules
+apply to deck-directory projects.
 
 - Keep one-off media in the deck-local `assets/` directory.
 - When another deck reuses that media, keep the original deck as the owner and add a named relative symlink for each reused file, such as `assets/img/from-source-example.png`, in the consuming deck.

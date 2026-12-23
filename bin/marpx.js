@@ -26,7 +26,9 @@ function printUsage() {
 
 Options:
   -p, --preview            Single-shot preview (like marp --preview)
+  --vault <root>           Render one Markdown file from an Obsidian Vault
   --slide-map              List source lines, rendered positions, and displayed pages
+  --reading-map            List visible slide headings, image descriptions, and captions
   --overview               Open in overview mode
   --pdf                    Export to PDF
   --pptx                   Export to PPTX
@@ -43,7 +45,8 @@ Options:
   --doctor                 Run environment diagnostics
   --strict                 Require the rendered check (fail if it cannot run)
   --hints                  List source-heuristic hints (for -v, --lint)
-  --screenshot <page>      Screenshot a slide by displayed page number
+  --lint-source            Check Markdown authoring without rendering
+  --screenshot <selector>  Screenshot a displayed page or a rendered:N position
   -v, --validate           Validate deck
   -n, --new                Create new deck
   --paper                  Scaffold an A-series paper deck (with --new)
@@ -65,6 +68,7 @@ Without options, starts a live-reload server (serve + watch).
 Page arguments (serve [page], --overview [page], --screenshot <page>) take the
 page number shown on the slide. Decks that show no page numbers take the
 position among rendered slides instead. Hidden slides cannot be addressed.
+For --screenshot, rendered:N always selects the Nth visible slide (1-based).
 
 Examples:
   marpx assets list --repo . --format json  List repository media
@@ -113,7 +117,9 @@ try {
     args: cliArgs,
     options: {
       preview: { type: "boolean", short: "p", default: false },
+      vault: { type: "string" },
       "slide-map": { type: "boolean" },
+      "reading-map": { type: "boolean" },
       overview: { type: "boolean", default: false },
       pdf: { type: "boolean", default: false },
       pptx: { type: "boolean", default: false },
@@ -131,6 +137,7 @@ try {
       doctor: { type: "boolean", default: false },
       strict: { type: "boolean", default: false },
       hints: { type: "boolean", default: false },
+      "lint-source": { type: "boolean" },
       validate: { type: "boolean", short: "v", default: false },
       new: { type: "boolean", short: "n", default: false },
       paper: { type: "boolean", default: false },
@@ -169,6 +176,7 @@ const modes = [
   "preview",
   "overview",
   "slide-map",
+  "reading-map",
   "pdf",
   "pptx",
   "html",
@@ -177,13 +185,14 @@ const modes = [
   "screenshot",
   "lint",
   "doctor",
+  "lint-source",
   "validate",
   "new",
   "outline",
   "theme",
   "theme-new",
 ].filter(
-  (m) => values[m],
+  (m) => m === "screenshot" ? values[m] !== undefined : values[m],
 );
 
 if (modes.length > 1) {
@@ -257,9 +266,9 @@ if (values.strict && mode !== "validate" && mode !== "lint") {
   process.exit(1);
 }
 
-if (values.format && !["validate", "lint", "doctor", "slide-map"].includes(mode)) {
+if (values.format && !["validate", "lint", "doctor", "slide-map", "reading-map"].includes(mode)) {
   console.error(
-    "Error: --format can only be used with --validate, --lint, --doctor, or --slide-map",
+    "Error: --format can only be used with --validate, --lint, --doctor, --slide-map, or --reading-map",
   );
   process.exit(1);
 }
@@ -311,6 +320,81 @@ if (values.format && !["text", "json", "sarif"].includes(values.format)) {
   console.error(`Error: unsupported --format value "${values.format}"`);
   process.exit(1);
 }
+
+if (mode === "lint-source") {
+  try {
+    if (positionals.length !== 1) throw new Error("--lint-source requires one Markdown file.");
+    const input = values.vault === undefined
+      ? { source: path.resolve(positionals[0]) }
+      : require("../src/vault-stage").openVault(values.vault, positionals[0]);
+    const findings = require("../src/authoring-diagnostics").lintSource({
+      root: input.root, source: input.input ?? input.source,
+    });
+    for (const message of findings) console.error(message);
+    console.log(`Source findings: ${findings.length}`);
+    if (findings.length) process.exitCode = 1;
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exitCode = 1;
+  }
+  return;
+}
+
+let vault;
+let vaultStage;
+let vaultOutput;
+const screenshotTempDir = os.tmpdir();
+if (values.vault !== undefined) {
+  try {
+    const interactive = ["serve", "preview", "overview"].includes(mode);
+    if (![...exportModes, "serve", "preview", "overview", "slide-map", "reading-map", "screenshot", "validate", "lint"].includes(mode))
+      throw new Error(`--vault cannot be used with --${mode}.`);
+    if (positionals.length < 1 || positionals.length > (interactive ? 2 : 1))
+      throw new Error("--vault requires a single Markdown file.");
+    if (values.autofix)
+      throw new Error("--autofix is unavailable in Vault mode because validation uses transformed Markdown.");
+    if (values["bundle-root"] !== undefined)
+      throw new Error("--bundle-root cannot be combined with --vault.");
+
+    const { assertOutsideVault, openVault, prepareVaultStage } = require("../src/vault-stage");
+    vault = openVault(values.vault, positionals[0]);
+    process.env.MARP_AGENT_D2_CWD ||= repoRoot;
+    if (interactive) {
+      require("../src/vault-preview").runVaultPreview({
+        vault, positionals, mode, repoRoot, configPath,
+      }).catch((error) => {
+        console.error(`Error: ${error.message}`);
+        process.exitCode = 1;
+      });
+      return;
+    }
+    const stem = path.basename(vault.source, path.extname(vault.source));
+    if (exportModes.has(mode)) {
+      const extension = mode === "images" ? (values.images === "jpeg" ? "jpg" : "png") : mode;
+      vaultOutput = path.resolve(values.output ?? `${stem}.${extension}`);
+      if (!values["dry-run"]) assertOutsideVault(vault.root, vaultOutput);
+    }
+    if (mode === "screenshot") assertOutsideVault(vault.root, values.output ? path.resolve(values.output) : screenshotTempDir);
+    if (values["report-dir"]) {
+      require("../src/vault-output").assertSafeReport(vault.root, path.resolve(values["report-dir"]));
+    }
+    vaultStage = prepareVaultStage({
+      ...vault, distribution: true,
+      staticMedia: ["pdf", "pptx", "screenshot", "images"].includes(mode),
+    });
+    process.once("exit", vaultStage.dispose);
+    require("../src/vault-render").inspectVaultAssets(vaultStage, false);
+    delete process.env.MARP_AGENT_SHARED_DECK_DIR;
+    process.env.MARP_AGENT_VAULT_RENDER = "distribution";
+    // Marp/Chromium create their own temporary inputs and profiles.
+    for (const key of ["TMPDIR", "TEMP", "TMP"])
+      process.env[key] = vaultStage.runtimeDirectory;
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exit(1);
+  }
+}
+const deckPath = vaultStage?.deckPath ?? positionals[0];
 
 // Forward termination signals so killing marpx also stops the mode script it
 // spawned (and that script's own children). marpx stays alive until the child
@@ -431,7 +515,7 @@ if ([...exportModes, "screenshot", "validate", "lint"].includes(mode)) {
   }
 }
 
-function runMarp(extraArgs, { timeoutMs = null } = {}) {
+function runMarp(extraArgs, { timeoutMs = null, onSuccess } = {}) {
   let marpCommand;
   let browserArgs;
   try {
@@ -453,13 +537,14 @@ function runMarp(extraArgs, { timeoutMs = null } = {}) {
       timeoutMs,
       env: {
         ...process.env,
-        MARP_AGENT_SHARED_DECK_DIR: path.dirname(path.resolve(positionals[0])),
+        MARP_AGENT_SHARED_DECK_DIR: path.dirname(path.resolve(deckPath)),
         MARP_AGENT_D2_CWD: process.env.MARP_AGENT_D2_CWD || process.cwd(),
         ...(exportModes.has(mode) ? { MARP_AGENT_D2_STRICT: "1" } : {}),
       },
     },
   )
     .then((code) => {
+      if (code === 0) onSuccess?.();
       process.exitCode = code;
     })
     .catch((error) => {
@@ -469,15 +554,22 @@ function runMarp(extraArgs, { timeoutMs = null } = {}) {
 }
 
 switch (mode) {
+  case "reading-map":
   case "slide-map": {
     if (positionals.length !== 1 || !["text", "json"].includes(values.format ?? "text")) {
-      console.error("Usage: marpx <deck.md> --slide-map [--format text|json]");
+      console.error(`Usage: marpx <deck.md> --${mode} [--format text|json]`);
       process.exitCode = 1;
       break;
     }
     try {
+      if (mode === "reading-map") {
+        const { buildReadingMap, formatReadingMap } = require("../src/reading-map");
+        const rows = buildReadingMap(fs.readFileSync(deckPath, "utf8"));
+        console.log(values.format === "json" ? JSON.stringify(rows, null, 2) : formatReadingMap(rows));
+        break;
+      }
       const { buildSlideMapForFile } = require("../src/slide-map");
-      const rows = buildSlideMapForFile(positionals[0]).map(({ raw, ...identity }) => identity);
+      const rows = buildSlideMapForFile(deckPath).map(({ raw, ...identity }) => identity);
       if (values.format === "json") {
         console.log(JSON.stringify(rows, null, 2));
       } else {
@@ -502,11 +594,14 @@ switch (mode) {
     try {
       const { exportPortableBundle } = require("../src/portable-export");
       const result = exportPortableBundle({
-        deckPath: positionals[0],
-        repoRoot: values["bundle-root"]
-          ? path.resolve(values["bundle-root"])
-          : repoRoot,
-        outputPath: values.output,
+        deckPath,
+        repoRoot: vaultStage?.directory ??
+          (values["bundle-root"] ? path.resolve(values["bundle-root"]) : repoRoot),
+        outputPath: vaultOutput ?? values.output,
+        beforeWrite: vault
+          ? () => require("../src/vault-stage").assertOutsideVault(vault.root, vaultOutput)
+          : undefined,
+        vaultResources: Boolean(vaultStage),
         dryRun: values["dry-run"],
         force: values.force,
         strictOffline: values["strict-offline"],
@@ -553,28 +648,16 @@ switch (mode) {
       process.exit(1);
     }
 
-    const ssDeckPath = path.resolve(positionals[0]);
-    const displayedPage = Number(values.screenshot);
-
-    if (!Number.isInteger(displayedPage) || displayedPage < 1) {
-      console.error("Error: --screenshot requires a positive integer page number");
-      process.exit(1);
-    }
-
-    const { findSlideIdByDisplayedPage } = require("../src/marp-pagination");
+    const ssDeckPath = path.resolve(deckPath);
+    const { resolveScreenshotTarget } = require("../src/marp-pagination");
     const { renderToHtml, screenshotSlide } = require("../src/visual-overflow");
-
-    // Resolve through the slide map: the displayed page number, or the
-    // rendered position when the deck shows no page numbers. Hidden slides
-    // cannot be addressed.
-    const entry = findSlideIdByDisplayedPage(ssDeckPath, configPath, displayedPage);
-    if (!entry) {
-      console.error(
-        `Error: displayed page ${displayedPage} was not found in ${path.relative(process.cwd(), ssDeckPath)}`,
-      );
+    let target;
+    try {
+      target = resolveScreenshotTarget(ssDeckPath, configPath, values.screenshot);
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
       process.exit(1);
     }
-    const slideId = entry.slideId;
 
     let htmlPath;
     let tempRoot;
@@ -586,19 +669,23 @@ switch (mode) {
         require("../src/d2-diagnostics").assertD2RenderSucceeded(
           fs.readFileSync(htmlPath, "utf8"),
         );
-        return screenshotSlide(htmlPath, slideId, {
+        return screenshotSlide(htmlPath, target.slideId, {
           timeoutMs: Math.max(1, CONVERT_TIMEOUT_MS - (Date.now() - screenshotStarted)),
         });
       })
       .then((buffer) => {
-        const screenshotPath = values.output
+        const screenshotPath = (values.output
           ? path.resolve(values.output)
           : path.join(
-              os.tmpdir(),
-              `marpx-screenshot-${path.basename(ssDeckPath, ".md")}-p${displayedPage}.png`,
-            );
-        fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
-        fs.writeFileSync(screenshotPath, buffer);
+              screenshotTempDir,
+              `marpx-screenshot-${path.parse(vault?.source ?? ssDeckPath).name}-${target.suffix}.png`,
+            ));
+        if (vault) {
+          require("../src/vault-output").publishVaultFile(vault.root, undefined, screenshotPath, buffer);
+        } else {
+          fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
+          fs.writeFileSync(screenshotPath, buffer);
+        }
         process.stdout.write(screenshotPath + "\n");
       })
       .catch((err) => {
@@ -626,9 +713,24 @@ switch (mode) {
     if (mode === "pptx") args.push("--pptx");
     if (mode === "images") args.push("--images", values.images);
     args.push("--allow-local-files");
-    if (values.output) args.push("-o", path.resolve(values.output));
-    args.push(...positionals);
-    runMarp(args, { timeoutMs: CONVERT_TIMEOUT_MS });
+    if (vaultStage) {
+      const { exportVaultFiles } = require("../src/vault-output");
+      const extension = mode === "images" ? (values.images === "jpeg" ? "jpg" : "png") : mode;
+      const { renderOutput, publish } = exportVaultFiles({
+        stage: vaultStage, root: vault.root, output: vaultOutput, mode, extension,
+      });
+      args.push("-o", renderOutput, deckPath);
+      runMarp(args, {
+        timeoutMs: CONVERT_TIMEOUT_MS,
+        onSuccess() {
+          for (const file of publish()) console.log(file);
+        },
+      });
+    } else {
+      if (values.output) args.push("-o", path.resolve(values.output));
+      args.push(...positionals);
+      runMarp(args, { timeoutMs: CONVERT_TIMEOUT_MS });
+    }
     break;
   }
 
@@ -636,9 +738,9 @@ switch (mode) {
   // deprecation notice so direct script use shows it too.
   case "validate":
   case "lint": {
-    const args = [...positionals];
+    const args = vaultStage ? [deckPath] : [...positionals];
     if (values["report-dir"]) {
-      args.push("--report-dir", values["report-dir"]);
+      args.push("--report-dir", vault ? path.resolve(values["report-dir"]) : values["report-dir"]);
     }
     if (values.autofix) {
       args.push("--autofix");
@@ -655,7 +757,15 @@ switch (mode) {
     if (values.format) {
       args.push("--format", values.format);
     }
-    runScript(mode === "lint" ? "lint-deck.js" : "validate-deck.js", args);
+    if (vaultStage) {
+      if (mode === "lint") console.error("Warning: --lint is deprecated. Use --validate or -v.");
+      require("../src/validate-cli").runValidationCli(args, {
+        sourcePath: vault.source,
+        guardArtifactOutput: (reportDir) => require("../src/vault-output").assertSafeReport(vault.root, reportDir),
+      });
+    } else {
+      runScript(mode === "lint" ? "lint-deck.js" : "validate-deck.js", args);
+    }
     break;
   }
 

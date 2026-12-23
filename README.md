@@ -14,6 +14,8 @@ automatic contents demonstrate those design options in the deck itself.
 
 Compare the built-in themes in the [cover and body gallery](designs/README.md#cover-and-body-gallery).
 
+See [Markdown layouts and captions](docs/markdown-native.md) and the [D2 and Vega-Lite example](template/markdown-native.md).
+
 ## Overview
 
 | Work | What MarpAgent provides |
@@ -42,6 +44,10 @@ Chromium is required for rendered validation and image/PDF/PPTX exports. D2 is
 used by the introduction example's distribution diagram. If another tool
 manages Node.js, run `npm ci` and the browser installation command directly;
 install D2 0.9.0 separately and put it on `PATH` or set `MARP_AGENT_D2_PATH`.
+Install [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+locally (variable or Regular and Bold) for Japanese slides. Built-in themes use
+installed fonts and work offline. Fallback fonts can change line breaks.
+
 See [D2 setup](docs/d2.md) for explicit tool and font configuration.
 
 Run `mise upgrade node` periodically to install the latest LTS updates;
@@ -88,6 +94,24 @@ or uncertain page with an actual figure or table early, inspect it, and revise
 that same source before extending the deck. Update the brief when requirements
 change; ordinary page edits stay in the source.
 
+## Create a presentation in a Vault
+
+Use a single Markdown file anywhere under the Vault root. Give it ordinary
+Marp frontmatter and write slides directly in it with headings, Markdown, and
+`---` between slides. The existing automatic body layout applies. A separate
+`brief.md` or `outline.md` is optional.
+
+```bash
+npm run marpx -- "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" -v --strict
+npm run marpx -- "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" --pdf --output "/path/to/output/talk.pdf"
+```
+
+Use `> [!internal]-` for local planning or research notes, and render the
+source only through `marpx --vault` so those blocks are omitted. Bare Marp
+can expose them. Reuse an existing image with `![[Project/attachments/figure.png|800]]`.
+Find it through `marpx assets search "figure" --vault "/path/to/vault"`.
+See the [Vault workflow and complete example](docs/usage.md#vault-presentations).
+
 ## AI Agent Usage
 
 The repository's `.agents/skills/` contains guidance for agents that can read
@@ -108,6 +132,9 @@ Add a comparison of PDF and HTML distribution after the introduction.
 Preserve the sources and conditions, then check the affected renders.
 ```
 
+For a Vault presentation, give the agent the Markdown path and Vault root in
+the request. The agent works in that file using the Vault commands above.
+
 | Task skill | Use it for |
 | :--- | :--- |
 | `slide-author` | Create, revise, restructure, or add pages; rendering and correction are part of authoring |
@@ -116,7 +143,7 @@ Preserve the sources and conditions, then check the affected renders.
 | `theme-new` | Create or adapt a theme from a URL, brand guide, or `DESIGN.md` |
 
 Invocation syntax depends on the agent. Clients without slash commands can read
-the corresponding `.agents/skills/<name>/SKILL.md` directly. Layout, component,
+the corresponding `.agents/skills/<name>/SKILL.md` directly. Design-principle, layout, component,
 paper, and validator references support these tasks; see [AGENTS.md](AGENTS.md).
 
 The former authoring names are retired, with no compatibility aliases:

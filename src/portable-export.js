@@ -23,6 +23,8 @@ function exportPortableBundle({
     maxBytes,
     env = process.env,
     assertRenderSucceeded,
+    beforeWrite,
+    vaultResources = false,
     convert = runConversionSync,
 } = {}) {
     const deck = path.resolve(deckPath);
@@ -70,14 +72,17 @@ function exportPortableBundle({
             deckPath: deck,
             repoRoot: repoRoot || toolRoot,
             strictOffline,
+            vaultResources,
             maxFiles,
             maxBytes,
             renderer: /\bdata-marpagent-d2=["']true["']/.test(html)
                 ? { d2: D2_VERSION }
                 : {},
         });
-        if (!dryRun && plan.errors.length === 0)
+        if (!dryRun && plan.errors.length === 0) {
+            beforeWrite?.();
             writePortableBundle(plan, { outputPath: output, force });
+        }
         return { ...plan, outputPath: output, dryRun };
     } finally {
         fs.rmSync(stage, { recursive: true, force: true });

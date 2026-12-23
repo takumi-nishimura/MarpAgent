@@ -5,6 +5,7 @@ Start with the [README](../README.md) for setup and the first deck, or open the
 [introduction example](../decks/example/slide.pdf).
 
 - [Rendering environment](#rendering-environment)
+- [Vault presentations](#vault-presentations)
 - [Commands](#commands)
 - [File structure and media ownership](#file-structure)
 - [Themes and diagrams](#theme)
@@ -35,6 +36,60 @@ at runtime. TALA is the project default, and source `vars.d2-config` can select
 ELK or Dagre. Japanese labels require an explicitly supplied suitable TTF font.
 See [D2 setup, scope, diagnostics and acceptance tests](d2.md).
 
+## Vault presentations
+
+See [Markdown layouts, captions, video and charts](markdown-native.md) for the single-file workflow.
+
+Use the Markdown file you intend to present and pass its Vault root explicitly.
+The source can have any Markdown filename and live anywhere under that root.
+Start with regular Marp frontmatter, headings, and slide separators. The same
+automatic body layout and existing [layout recipes](../template/layouts.md)
+apply. Keep working context and slides together in the file. The Vault
+workflow requires neither `brief.md` nor `outline.md`.
+
+Example `Presentations/talk.md` under the Vault root:
+
+```markdown
+---
+marp: true
+theme: lab
+paginate: true
+---
+
+# Measurement overview
+
+> [!internal]- Preparation
+> Check the evidence in [[Background notes]] before presenting.
+
+---
+
+## Measurement setup
+
+![[Project/attachments/figure.png|800]]
+```
+
+```bash
+marpx "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" -v --strict
+marpx "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" --pdf --output "/path/to/output/talk.pdf"
+```
+
+Use `marpx --vault` for every render of a source containing `> [!internal]-`
+blocks. Vault processing omits the entire block from the presentation,
+including its links and text. Bare Marp can display the block. The original
+Markdown still contains the internal material. Keep it and any local search
+results within the intended audience, and inspect the actual export and
+referenced images before distributing it.
+
+Use `marpx assets search "figure" --vault "/path/to/vault"` or
+`marpx assets list --vault "/path/to/vault"` to find an image, then embed the
+original directly. `|800` requests an 800 px width. Use a Vault-relative path
+to disambiguate duplicate filenames. See [Vault media reuse](media-assets.md#vault-内の素材を直接参照する).
+
+Existing deck-directory workflows remain available. Before a requested
+migration, read the old brief and outline and carry their unique requirements,
+source references, and planning decisions into the single source as
+appropriate. Preserve the original files unless asked to remove them.
+
 ## Legacy outlines
 
 New decks do not need `outline.md`. Existing outlines are left intact, and any
@@ -61,6 +116,7 @@ linked into `node_modules/.bin`.
 | `marpx <slide.md> <page>` | Serve and open at displayed page |
 | `marpx <slide.md> --screenshot <page>` | Save a screenshot to the system temporary directory and print its path |
 | `marpx <slide.md> --screenshot <page> --output <path>` | Screenshot the slide at a displayed page to a chosen path |
+| `marpx <slide.md> --screenshot rendered:3` | Screenshot the third visible slide, in presentation order |
 | `marpx <slide.md> -p` | Single-shot preview |
 | `marpx <slide.md> [page] --overview` | Thumbnail overview (optionally focused on a displayed page) |
 | `marpx <slide.md> --pdf` | Export to PDF |
@@ -268,12 +324,31 @@ and `endLine`, `renderedSlide`, `sectionId`, `page`, and `hidden`. A visible
 unnumbered cover has a rendered position and a null page. A hidden slide
 has null values for both. The command writes the map to standard output.
 
+To review a deck's headings and figure descriptions in sequence, run
+`marpx decks/example/slide.md --reading-map` or add `--format json`.
+Each visible slide retains its slide-map identity and source lines. The
+`heading` field gives the first heading in the rendered markup, with inline
+math represented as TeX. Each entry in `images` gives the rendered image's
+`src`, its `alt`, and the direct `figcaption` of its nearest enclosing
+figure. Missing values are `null`; an explicitly empty alt is `""`.
+
+The map covers ordinary Markdown and HTML images. It skips header/footer
+images, backgrounds, generated emoji, inline SVG, and elements explicitly
+marked hidden or images marked presentational. It reads markup without
+loading a browser or the image files. Check the source figure and slide
+render to assess wording, CSS visibility, crop, or legibility.
+
 Slide numbers come from one slide map computed with the configured Marp
 engine (`src/slide-map.js`), so hidden slides, empty slides, setext headings,
 and `headingDivider` count the way Marp renders them. Page arguments for
 serve, `--overview`, and `--screenshot` take the page number shown on the
 slide; decks that show no page numbers take the position among rendered
-slides, and hidden slides cannot be addressed. The validator reports the
+slides, and hidden slides cannot be addressed. If multiple slides show the
+same page number, a bare page argument selects its first occurrence.
+For an unnumbered cover or a later occurrence of a held page, pass its
+`renderedSlide` from `--slide-map` or `--reading-map` as `--screenshot rendered:N`.
+The default screenshot filename ends in `-rN.png` for a rendered position
+and `-pN.png` for a bare page argument. The validator reports the
 Markdown slide index and adds the displayed page when it differs, for example
 `slide 11 (page 10)`; JSON and SARIF findings also carry `renderedSlide`,
 `sectionId`, `page`, and the slide's first source `line`.
@@ -340,6 +415,9 @@ project while still letting the shell complete paths such as
 `./marpx ...` from the repository root.
 
 ## File Structure
+
+This tree shows the deck-directory workflow. A [Vault presentation](#vault-presentations)
+can live anywhere under its specified Vault root.
 
 ```
 MarpAgent/
@@ -419,10 +497,18 @@ See [designs/README.md](../designs/README.md) for the design index,
 [theme contract](theme-contract.md) for the engineering contract
 shared by CSS, templates, skills, Tailwind, and the validator.
 
-Shared themes load Noto Sans JP from Google Fonts. Offline rendering can use
-fallback fonts with different text widths. For repeatable exports, install the
-same font version or supply deck-local fonts, and keep the browser version fixed
-as described in the theme contract.
+Install [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+locally before previewing or exporting. Use the variable font or install both
+Regular and Bold. The built-in themes do not fetch fonts. For repeatable line
+breaks, use the same font and browser versions across rendering machines.
+See the [theme contract](theme-contract.md) for fallbacks and overrides.
+
+When visible text lists Noto Sans JP, rendered validation checks whether
+Chromium can load local Regular (400) and Bold (700) faces. A single
+`missing-noto-sans-jp` warning applies to the whole deck, even though it is
+listed on the first visible slide. It does not fail `--strict`. Inspect
+`visualCheck.fontCheck` in JSON for details. This checks local availability,
+not which font drew each glyph. A web font or fallback might still render.
 
 `designs/<name>/DESIGN.md` is the source of truth for each design's tokens.
 `marpx --theme` regenerates the matching

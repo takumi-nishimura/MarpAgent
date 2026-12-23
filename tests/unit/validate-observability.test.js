@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { supportsVisualChecks } = require("./helpers/visual-support");
 
 const repoRoot = path.join(__dirname, "../..");
 
@@ -73,4 +74,41 @@ test("validate-deck reports a skipped visual check in JSON and SARIF output", ()
     assert.equal(visualCheck.status, "skipped");
     assert.match(visualCheck.reason, /Forced visual check failure/);
   }
+});
+
+test("strict validate JSON stays parseable and font advisory metadata is nonfatal", async (t) => {
+  if (!(await supportsVisualChecks())) {
+    t.skip("Chromium is unavailable in this environment.");
+    return;
+  }
+  const result = spawnSync(
+    process.execPath,
+    [
+      "bin/marpx.js",
+      "fixtures/clean-slide.md",
+      "--validate",
+      "--strict",
+      "--format",
+      "json",
+    ],
+    {
+      cwd: repoRoot,
+      encoding: "utf8",
+      timeout: 60000,
+      env: { ...process.env, MARP_AGENT_REQUIRE_VISUAL: "0" },
+    },
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.visualCheck.status, "measured");
+  assert.ok(
+    ["checked", "not-required", "unavailable"].includes(
+      report.visualCheck.fontCheck?.status,
+    ),
+  );
+  const advisory = report.findings.find(
+    (finding) => finding.ruleId === "missing-noto-sans-jp",
+  );
+  if (advisory) assert.equal(advisory.severity, "warning");
 });

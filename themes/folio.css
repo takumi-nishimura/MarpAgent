@@ -6,7 +6,6 @@
  * @size a4-portrait 210mm 297mm
  * @size a4-landscape 297mm 210mm
  */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@600&display=swap");
 @layer properties;
 @layer theme, base, components, utilities;
 @layer theme {
@@ -514,7 +513,8 @@ section {
   --logo-header-spacing: 35px;
   width: 1280px;
   height: 720px;
-  font-family: "Noto Sans JP", sans-serif;
+  --font-ja-fallback: "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-family: "Noto Sans JP", var(--font-ja-fallback);
   font-size: 26px;
   margin: 0;
   padding-top: var(--padding-top);
@@ -825,6 +825,9 @@ mark {
 }
 mjx-container[jax="SVG"]:not([display]) > svg {
   display: inline-block;
+}
+section [data-marpagent-text-size] {
+  font-size: revert-layer;
 }
 @layer utilities {
   .author {
@@ -1274,6 +1277,80 @@ section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> header, > .pa
   max-inline-size: 100%;
   text-align: start;
 }
+section .marpagent-columns {
+  display: grid;
+  grid-template-columns: var(--marpagent-column-tracks);
+  gap: var(--col-gap);
+  align-items: stretch;
+  width: 100%;
+}
+section :is(.marpagent-column, .marpagent-align) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--box-gap, 0.5em);
+}
+section :is(.marpagent-column, .marpagent-align) > * {
+  margin-block: 0;
+}
+section .marpagent-column > .marpagent-align:only-child {
+  flex: 1;
+}
+section .marpagent-align > * {
+  margin-inline: 0;
+  max-width: 100%;
+}
+section .marpagent-align-left {
+  align-items: flex-start;
+}
+section .marpagent-align-center {
+  align-items: center;
+}
+section .marpagent-align-right {
+  align-items: flex-end;
+}
+section .marpagent-align-top {
+  justify-content: flex-start;
+}
+section .marpagent-align-middle {
+  justify-content: center;
+}
+section .marpagent-align-bottom {
+  justify-content: flex-end;
+}
+section .marpagent-text-left {
+  text-align: left;
+}
+section .marpagent-text-center {
+  text-align: center;
+}
+section .marpagent-text-right {
+  text-align: right;
+}
+section .marpagent-captioned-media {
+  width: 100%;
+}
+section .marpagent-captioned-media > p {
+  margin: 0;
+}
+section .marpagent-caption {
+  margin-block: 0.4em;
+  color: var(--fg-muted);
+  font-size: 0.8em;
+  font-weight: normal;
+  text-align: center;
+}
+section .body > .marpagent-align:is(.marpagent-align-middle, .marpagent-align-bottom) {
+  flex: 1 1 auto;
+}
+section .body > .marpagent-columns:has(.marpagent-captioned-media:not(.figure-natural)) {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+section .marpagent-columns:has(.marpagent-captioned-media:not(.figure-natural)) :is(.marpagent-column, .marpagent-align) {
+  min-height: 0;
+}
 section:has(> .paper-header) {
   --paper-accent: var(--highlight);
   --paper-accent-soft: var(--paper-accent);
@@ -1502,6 +1579,10 @@ section:has(> .paper-header) .mermaid-diagram > svg {
     border-radius: 12px;
     text-align: left;
   }
+  .callout-title {
+    padding-left: 1em;
+    font-weight: bold;
+  }
   .note > p, .tip > p, .important > p, .warning > p, .caution > p {
     margin: 0;
   }
@@ -1586,6 +1667,9 @@ section:has(> .paper-header) .mermaid-diagram > svg {
   .caution::after {
     background-color: var(--color-caution-strong);
     mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBjbGFzcz0ic2l6ZS02Ij4gPHBhdGggc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNMTIgOXYzLjc1bTktLjc1YTkgOSAwIDEgMS0xOCAwIDkgOSAwIDAgMSAxOCAwWm0tOSAzLjc1aC4wMDh2LjAwOEgxMnYtLjAwOFoiIC8+PC9zdmc+");
+  }
+  .callout-titled::before {
+    content: none;
   }
 }
 code {
@@ -2070,7 +2154,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-deck-white: var(--color-neutral);
     --color-deck-black: var(--color-primary);
     --color-deck-gray: var(--color-secondary);
-    --font-body: var(--font-body-md), sans-serif;
+    --font-body: var(--font-body-md), var(--font-ja-fallback);
     --font-display: var(--font-body);
     --highlight: var(--color-accent-strong);
     --accent-rule: var(--highlight);
@@ -2107,7 +2191,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-em: var(--color-kinari);
     --color-strong: var(--color-muji-red);
     --cover-page-number-color: var(--color-text-tertiary);
-    --font-body: var(--font-body-md), Arial, "Noto Sans JP", "Noto Sans JP Fallback", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    --font-body: var(--font-body-md), Arial, "Noto Sans JP", var(--font-ja-fallback);
     line-height: 1.6;
   }
   &:where(.cover-toshiba) {
@@ -2427,7 +2511,7 @@ section {
   --color-em: var(--color-emphasis);
   --color-strong: var(--color-accent-strong);
   --padding-x: var(--spacing-slide-x);
-  font-family: var(--font-body-md), "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-family: var(--font-body-md), var(--font-ja-fallback);
   font-size: var(--text-body-md);
   --header-height: var(--spacing-header-height, 60px);
   --logo-title-size: var(--spacing-logo-title-size, 80px);

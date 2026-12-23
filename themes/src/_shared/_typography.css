@@ -73,3 +73,9 @@ mark {
 mjx-container[jax="SVG"]:not([display]) > svg {
   display: inline-block;
 }
+
+/* Only explicitly sized Markdown blocks opt back into the utility layer.
+   This keeps default heading/table sizes and legacy HTML unchanged. */
+section [data-marpagent-text-size] {
+  font-size: revert-layer;
+}

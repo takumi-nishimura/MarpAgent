@@ -62,6 +62,8 @@ test("new-theme scaffolds design, theme source, and fixture", () => {
       "utf8",
     );
     assert.match(css, /@theme plain/);
+    assert.doesNotMatch(css, /fonts\.(googleapis|gstatic)\.com/);
+    assert.match(css, /var\(--font-body-md\), var\(--font-ja-fallback\)/);
     assert.match(css, /@size 16:9 1280px 720px/);
     assert.match(
       css,

@@ -231,7 +231,7 @@ function unifiedDiff(oldText, newText, filePath) {
   return `${output.join("\n")}\n`;
 }
 
-async function runValidationCli(argv) {
+async function runValidationCli(argv, { sourcePath, guardArtifactOutput } = {}) {
   const {
     deckPath,
     reportDir,
@@ -241,6 +241,7 @@ async function runValidationCli(argv) {
     format,
     showHints,
   } = parseArgs(argv);
+  const reportedPath = sourcePath ?? deckPath;
 
   try {
     if (autofix) {
@@ -265,12 +266,14 @@ async function runValidationCli(argv) {
     let result;
     try {
       result = await validateDeckWithVisualCheck(deckPath, {
+        sourcePath,
+        guardArtifactOutput,
         reportDir,
         strictVisual,
         onDiagnostic: (diagnostic) => {
           emitValidationLog({
             component: "deck-validator",
-            deckPath,
+            deckPath: reportedPath,
             ...diagnostic,
           });
         },
@@ -281,7 +284,7 @@ async function runValidationCli(argv) {
           component: "deck-validator",
           level: "error",
           event: "strict-visual-failed",
-          deckPath,
+          deckPath: reportedPath,
           errorName: error.name,
           errorCode: error.code,
           errorMessage: error.message,
@@ -296,13 +299,13 @@ async function runValidationCli(argv) {
         component: "deck-validator",
         level: "error",
         event: "artifact-output-failed",
-        deckPath,
+        deckPath: reportedPath,
         ...error,
       });
     }
 
     if (format === "text") {
-      process.stdout.write(formatSummary(deckPath, result, { showHints }));
+      process.stdout.write(formatSummary(reportedPath, result, { showHints }));
 
       if (reportDir) {
         for (const filePath of result.artifacts.reportFiles) {
@@ -316,7 +319,7 @@ async function runValidationCli(argv) {
       process.stdout.write(
         `${JSON.stringify(
           {
-            deckPath,
+            deckPath: reportedPath,
             ...result,
           },
           null,
@@ -325,7 +328,7 @@ async function runValidationCli(argv) {
       );
     } else {
       process.stdout.write(
-        `${JSON.stringify(buildSarifReport(deckPath, result), null, 2)}\n`,
+        `${JSON.stringify(buildSarifReport(reportedPath, result), null, 2)}\n`,
       );
     }
 

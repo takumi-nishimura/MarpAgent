@@ -109,6 +109,7 @@ function planPortableBundle({
     deckPath,
     repoRoot,
     strictOffline = false,
+    vaultResources = false,
     maxFiles = DEFAULT_MAX_FILES,
     maxBytes = DEFAULT_MAX_BYTES,
     renderer = {},
@@ -227,8 +228,14 @@ function planPortableBundle({
         const from = relative(sourcePath);
         const result = rewriteReferences(content, {
             kind,
+            includeLinks: vaultResources,
+            includeMetadata: vaultResources,
             onReference(reference, context = {}) {
                 const value = String(reference).trim();
+                if (vaultResources && ["a", "area"].includes(context.tag) &&
+                    context.attribute === "href" &&
+                    /^(?:https?:|mailto:|tel:|\/\/)/i.test(value))
+                    return reference;
                 const usedPages = context.page == null ? pages : [context.page];
                 if (!value || value.startsWith("#") || /^data:/i.test(value))
                     return reference;
@@ -714,5 +721,6 @@ module.exports = {
     DEFAULT_MAX_FILES,
     planPortableBundle,
     stripPrivateHtml,
+    trustedScriptHashes,
     writePortableBundle,
 };

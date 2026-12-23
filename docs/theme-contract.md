@@ -378,13 +378,13 @@ temporary root and removes it before returning the HTML. Phrase boundaries do
 not by themselves balance line lengths; Lab captions additionally use the
 balancing style described below.
 
-The shipped themes import Noto Sans JP from Google Fonts. When that service is
-unavailable, the browser uses installed fonts from the theme's fallback list;
-glyph widths and validator measurements can differ. For repeatable offline
-exports, install the same font version on every rendering machine or provide
-deck-local font files with `@font-face`, and keep the browser version fixed.
-The remote import remains for existing decks; it does not make the rendering
-environment hermetic.
+The shipped themes and new theme scaffold use installed fonts. Japanese text
+prefers Noto Sans JP, then Hiragino Kaku Gothic ProN, Meiryo and the generic
+sans-serif family. Muji retains Helvetica Neue and Arial ahead of this list.
+Deck-local styles and explicit @font-face declarations still take precedence
+according to the CSS cascade. A deck can introduce its own network dependencies.
+HTML recipients need matching fonts for identical line breaks. Use PDF for
+fixed layout. D2 uses its [separately configured font file](d2.md).
 
 Native Markdown quotations (`>`) use a muted left rule and a subtle surface
 mixed from the current foreground/background, including inverted and named

@@ -440,6 +440,11 @@ test("automatic checks stay light and manual checks reach every full acceptance 
         /c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f/,
     );
     assert.match(preparation, /fonttools==4\.60\.1.*wght=400/);
+    const install = full.find((cmd) => cmd.includes("fc-cache"));
+    assert.match(install, /install .*NotoSansJP-variable\.ttf/);
+    assert.match(install, /fc-match .*Noto Sans JP/);
+    assert.ok(full.indexOf(preparation) < full.indexOf(install));
+    assert.ok(full.indexOf(install) < full.indexOf("npm run test:d2"));
     for (const command of [
         "npm run test:d2",
         "npm run test:zip:d2",
