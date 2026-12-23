@@ -195,10 +195,13 @@ function layout(tokens, Token) {
                     "marpagent-captioned-media" +
                     (fluid ? "" : " figure-natural");
                 output.push(
-                    wrap("captioned_media", "figure", classes, [
-                        image ? [previous[1]] : previous,
-                        paragraph,
-                    ]),
+                    wrap(
+                        "captioned_media",
+                        "figure",
+                        classes,
+                        [image ? [previous[1]] : previous, paragraph],
+                        image ? Object.fromEntries(previous[0].attrs ?? []) : {},
+                    ),
                 );
             } else {
                 paragraph[0].attrJoin("class", "marpagent-caption");

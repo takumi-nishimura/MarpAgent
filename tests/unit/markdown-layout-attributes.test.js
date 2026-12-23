@@ -248,3 +248,18 @@ test("div misuse and column boundary crossings report source lines", () => {
         );
     }
 });
+
+test("captioned images keep block attributes on the figure", () => {
+    const nodes = render(
+        "## Slide",
+        "",
+        '<!-- class="hero" style="opacity: 0.5" -->',
+        "![Sample](sample.png)",
+        "",
+        "<!-- caption -->",
+        "Sample caption",
+    );
+    const [figure] = byClass(nodes, "marpagent-captioned-media");
+    assert.ok(classes(figure).includes("hero"));
+    assert.equal(figure.attribs.style, "opacity: 0.5");
+});
