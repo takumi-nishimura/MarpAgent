@@ -237,7 +237,7 @@ test("lab default highlight follows the warm accent token", () => {
 });
 
 test("compiled themes use installed Japanese fonts without remote imports", () => {
-  for (const theme of ["lab", "muji", "toshiba"]) {
+  for (const theme of ["folio", "lab", "muji", "toshiba"]) {
     const css = fs.readFileSync(
       path.join(repoRoot, "themes", theme + ".css"),
       "utf8",
@@ -304,7 +304,7 @@ test("the Lab cover rule uses the shared accent treatment", () => {
 
 test("theme sources take Tailwind utilities only from the explicit safelist", () => {
   const themeNames = discoverThemeNames();
-  assert.deepEqual(themeNames, ["lab", "muji", "toshiba"]);
+  assert.deepEqual(themeNames, ["folio", "lab", "muji", "toshiba"]);
 
   for (const themeName of themeNames) {
     const css = fs.readFileSync(

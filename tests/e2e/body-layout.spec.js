@@ -122,6 +122,32 @@ for (const theme of ["lab", "muji", "toshiba"]) {
     }
 }
 
+for (const theme of ["folio", "lab", "muji", "toshiba"]) {
+    test(`${theme}: caption follows the visible image in wide and tall figures`, async ({ page }) => {
+        const portrait = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="800"><rect width="320" height="800" fill="steelblue"/></svg>')}`;
+        await render(page, `<h2>Figures with different proportions</h2>
+<div class="body col" style="--figure-gap: 14px">
+<figure><img src="${landscape}" alt="Wide"/><figcaption>One line</figcaption></figure>
+<figure><img src="${portrait}" alt="Tall"/><figcaption>First line<br>Second line</figcaption></figure>
+</div>`, { theme });
+        for (const figure of await page.locator("figure").all()) {
+            const result = await figure.evaluate((element) => {
+                const image = element.querySelector("img");
+                const box = image.getBoundingClientRect();
+                const caption = element.querySelector("figcaption").getBoundingClientRect();
+                const height = Math.min(box.height, box.width * image.naturalHeight / image.naturalWidth);
+                const offset = getComputedStyle(image).objectPosition.endsWith("100%")
+                    ? box.height - height : (box.height - height) / 2;
+                const top = box.top + offset;
+                const frame = element.getBoundingClientRect();
+                return { gap: caption.top - top - height, above: top - frame.top, below: frame.bottom - caption.bottom };
+            });
+            expect(result.gap).toBeCloseTo(14, 0);
+            expect(result.above).toBeCloseTo(result.below, 0);
+        }
+    });
+}
+
 test("body without a header and a heading inside a column shares the remaining area with stacked figures", async ({ page }) => {
     await render(page, `
 <h2>Stacked evidence</h2>

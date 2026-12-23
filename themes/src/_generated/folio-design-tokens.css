@@ -1,0 +1,31 @@
+/* Generated from designs/folio/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
+@theme {
+  --color-primary: #142d30;
+  --color-secondary: #475e60;
+  --color-neutral: #f5f2e9;
+  --color-surface-muted: #e9e9de;
+  --color-accent-strong: #225b60;
+  --color-emphasis: #c5d9d3;
+  --color-tertiary: #225b60;
+  --color-on-surface: #142d30;
+  --font-display: "Noto Serif JP";
+  --font-body-md: "Noto Sans JP";
+  --font-caption: "Noto Sans JP";
+  --font-header-label: "Noto Sans JP";
+  --text-display: 58px;
+  --text-body-md: 28px;
+  --text-caption: 22px;
+  --text-header-label: 26px;
+  --leading-display: 1.2;
+  --leading-body-md: 1.55;
+  --leading-caption: 1.35;
+  --leading-header-label: 1.3;
+  --tracking-display: -0.035em;
+  --tracking-header-label: 0em;
+  --font-weight-display: 600;
+  --font-weight-body-md: 400;
+  --font-weight-caption: 600;
+  --font-weight-header-label: 400;
+  --spacing-slide-x: 56px;
+  --spacing-header-outdent: 16px;
+}

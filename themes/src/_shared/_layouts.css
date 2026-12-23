@@ -452,6 +452,17 @@ figcaption {
   flex: 0 0 auto;
   margin-top: 0;
 }
+/* Center a single image and its caption as a group. Images with an
+   authored fit keep the remaining-area viewport used for cropping. */
+.body figure:not(.figure-natural):has(> img:first-child:not([style*="object-fit"]) + figcaption:last-child) {
+  justify-content: center;
+
+  > img {
+    flex: 0 1 auto;
+    height: auto;
+    object-position: center bottom;
+  }
+}
 .body figure.figure-natural,
 .body figure.figure-natural > :is(img, video, svg) {
   flex: 0 0 auto;

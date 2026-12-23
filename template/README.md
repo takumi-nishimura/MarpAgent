@@ -26,6 +26,9 @@ The examples use repository workflow facts so they can be rendered without
 placeholder images or fabricated business metrics. Replace their subject matter
 with the user's material. To put a figure in the main column, use a `figure`
 with a deck-local image and a caption carrying its source and conditions.
+In ordinary slide bodies, a single image followed by its caption is centered
+as a group within the available height. Set `--figure-gap` on the figure or
+a containing element to adjust the distance between the image and caption.
 
 For business explanation decks, preserve the information needed to compare or
 decide. A table can carry more useful detail than a row of independent cards.

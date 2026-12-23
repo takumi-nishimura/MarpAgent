@@ -32,6 +32,7 @@ const expectations = [
     fallbackHints: ["overflow-risk"],
   },
   { fixture: "fixtures/paginate-skip-slide.md", errors: [], hints: [] },
+  { fixture: "fixtures/folio-slide.md", errors: [], hints: [] },
   { fixture: "fixtures/muji-slide.md", errors: [], hints: [] },
   { fixture: "fixtures/toshiba-slide.md", errors: [], hints: [] },
   { fixture: "template/layouts.md", errors: [], hints: [] },

@@ -1,0 +1,8 @@
+/* Named covers retain their own typography. */
+section.title:where(:not(.cover-plain, .cover-photo, .cover-lab, .cover-muji, .cover-toshiba, :has(> .paper-header, > .fill))) {
+  --cover-copy-width: 92%;
+  > h1 { font-family: var(--font-display), "Hiragino Mincho ProN", "Yu Mincho", serif; }
+}
+section.title:where(:has(> .fill):not(.cover-plain, .cover-photo, .cover-lab, .cover-muji, .cover-toshiba)) > h1 {
+  font-size: var(--text-display);
+}

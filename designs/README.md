@@ -4,9 +4,12 @@ Available designs:
 
 | Design | Source | Generated tokens | Theme |
 | :----- | :----- | :--------------- | :---- |
+| `folio` | `designs/folio/DESIGN.md` | `themes/src/_generated/folio-design-tokens.css` | `theme: folio` |
 | `lab` | `designs/lab/DESIGN.md` | `themes/src/_generated/lab-design-tokens.css` | `theme: lab` |
 | `muji` | `designs/muji/DESIGN.md` | `themes/src/_generated/muji-design-tokens.css` | `theme: muji` |
 | `toshiba` | `designs/toshiba/DESIGN.md` | `themes/src/_generated/toshiba-design-tokens.css` | `theme: toshiba` |
+
+Folio pairs Mincho page headings with sans-serif prose, warm paper, and teal figure captions. Select `theme: folio` to use it with ordinary Markdown. See the [table and figure fixture](../fixtures/folio-slide.md).
 
 ## Automatic contents gallery
 
@@ -33,7 +36,7 @@ Designs and surfaces are separate concepts:
 - A **canvas family** owns output form and aspect ratio, such as `16:9`, `4:3`,
   A-series paper, or custom pixels.
 
-Paper layout components are shared by the `lab`, `muji`, and `toshiba` design
+Paper layout components are shared by the `folio`, `lab`, `muji`, and `toshiba` design
 implementations, not exposed as a separate design system or Marp theme.
 
 ### Cover and body styles
