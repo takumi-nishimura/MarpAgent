@@ -126,6 +126,187 @@ function renderToHtml(deckPath, options = {}) {
 }
 
 /**
+ * Browser-side audit of the local Noto Sans JP faces needed by the rendered
+ * font stacks. `document.fonts.check()` cannot answer this because it also
+ * accepts fallback fonts and web fonts. A real `FontFace` whose source is a
+ * `local(...)` reference is the reliable probe: loading rejects when the
+ * platform has no matching face. macOS's variable Noto Sans JP often exposes
+ * only instance/full-face names such as `NotoSansJP-Thin` rather than the
+ * family name, so the probes include family, full-face, and PostScript names.
+ * The function is evaluated in the page and must stay self-contained. It never
+ * throws: font availability is advisory and must not turn strict visual
+ * validation into a failed render.
+ */
+async function auditFontEnvironmentInPage() {
+  const TARGET_FAMILY = "noto sans jp";
+  const REPORTED_FAMILY = "Noto Sans JP";
+  const PROBES = [
+    {
+      weight: "400",
+      names: [
+        { name: "Noto Sans JP", requiresVariable: false },
+        { name: "Noto Sans JP Regular", requiresVariable: false },
+        { name: "NotoSansJP-Regular", requiresVariable: false },
+        { name: "Noto Sans JP Thin", requiresVariable: true },
+        { name: "NotoSansJP-Thin", requiresVariable: true },
+      ],
+    },
+    {
+      weight: "700",
+      names: [
+        { name: "Noto Sans JP", requiresVariable: true },
+        { name: "Noto Sans JP Bold", requiresVariable: false },
+        { name: "NotoSansJP-Bold", requiresVariable: false },
+        { name: "Noto Sans JP Regular", requiresVariable: true },
+        { name: "NotoSansJP-Regular", requiresVariable: true },
+        { name: "Noto Sans JP Thin", requiresVariable: true },
+        { name: "NotoSansJP-Thin", requiresVariable: true },
+      ],
+    },
+  ];
+
+  // Computed CSS quotes multi-word family names. Consume quoted names as
+  // units so a comma inside an unrelated name cannot create a match.
+  function usesNoto(stack) {
+    const names = stack.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^,"']+/g) || [];
+    return names.some((name) =>
+      name.trim().replace(/^["']|["']$/g, "").toLowerCase() === TARGET_FAMILY
+    );
+  }
+
+  try {
+    if (typeof FontFace !== "function") {
+      return {
+        status: "unavailable",
+        fontFamily: REPORTED_FAMILY,
+        usedByRender: false,
+        reason: "The FontFace API is unavailable.",
+        weights: [],
+        missingWeights: [],
+      };
+    }
+
+    const sections = [
+      ...document.querySelectorAll(
+        "svg[data-marpit-svg] > foreignObject > section[id]",
+      ),
+    ];
+    const matchingStacks = new Set();
+
+    for (const section of sections) {
+      if (matchingStacks.size === 3) break;
+      const walker = document.createTreeWalker(
+        section,
+        NodeFilter.SHOW_TEXT,
+      );
+      for (
+        let node = walker.nextNode();
+        node;
+        node = walker.nextNode()
+      ) {
+        if (!node.textContent.trim()) continue;
+        const element = node.parentElement;
+        if (!element || element.closest("script,style")) continue;
+        if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const stack = getComputedStyle(element).fontFamily;
+        if (usesNoto(stack)) matchingStacks.add(stack);
+        if (matchingStacks.size === 3) break;
+      }
+    }
+
+    if (matchingStacks.size === 0) {
+      return {
+        status: "not-required",
+        fontFamily: REPORTED_FAMILY,
+        usedByRender: false,
+        weights: [],
+        missingWeights: [],
+      };
+    }
+
+    // `FontFace.load()` proves that a local face exists, but its weight
+    // descriptor does not prove that a static face really covers that weight.
+    // Noto's variable font changes advance widths across weights, while a
+    // single static face keeps the same advances when synthesis is applied.
+    // Measure that behavior through the loaded probe face so Thin/Regular
+    // variable instances count only when they actually vary.
+    const measureContext = document.createElement("canvas").getContext("2d");
+    const probeCache = new Map();
+    let probeIndex = 0;
+    const probeLocalFace = (name) => {
+      if (!probeCache.has(name)) {
+        probeCache.set(
+          name,
+          (async () => {
+            const family = `MarpAgentNotoProbe${++probeIndex}`;
+            const face = new FontFace(family, `local("${name}")`, {
+              weight: "100 900",
+              style: "normal",
+            });
+            await face.load();
+            if (!measureContext) return { variable: false };
+            document.fonts.add(face);
+            try {
+              measureContext.font = `400 40px ${family}`;
+              const width400 = measureContext.measureText("日本語abc").width;
+              measureContext.font = `700 40px ${family}`;
+              const width700 = measureContext.measureText("日本語abc").width;
+              return { variable: Math.abs(width700 - width400) > 0.05 };
+            } finally {
+              document.fonts.delete(face);
+            }
+          })(),
+        );
+      }
+      return probeCache.get(name);
+    };
+
+    const weights = [];
+    for (const probe of PROBES) {
+      let matchedName = null;
+      for (const candidate of probe.names) {
+        try {
+          const localFace = await probeLocalFace(candidate.name);
+          if (candidate.requiresVariable && !localFace.variable) continue;
+          matchedName = candidate.name;
+          break;
+        } catch {
+          // Try the next platform naming variant.
+        }
+      }
+      weights.push({
+        weight: probe.weight,
+        available: matchedName !== null,
+        matchedName,
+        attemptedNames: matchedName
+          ? []
+          : probe.names.map((candidate) => candidate.name),
+      });
+    }
+
+    return {
+      status: "checked",
+      fontFamily: REPORTED_FAMILY,
+      usedByRender: true,
+      fontStacks: [...matchingStacks],
+      weights,
+      missingWeights: weights
+        .filter((result) => !result.available)
+        .map((result) => result.weight),
+    };
+  } catch (error) {
+    return {
+      status: "unavailable",
+      fontFamily: REPORTED_FAMILY,
+      usedByRender: false,
+      reason: error && error.message ? error.message : String(error),
+      weights: [],
+      missingWeights: [],
+    };
+  }
+}
+
+/**
  * Browser-side audit: for every slide, find visible content that extends past
  * the slide canvas. Visible content is text line boxes and replaced elements,
  * each intersected with the clip rectangles of its overflow-clipping
@@ -999,18 +1180,20 @@ function mergeRenderErrors(target, next) {
 }
 
 /**
- * Launch Playwright Chromium and audit every rendered slide.
- * Returns one entry per rendered slide:
- * { slideIndex, width, height, clipped: [{ label, edge, overflowPx }],
+ * Launch Playwright Chromium and audit every rendered slide, together with
+ * the deck-level local font environment.
+ * Returns { slides: [{ slideIndex, width, height,
+ *   clipped: [{ label, edge, overflowPx }],
  *   maxOverflowPx, crowded: [{ label, edge, gapPx }], safeMarginPx,
  *   textRuns: [{ label, fontPx, secondary }],
  *   smallText: [{ label, fontPx, floorPx, secondary }],
  *   textFloorPx: { body, secondary },
  *   overlaps: [{ first, second, widthPx, heightPx, overlapPx }], maxOverlapPx,
  *   failedMedia: [{ url, reason }],
- *   renderErrors: [{ kind, engine, message, source, count }] }.
+ *   renderErrors: [{ kind, engine, message, source, count }] }],
+ *   fontCheck }.
  */
-async function measureSlidesInBrowser(htmlPath, options = {}) {
+async function measureSlidesAndFontInBrowser(htmlPath, options = {}) {
   const {
     tolerancePx = CLIP_TOLERANCE_PX,
     overlapTolerancePx = OVERLAP_TOLERANCE_PX,
@@ -1037,6 +1220,21 @@ async function measureSlidesInBrowser(htmlPath, options = {}) {
       waitUntil: "networkidle",
     });
     await page.evaluate(() => document.fonts.ready);
+    let fontCheck;
+    try {
+      fontCheck = await page.evaluate(auditFontEnvironmentInPage);
+    } catch (error) {
+      // The font probe is advisory. Even an unexpected browser-side failure
+      // must not make strict visual validation fail.
+      fontCheck = {
+        status: "unavailable",
+        fontFamily: "Noto Sans JP",
+        usedByRender: false,
+        reason: error.message,
+        weights: [],
+        missingWeights: [],
+      };
+    }
     const failedMedia = await page.evaluate(auditMediaInPage, {
       timeoutMs: mediaTimeoutMs,
     });
@@ -1141,14 +1339,25 @@ async function measureSlidesInBrowser(htmlPath, options = {}) {
       }
       audit.scrollable = area;
     }
-    return audits.map((audit) => ({
+    const slides = audits.map((audit) => ({
       ...audit,
       failedMedia: failedMedia[audit.slideIndex] || [],
       renderErrors: (renderErrors[audit.slideIndex] || []).map(
         ({ occurrences, ...error }) => error,
       ),
     }));
+    return { slides, fontCheck };
   }, { ...options, chromium: options.chromium || playwright.chromium });
+}
+
+/**
+ * Back-compatible array form of the browser slide audit for existing callers.
+ * New validation code uses measureSlidesAndFontInBrowser so the deck-level
+ * font audit travels beside the per-slide array rather than on it.
+ */
+async function measureSlidesInBrowser(htmlPath, options = {}) {
+  const measurement = await measureSlidesAndFontInBrowser(htmlPath, options);
+  return measurement.slides;
 }
 
 /**
@@ -1165,9 +1374,9 @@ function buildRenderedToMarkdownMap(markdown, options = {}) {
  * Render a deck and audit every slide for clipped visible content, content
  * crowding the edge, text below the readable size floor, overlapping text,
  * media that fail to load, and math or diagrams that rendered as an error.
- * Returns { status: "measured", slides: [{ slideNumber, clipped, maxOverflowPx,
- * crowded, safeMarginPx, textRuns, smallText, textFloorPx, overlaps,
- * maxOverlapPx, missingMedia: [{ reference, reason, path }],
+ * Returns { status: "measured", fontCheck, slides: [{ slideNumber, clipped,
+ * maxOverflowPx, crowded, safeMarginPx, textRuns, smallText, textFloorPx,
+ * overlaps, maxOverlapPx, missingMedia: [{ reference, reason, path }],
  * renderErrors: [{ kind, engine, message, source, count }], renderedSlide }] }
  * where slideNumber is the Markdown slide index and renderedSlide the 1-based
  * rendered position, both taken from the slide map (`options.slideMap`, or
@@ -1191,9 +1400,13 @@ async function measureRenderedSlides(deckPath, options = {}) {
     tempRoot = rendered.tempRoot;
     d2Diagnostics = collectD2RenderDiagnostics(fs.readFileSync(rendered.htmlPath, "utf8"));
 
-    const audits = await measureSlidesInBrowser(rendered.htmlPath, {
-      timeoutMs: Math.max(1, timeoutMs - (Date.now() - started)),
-    });
+    const browserMeasurement = await measureSlidesAndFontInBrowser(
+      rendered.htmlPath,
+      {
+        timeoutMs: Math.max(1, timeoutMs - (Date.now() - started)),
+      },
+    );
+    const audits = browserMeasurement.slides;
     const renderedToMarkdown = buildRenderedToMarkdownMap(markdown, {
       slideMap: options.slideMap,
     });
@@ -1203,6 +1416,7 @@ async function measureRenderedSlides(deckPath, options = {}) {
     return {
       status: "measured",
       d2Diagnostics,
+      fontCheck: browserMeasurement.fontCheck,
       slides: audits.map((audit) => ({
         slideNumber: renderedToMarkdown[audit.slideIndex] ?? audit.slideIndex + 1,
         renderedSlide: audit.slideIndex + 1,
@@ -1292,6 +1506,7 @@ module.exports = {
   MEDIA_SETTLE_TIMEOUT_MS,
   OVERLAP_TOLERANCE_PX,
   SECONDARY_TEXT_FLOOR_PX,
+  auditFontEnvironmentInPage,
   auditMediaInPage,
   auditRenderErrorsInPage,
   auditSlidesInPage,

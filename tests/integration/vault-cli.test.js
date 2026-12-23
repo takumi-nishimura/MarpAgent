@@ -392,3 +392,28 @@ test("Vault strict validation, PDF, PPTX, images and screenshot use the staged m
     assert.equal(fs.readFileSync(path.join(f.cwd, f.deck), "utf8"), f.markdown);
     assert.deepEqual(fs.readdirSync(f.temporary), []);
 });
+
+test("Vault exports inline a background referenced only by a block attribute", (t) => {
+    const f = fixture(t);
+    const source = f.markdown.replace("image: ../図/添付 図.png\n", "").replace(
+        "![[図/添付 図.png|120]]",
+        `<!-- div class="box" style="background-image: url('../図/添付 図.png');" -->
+
+<!-- class="text-xl3" -->
+
+12.25
+
+<!-- /div -->`,
+    );
+    fs.writeFileSync(path.join(f.cwd, f.deck), source);
+    successful(f.run("--html"));
+    const html = fs.readFileSync(path.join(f.cwd, "日本語 原稿.html"), "utf8");
+    assertPublic(html);
+    assert.match(html, /<p [^>]*class="text-xl3"[^>]*>12\.25/);
+    assert.match(
+        html,
+        /<div [^>]*background-image: ?url\([^>]*data:image\/png;base64,/,
+    );
+    assert.ok(!html.includes("assets/vault/"));
+    assert.equal(fs.readFileSync(path.join(f.cwd, f.deck), "utf8"), source);
+});

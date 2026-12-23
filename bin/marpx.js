@@ -45,6 +45,7 @@ Options:
   --doctor                 Run environment diagnostics
   --strict                 Require the rendered check (fail if it cannot run)
   --hints                  List source-heuristic hints (for -v, --lint)
+  --lint-source            Check Markdown authoring without rendering
   --screenshot <selector>  Screenshot a displayed page or a rendered:N position
   -v, --validate           Validate deck
   -n, --new                Create new deck
@@ -136,6 +137,7 @@ try {
       doctor: { type: "boolean", default: false },
       strict: { type: "boolean", default: false },
       hints: { type: "boolean", default: false },
+      "lint-source": { type: "boolean" },
       validate: { type: "boolean", short: "v", default: false },
       new: { type: "boolean", short: "n", default: false },
       paper: { type: "boolean", default: false },
@@ -183,6 +185,7 @@ const modes = [
   "screenshot",
   "lint",
   "doctor",
+  "lint-source",
   "validate",
   "new",
   "outline",
@@ -318,6 +321,25 @@ if (values.format && !["text", "json", "sarif"].includes(values.format)) {
   process.exit(1);
 }
 
+if (mode === "lint-source") {
+  try {
+    if (positionals.length !== 1) throw new Error("--lint-source requires one Markdown file.");
+    const input = values.vault === undefined
+      ? { source: path.resolve(positionals[0]) }
+      : require("../src/vault-stage").openVault(values.vault, positionals[0]);
+    const findings = require("../src/authoring-diagnostics").lintSource({
+      root: input.root, source: input.input ?? input.source,
+    });
+    for (const message of findings) console.error(message);
+    console.log(`Source findings: ${findings.length}`);
+    if (findings.length) process.exitCode = 1;
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exitCode = 1;
+  }
+  return;
+}
+
 let vault;
 let vaultStage;
 let vaultOutput;
@@ -356,7 +378,10 @@ if (values.vault !== undefined) {
     if (values["report-dir"]) {
       require("../src/vault-output").assertSafeReport(vault.root, path.resolve(values["report-dir"]));
     }
-    vaultStage = prepareVaultStage({ ...vault, distribution: true });
+    vaultStage = prepareVaultStage({
+      ...vault, distribution: true,
+      staticMedia: ["pdf", "pptx", "screenshot", "images"].includes(mode),
+    });
     process.once("exit", vaultStage.dispose);
     require("../src/vault-render").inspectVaultAssets(vaultStage, false);
     delete process.env.MARP_AGENT_SHARED_DECK_DIR;

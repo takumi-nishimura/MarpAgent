@@ -1177,3 +1177,98 @@ test("defaultImageExporter selects screenshots by rendered position", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("missing local Noto Sans JP is a non-blocking advisory even in strict mode", async () => {
+  const { dir, deckPath } = writeTempDeck("# Custom deck\n");
+  const fontCheck = {
+    status: "checked",
+    fontFamily: "Noto Sans JP",
+    usedByRender: true,
+    weights: [
+      { weight: "400", available: false, matchedName: null },
+      { weight: "700", available: false, matchedName: null },
+    ],
+    missingWeights: ["400", "700"],
+  };
+
+  try {
+    const result = await validateDeckWithVisualCheck(deckPath, {
+      strictVisual: true,
+      measureRenderedSlides: async (_deckPath, options) => {
+        assert.equal(options.strictVisual, true);
+        return {
+          status: "measured",
+          fontCheck,
+          slides: [{ slideNumber: 1, clipped: [], maxOverflowPx: 0 }],
+        };
+      },
+    });
+
+    const finding = result.findings.find(
+      (item) => item.ruleId === "missing-noto-sans-jp",
+    );
+    assert.ok(finding);
+    assert.equal(finding.severity, "warning");
+    assert.equal(finding.source, "render");
+    assert.deepEqual(finding.missingWeights, ["400", "700"]);
+    assert.match(finding.title, /regular \(400\) and bold \(700\)/);
+    assert.equal(result.visualCheck.fontCheck, fontCheck);
+    assert.equal(exitCodeFor(result), 0);
+    assert.match(
+      formatSummary(deckPath, result),
+      /\[warning\] slide 1 missing-noto-sans-jp:/,
+    );
+    const serialized = JSON.parse(JSON.stringify({ deckPath, ...result }));
+    assert.equal(
+      serialized.findings.find(
+        (item) => item.ruleId === "missing-noto-sans-jp",
+      ).severity,
+      "warning",
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Noto font advisory is omitted when the font is unused or locally available", async () => {
+  for (const fontCheck of [
+    {
+      status: "not-required",
+      fontFamily: "Noto Sans JP",
+      usedByRender: false,
+      weights: [],
+      missingWeights: [],
+    },
+    {
+      status: "checked",
+      fontFamily: "Noto Sans JP",
+      usedByRender: true,
+      weights: [
+        { weight: "400", available: true, matchedName: "NotoSansJP-Thin" },
+        { weight: "700", available: true, matchedName: "NotoSansJP-Thin" },
+      ],
+      missingWeights: [],
+    },
+  ]) {
+    const { dir, deckPath } = writeTempDeck("# Custom deck\n");
+    try {
+      const result = await validateDeckWithVisualCheck(deckPath, {
+        strictVisual: true,
+        measureRenderedSlides: async () => ({
+          status: "measured",
+          fontCheck,
+          slides: [{ slideNumber: 1, clipped: [], maxOverflowPx: 0 }],
+        }),
+      });
+      assert.equal(
+        result.findings.some(
+          (item) => item.ruleId === "missing-noto-sans-jp",
+        ),
+        false,
+      );
+      assert.equal(exitCodeFor(result), 0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});

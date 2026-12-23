@@ -102,7 +102,7 @@ function checkSource(root, source) {
     return real;
 }
 
-function prepareVaultStage({ root, input, distribution }) {
+function prepareVaultStage({ root, input, distribution, staticMedia }) {
     const { prepareVaultInput } = require("./vault-input");
     const realSource = checkSource(root, input);
     const markdown = fs.readFileSync(realSource, "utf8");
@@ -111,6 +111,7 @@ function prepareVaultStage({ root, input, distribution }) {
         source: input,
         markdown,
         distribution,
+        staticMedia,
     });
     const lines = (value) => value.split(/\r\n|\r|\n/).length;
     if (lines(markdown) !== lines(prepared.markdown))

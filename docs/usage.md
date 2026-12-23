@@ -38,6 +38,8 @@ See [D2 setup, scope, diagnostics and acceptance tests](d2.md).
 
 ## Vault presentations
 
+See [Markdown layouts, captions, video and charts](markdown-native.md) for the single-file workflow.
+
 Use the Markdown file you intend to present and pass its Vault root explicitly.
 The source can have any Markdown filename and live anywhere under that root.
 Start with regular Marp frontmatter, headings, and slide separators. The same
@@ -495,10 +497,18 @@ See [designs/README.md](../designs/README.md) for the design index,
 [theme contract](theme-contract.md) for the engineering contract
 shared by CSS, templates, skills, Tailwind, and the validator.
 
-Shared themes load Noto Sans JP from Google Fonts. Offline rendering can use
-fallback fonts with different text widths. For repeatable exports, install the
-same font version or supply deck-local fonts, and keep the browser version fixed
-as described in the theme contract.
+Install [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+locally before previewing or exporting. Use the variable font or install both
+Regular and Bold. The built-in themes do not fetch fonts. For repeatable line
+breaks, use the same font and browser versions across rendering machines.
+See the [theme contract](theme-contract.md) for fallbacks and overrides.
+
+When visible text lists Noto Sans JP, rendered validation checks whether
+Chromium can load local Regular (400) and Bold (700) faces. A single
+`missing-noto-sans-jp` warning applies to the whole deck, even though it is
+listed on the first visible slide. It does not fail `--strict`. Inspect
+`visualCheck.fontCheck` in JSON for details. This checks local availability,
+not which font drew each glyph. A web font or fallback might still render.
 
 `designs/<name>/DESIGN.md` is the source of truth for each design's tokens.
 `marpx --theme` regenerates the matching

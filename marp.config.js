@@ -12,8 +12,11 @@ const { loadDefaultJapaneseParser } = require("budoux");
 const marpGithubAlertsPlugin = require("./scripts/github-alerts-plugin");
 const marpHideSlidesPlugin = require("./scripts/hide-slides-plugin");
 const marpMermaidPlugin = require("./scripts/mermaid-plugin");
+const marpVegaLitePlugin = require("./scripts/vega-lite-plugin");
+const marpMarkdownLayoutPlugin = require("./scripts/markdown-layout-plugin");
 const marpD2Plugin = require("./scripts/d2-plugin");
 const { assertD2RenderSucceeded } = require("./src/d2-diagnostics");
+const { layoutMarkersPlugin } = require("./src/layout-markers");
 const marpContentsPlugin = require("./scripts/contents-plugin");
 const marpAutoBodyPlugin = require("./scripts/auto-body-plugin");
 const marpColumnSharesPlugin = require("./scripts/column-shares-plugin");
@@ -123,13 +126,16 @@ module.exports = {
     // default engine resolves its bundled Core 4 from another working dir.
     engine: ({ marp: _defaultEngine, ...options }) => {
         const base = new Marp({ html: true, ...options })
+            .use(layoutMarkersPlugin)
             .use(marpHideSlidesPlugin)
             .use(marpMermaidPlugin)
             .use(marpD2Plugin)
+            .use(marpVegaLitePlugin)
             .use(marpGithubAlertsPlugin)
             .use(marpScrollSlidesPlugin)
             .use(marpAutoBodyPlugin)
             .use(marpContentsPlugin)
+            .use(marpMarkdownLayoutPlugin)
             .use(marpColumnSharesPlugin);
         // Normalize both rendering and direct markdown.parse calls (slide maps).
         base.markdown.core.ruler.before(
@@ -144,7 +150,7 @@ module.exports = {
             ensureCustomSizesForMarkdown(base, markdown);
             const result = _render(markdown, env);
             const resources = sharedContext(env);
-            const css = result.css + marpD2Plugin.D2_CSS;
+            const css = result.css + marpD2Plugin.D2_CSS + marpVegaLitePlugin.VEGA_LITE_CSS;
             const vaultMode = resources.vault || process.env.MARP_AGENT_VAULT_RENDER;
             if (vaultMode) {
                 require("./src/vault-render").assertVaultRender({

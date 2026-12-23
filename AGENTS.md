@@ -37,6 +37,8 @@ the required files under that directory with the same relative layout.
 
 ## Authoring Workflow
 
+Use [Markdown layouts](docs/markdown-native.md) for new Vault slides. Keep captions unnumbered and unbolded. Use D2 for diagrams and inline Vega-Lite for charts.
+
 Use `slide-author` for new and existing slide decks, including page additions.
 It includes rendering, self-checking, and correction. Use `slide-review` for
 findings without edits; requested fixes follow `slide-author` in the same task.
