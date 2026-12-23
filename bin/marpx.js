@@ -27,6 +27,7 @@ function printUsage() {
 Options:
   -p, --preview            Single-shot preview (like marp --preview)
   --slide-map              List source lines, rendered positions, and displayed pages
+  --reading-map            List visible slide headings, image descriptions, and captions
   --overview               Open in overview mode
   --pdf                    Export to PDF
   --pptx                   Export to PPTX
@@ -114,6 +115,7 @@ try {
     options: {
       preview: { type: "boolean", short: "p", default: false },
       "slide-map": { type: "boolean" },
+      "reading-map": { type: "boolean" },
       overview: { type: "boolean", default: false },
       pdf: { type: "boolean", default: false },
       pptx: { type: "boolean", default: false },
@@ -169,6 +171,7 @@ const modes = [
   "preview",
   "overview",
   "slide-map",
+  "reading-map",
   "pdf",
   "pptx",
   "html",
@@ -257,9 +260,9 @@ if (values.strict && mode !== "validate" && mode !== "lint") {
   process.exit(1);
 }
 
-if (values.format && !["validate", "lint", "doctor", "slide-map"].includes(mode)) {
+if (values.format && !["validate", "lint", "doctor", "slide-map", "reading-map"].includes(mode)) {
   console.error(
-    "Error: --format can only be used with --validate, --lint, --doctor, or --slide-map",
+    "Error: --format can only be used with --validate, --lint, --doctor, --slide-map, or --reading-map",
   );
   process.exit(1);
 }
@@ -469,13 +472,20 @@ function runMarp(extraArgs, { timeoutMs = null } = {}) {
 }
 
 switch (mode) {
+  case "reading-map":
   case "slide-map": {
     if (positionals.length !== 1 || !["text", "json"].includes(values.format ?? "text")) {
-      console.error("Usage: marpx <deck.md> --slide-map [--format text|json]");
+      console.error(`Usage: marpx <deck.md> --${mode} [--format text|json]`);
       process.exitCode = 1;
       break;
     }
     try {
+      if (mode === "reading-map") {
+        const { buildReadingMap, formatReadingMap } = require("../src/reading-map");
+        const rows = buildReadingMap(fs.readFileSync(positionals[0], "utf8"));
+        console.log(values.format === "json" ? JSON.stringify(rows, null, 2) : formatReadingMap(rows));
+        break;
+      }
       const { buildSlideMapForFile } = require("../src/slide-map");
       const rows = buildSlideMapForFile(positionals[0]).map(({ raw, ...identity }) => identity);
       if (values.format === "json") {
