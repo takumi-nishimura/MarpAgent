@@ -1,6 +1,6 @@
 # Figures, video, and Mermaid
 
-Keep media ownership and per-file cross-deck symlinks consistent with repository AGENTS.md. Verify local paths, captions, and source attribution. For PDF output, check a useful static representation of video when the user needs printable content.
+Keep media ownership and per-file cross-deck symlinks consistent with repository AGENTS.md. Verify local paths, captions, and source attribution.
 
 ## Discover and reuse existing media
 
@@ -39,6 +39,8 @@ Inspect the original image, then judge its size on the actual slide. What should
 - **Detail.** When explaining how a quotation is typeset, frame the quotation with its heading and enough neighboring text to see the typographic relationship. Keep the original asset; save a derived crop alongside the consuming deck's media or frame it locally in the slide.
 - **Context plus detail.** When the location matters too, show an overview with the region indicated and an enlarged view. For a chart or experimental image, retain the units, scale, legend, comparison conditions, and source needed to interpret the detail. Identify a detail view in the caption when readers could mistake it for the whole image.
 
+For a cropped process diagram, trace the path the audience needs from its input through the transformation to its output. If an important arrow crosses the crop, show the endpoint or name it beside the detail. Match the label to the arrowhead in the original. When two slides show parts of the same system, a small marked overview can locate both details while the enlarged views carry the readable labels.
+
 For example, a cover can show its full band and margins while a body-page detail shows a readable heading and quotation. If the point is simply that two styles can coexist, two full pages may communicate it better. Inspect the result at presentation size: can the viewer see the relevant feature, and does the crop change what the evidence appears to say?
 
 ## Figures and Media
@@ -67,6 +69,8 @@ Video:
 <figcaption>Demo video</figcaption>
 </figure>
 ```
+
+For a PDF handout, open the exported page and check which part of the demonstration a reader can actually see. A single frame can show the setup. If readers need to see an object change position or state, choose two frames from the clip, label their times, and check that the object is identifiable in both at the final size. Describe only the change those frames support. Claims about control rate or latency need timing measurements.
 
 ### Fit media and its caption to the remaining body
 
