@@ -22,6 +22,7 @@ const { wikiEmbed } = require("./vault-input-paths");
 
 const globalDirectives = new Set([
     "headingDivider",
+    "size",
     "style",
     "theme",
     "lang",

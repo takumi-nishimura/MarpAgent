@@ -28,6 +28,7 @@ Options:
   -p, --preview            Single-shot preview (like marp --preview)
   --vault <root>           Render one Markdown file from an Obsidian Vault
   --slide-map              List source lines, rendered positions, and displayed pages
+  --reading-map            List visible slide headings, image descriptions, and captions
   --overview               Open in overview mode
   --pdf                    Export to PDF
   --pptx                   Export to PPTX
@@ -44,8 +45,8 @@ Options:
   --doctor                 Run environment diagnostics
   --strict                 Require the rendered check (fail if it cannot run)
   --hints                  List source-heuristic hints (for -v, --lint)
-  --screenshot <page>      Screenshot a slide by displayed page number
   --lint-source            Check Markdown authoring without rendering
+  --screenshot <selector>  Screenshot a displayed page or a rendered:N position
   -v, --validate           Validate deck
   -n, --new                Create new deck
   --paper                  Scaffold an A-series paper deck (with --new)
@@ -67,6 +68,7 @@ Without options, starts a live-reload server (serve + watch).
 Page arguments (serve [page], --overview [page], --screenshot <page>) take the
 page number shown on the slide. Decks that show no page numbers take the
 position among rendered slides instead. Hidden slides cannot be addressed.
+For --screenshot, rendered:N always selects the Nth visible slide (1-based).
 
 Examples:
   marpx assets list --repo . --format json  List repository media
@@ -117,6 +119,7 @@ try {
       preview: { type: "boolean", short: "p", default: false },
       vault: { type: "string" },
       "slide-map": { type: "boolean" },
+      "reading-map": { type: "boolean" },
       overview: { type: "boolean", default: false },
       pdf: { type: "boolean", default: false },
       pptx: { type: "boolean", default: false },
@@ -173,6 +176,7 @@ const modes = [
   "preview",
   "overview",
   "slide-map",
+  "reading-map",
   "pdf",
   "pptx",
   "html",
@@ -188,7 +192,7 @@ const modes = [
   "theme",
   "theme-new",
 ].filter(
-  (m) => values[m],
+  (m) => m === "screenshot" ? values[m] !== undefined : values[m],
 );
 
 if (modes.length > 1) {
@@ -262,9 +266,9 @@ if (values.strict && mode !== "validate" && mode !== "lint") {
   process.exit(1);
 }
 
-if (values.format && !["validate", "lint", "doctor", "slide-map"].includes(mode)) {
+if (values.format && !["validate", "lint", "doctor", "slide-map", "reading-map"].includes(mode)) {
   console.error(
-    "Error: --format can only be used with --validate, --lint, --doctor, or --slide-map",
+    "Error: --format can only be used with --validate, --lint, --doctor, --slide-map, or --reading-map",
   );
   process.exit(1);
 }
@@ -339,10 +343,11 @@ if (mode === "lint-source") {
 let vault;
 let vaultStage;
 let vaultOutput;
+const screenshotTempDir = os.tmpdir();
 if (values.vault !== undefined) {
   try {
     const interactive = ["serve", "preview", "overview"].includes(mode);
-    if (![...exportModes, "serve", "preview", "overview", "slide-map", "screenshot", "validate", "lint"].includes(mode))
+    if (![...exportModes, "serve", "preview", "overview", "slide-map", "reading-map", "screenshot", "validate", "lint"].includes(mode))
       throw new Error(`--vault cannot be used with --${mode}.`);
     if (positionals.length < 1 || positionals.length > (interactive ? 2 : 1))
       throw new Error("--vault requires a single Markdown file.");
@@ -368,11 +373,8 @@ if (values.vault !== undefined) {
       const extension = mode === "images" ? (values.images === "jpeg" ? "jpg" : "png") : mode;
       vaultOutput = path.resolve(values.output ?? `${stem}.${extension}`);
       if (!values["dry-run"]) assertOutsideVault(vault.root, vaultOutput);
-    } else if (mode === "screenshot") {
-      vaultOutput = path.resolve(values.output ??
-        path.join(os.tmpdir(), `marpx-screenshot-${stem}-p${Number(values.screenshot)}.png`));
-      assertOutsideVault(vault.root, vaultOutput);
     }
+    if (mode === "screenshot") assertOutsideVault(vault.root, values.output ? path.resolve(values.output) : screenshotTempDir);
     if (values["report-dir"]) {
       require("../src/vault-output").assertSafeReport(vault.root, path.resolve(values["report-dir"]));
     }
@@ -552,13 +554,20 @@ function runMarp(extraArgs, { timeoutMs = null, onSuccess } = {}) {
 }
 
 switch (mode) {
+  case "reading-map":
   case "slide-map": {
     if (positionals.length !== 1 || !["text", "json"].includes(values.format ?? "text")) {
-      console.error("Usage: marpx <deck.md> --slide-map [--format text|json]");
+      console.error(`Usage: marpx <deck.md> --${mode} [--format text|json]`);
       process.exitCode = 1;
       break;
     }
     try {
+      if (mode === "reading-map") {
+        const { buildReadingMap, formatReadingMap } = require("../src/reading-map");
+        const rows = buildReadingMap(fs.readFileSync(deckPath, "utf8"));
+        console.log(values.format === "json" ? JSON.stringify(rows, null, 2) : formatReadingMap(rows));
+        break;
+      }
       const { buildSlideMapForFile } = require("../src/slide-map");
       const rows = buildSlideMapForFile(deckPath).map(({ raw, ...identity }) => identity);
       if (values.format === "json") {
@@ -640,27 +649,15 @@ switch (mode) {
     }
 
     const ssDeckPath = path.resolve(deckPath);
-    const displayedPage = Number(values.screenshot);
-
-    if (!Number.isInteger(displayedPage) || displayedPage < 1) {
-      console.error("Error: --screenshot requires a positive integer page number");
-      process.exit(1);
-    }
-
-    const { findSlideIdByDisplayedPage } = require("../src/marp-pagination");
+    const { resolveScreenshotTarget } = require("../src/marp-pagination");
     const { renderToHtml, screenshotSlide } = require("../src/visual-overflow");
-
-    // Resolve through the slide map: the displayed page number, or the
-    // rendered position when the deck shows no page numbers. Hidden slides
-    // cannot be addressed.
-    const entry = findSlideIdByDisplayedPage(ssDeckPath, configPath, displayedPage);
-    if (!entry) {
-      console.error(
-        `Error: displayed page ${displayedPage} was not found in ${path.relative(process.cwd(), vault?.source ?? ssDeckPath)}`,
-      );
+    let target;
+    try {
+      target = resolveScreenshotTarget(ssDeckPath, configPath, values.screenshot);
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
       process.exit(1);
     }
-    const slideId = entry.slideId;
 
     let htmlPath;
     let tempRoot;
@@ -672,16 +669,16 @@ switch (mode) {
         require("../src/d2-diagnostics").assertD2RenderSucceeded(
           fs.readFileSync(htmlPath, "utf8"),
         );
-        return screenshotSlide(htmlPath, slideId, {
+        return screenshotSlide(htmlPath, target.slideId, {
           timeoutMs: Math.max(1, CONVERT_TIMEOUT_MS - (Date.now() - screenshotStarted)),
         });
       })
       .then((buffer) => {
-        const screenshotPath = vaultOutput ?? (values.output
+        const screenshotPath = (values.output
           ? path.resolve(values.output)
           : path.join(
-              os.tmpdir(),
-              `marpx-screenshot-${path.basename(ssDeckPath, ".md")}-p${displayedPage}.png`,
+              screenshotTempDir,
+              `marpx-screenshot-${path.parse(vault?.source ?? ssDeckPath).name}-${target.suffix}.png`,
             ));
         if (vault) {
           require("../src/vault-output").publishVaultFile(vault.root, undefined, screenshotPath, buffer);

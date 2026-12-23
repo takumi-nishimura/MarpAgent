@@ -108,6 +108,10 @@ function assertPublic(html) {
 
 test("Vault slide maps, standalone HTML and ZIP share the same original and isolate resources", (t) => {
     const f = fixture(t);
+    const reading = f.run("--reading-map", "--format", "json");
+    successful(reading);
+    assertPublic(reading.stdout);
+    assert.equal(JSON.parse(reading.stdout)[0].images.length, 1);
     const map = f.run("--slide-map", "--format", "json");
     successful(map);
     assert.deepEqual(
@@ -368,6 +372,17 @@ test("Vault strict validation, PDF, PPTX, images and screenshot use the staged m
 
     successful(f.run("--images", "png", "--output", "export/frame.png"));
     successful(f.run("--screenshot", "2", "--output", "export/screenshot.png"));
+    const rendered = f.run("--screenshot", "rendered:2");
+    successful(rendered);
+    assert.equal(
+        rendered.stdout.trim(),
+        path.join(f.temporary, "marpx-screenshot-日本語 原稿-r2.png"),
+    );
+    assert.deepEqual(
+        fs.readFileSync(rendered.stdout.trim()),
+        fs.readFileSync(path.join(f.cwd, "export/screenshot.png")),
+    );
+    fs.unlinkSync(rendered.stdout.trim());
     for (const file of ["frame.001.png", "frame.002.png", "screenshot.png"]) {
         assert.deepEqual(
             fs.readFileSync(path.join(f.cwd, "export", file)).subarray(0, 8),

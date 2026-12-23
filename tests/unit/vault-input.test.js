@@ -377,3 +377,13 @@ test("stages self-contained stylesheets and SVGs, detecting unsupported local de
         assert.throws(() => withInput(options, body), /unsupported/i);
     }
 });
+
+test("Vault frontmatter retains the requested canvas size", (t) => {
+    const { getCanvasSize } = require("../../src/canvas-size");
+    const options = fixture(t);
+    for (const size of ["4:3", "a4-portrait", "1200x900"]) {
+        const markdown = `---\nmarp: true\nsize: ${size}\n---\n# Slide`;
+        const prepared = prepareVaultInput({ ...options, markdown });
+        assert.equal(getCanvasSize(prepared.markdown), size);
+    }
+});
