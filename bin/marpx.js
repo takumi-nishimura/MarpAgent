@@ -44,7 +44,7 @@ Options:
   --doctor                 Run environment diagnostics
   --strict                 Require the rendered check (fail if it cannot run)
   --hints                  List source-heuristic hints (for -v, --lint)
-  --screenshot <page>      Screenshot a slide by displayed page number
+  --screenshot <selector>  Screenshot a displayed page or a rendered:N position
   -v, --validate           Validate deck
   -n, --new                Create new deck
   --paper                  Scaffold an A-series paper deck (with --new)
@@ -66,6 +66,7 @@ Without options, starts a live-reload server (serve + watch).
 Page arguments (serve [page], --overview [page], --screenshot <page>) take the
 page number shown on the slide. Decks that show no page numbers take the
 position among rendered slides instead. Hidden slides cannot be addressed.
+For --screenshot, rendered:N always selects the Nth visible slide (1-based).
 
 Examples:
   marpx assets list --repo . --format json  List repository media
@@ -186,7 +187,7 @@ const modes = [
   "theme",
   "theme-new",
 ].filter(
-  (m) => values[m],
+  (m) => m === "screenshot" ? values[m] !== undefined : values[m],
 );
 
 if (modes.length > 1) {
@@ -564,27 +565,15 @@ switch (mode) {
     }
 
     const ssDeckPath = path.resolve(positionals[0]);
-    const displayedPage = Number(values.screenshot);
-
-    if (!Number.isInteger(displayedPage) || displayedPage < 1) {
-      console.error("Error: --screenshot requires a positive integer page number");
-      process.exit(1);
-    }
-
-    const { findSlideIdByDisplayedPage } = require("../src/marp-pagination");
+    const { resolveScreenshotTarget } = require("../src/marp-pagination");
     const { renderToHtml, screenshotSlide } = require("../src/visual-overflow");
-
-    // Resolve through the slide map: the displayed page number, or the
-    // rendered position when the deck shows no page numbers. Hidden slides
-    // cannot be addressed.
-    const entry = findSlideIdByDisplayedPage(ssDeckPath, configPath, displayedPage);
-    if (!entry) {
-      console.error(
-        `Error: displayed page ${displayedPage} was not found in ${path.relative(process.cwd(), ssDeckPath)}`,
-      );
+    let target;
+    try {
+      target = resolveScreenshotTarget(ssDeckPath, configPath, values.screenshot);
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
       process.exit(1);
     }
-    const slideId = entry.slideId;
 
     let htmlPath;
     let tempRoot;
@@ -596,7 +585,7 @@ switch (mode) {
         require("../src/d2-diagnostics").assertD2RenderSucceeded(
           fs.readFileSync(htmlPath, "utf8"),
         );
-        return screenshotSlide(htmlPath, slideId, {
+        return screenshotSlide(htmlPath, target.slideId, {
           timeoutMs: Math.max(1, CONVERT_TIMEOUT_MS - (Date.now() - screenshotStarted)),
         });
       })
@@ -605,7 +594,7 @@ switch (mode) {
           ? path.resolve(values.output)
           : path.join(
               os.tmpdir(),
-              `marpx-screenshot-${path.basename(ssDeckPath, ".md")}-p${displayedPage}.png`,
+              `marpx-screenshot-${path.basename(ssDeckPath, ".md")}-${target.suffix}.png`,
             );
         fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
         fs.writeFileSync(screenshotPath, buffer);
