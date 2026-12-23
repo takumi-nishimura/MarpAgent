@@ -5,6 +5,7 @@ Start with the [README](../README.md) for setup and the first deck, or open the
 [introduction example](../decks/example/slide.pdf).
 
 - [Rendering environment](#rendering-environment)
+- [Vault presentations](#vault-presentations)
 - [Commands](#commands)
 - [File structure and media ownership](#file-structure)
 - [Themes and diagrams](#theme)
@@ -34,6 +35,58 @@ Install the pinned host D2 0.9.0 explicitly; the application never installs it
 at runtime. TALA is the project default, and source `vars.d2-config` can select
 ELK or Dagre. Japanese labels require an explicitly supplied suitable TTF font.
 See [D2 setup, scope, diagnostics and acceptance tests](d2.md).
+
+## Vault presentations
+
+Use the Markdown file you intend to present and pass its Vault root explicitly.
+The source can have any Markdown filename and live anywhere under that root.
+Start with regular Marp frontmatter, headings, and slide separators. The same
+automatic body layout and existing [layout recipes](../template/layouts.md)
+apply. Keep working context and slides together in the file. The Vault
+workflow requires neither `brief.md` nor `outline.md`.
+
+Example `Presentations/talk.md` under the Vault root:
+
+```markdown
+---
+marp: true
+theme: lab
+paginate: true
+---
+
+# Measurement overview
+
+> [!internal]- Preparation
+> Check the evidence in [[Background notes]] before presenting.
+
+---
+
+## Measurement setup
+
+![[Project/attachments/figure.png|800]]
+```
+
+```bash
+marpx "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" -v --strict
+marpx "/path/to/vault/Presentations/talk.md" --vault "/path/to/vault" --pdf --output "/path/to/output/talk.pdf"
+```
+
+Use `marpx --vault` for every render of a source containing `> [!internal]-`
+blocks. Vault processing omits the entire block from the presentation,
+including its links and text. Bare Marp can display the block. The original
+Markdown still contains the internal material. Keep it and any local search
+results within the intended audience, and inspect the actual export and
+referenced images before distributing it.
+
+Use `marpx assets search "figure" --vault "/path/to/vault"` or
+`marpx assets list --vault "/path/to/vault"` to find an image, then embed the
+original directly. `|800` requests an 800 px width. Use a Vault-relative path
+to disambiguate duplicate filenames. See [Vault media reuse](media-assets.md#vault-内の素材を直接参照する).
+
+Existing deck-directory workflows remain available. Before a requested
+migration, read the old brief and outline and carry their unique requirements,
+source references, and planning decisions into the single source as
+appropriate. Preserve the original files unless asked to remove them.
 
 ## Legacy outlines
 
@@ -360,6 +413,9 @@ project while still letting the shell complete paths such as
 `./marpx ...` from the repository root.
 
 ## File Structure
+
+This tree shows the deck-directory workflow. A [Vault presentation](#vault-presentations)
+can live anywhere under its specified Vault root.
 
 ```
 MarpAgent/

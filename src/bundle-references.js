@@ -146,6 +146,7 @@ function rewriteReferences(
         kind = "html",
         onReference = (value) => value,
         includeLinks = false,
+        includeMetadata = false,
     } = {},
 ) {
     const unsupported = [];
@@ -224,6 +225,10 @@ function rewriteReferences(
                 (includeLinks &&
                     name === "href" &&
                     ["a", "area"].includes(tag)) ||
+                (includeMetadata && tag === "meta" && name === "content" &&
+                    /^(?:og:image(?::(?:url|secure_url))?|twitter:image(?::src)?)$/i.test(
+                        node.attribs?.property || node.attribs?.name || "",
+                    )) ||
                 (name === "src" &&
                     [
                         "img",

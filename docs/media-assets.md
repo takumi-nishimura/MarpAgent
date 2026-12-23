@@ -1,6 +1,8 @@
 # 素材の発見・参照確認・流用
 
-`marpx assets` は指定repoの共有素材とデッキ素材を調べる．原稿は `decks/**/slide.md` / `paper.md`，素材はrepo直下の `assets/`，デッキ配下の `assets/`，および原稿が参照するrepo内ファイルを対象とする．ディレクトリsymlinkは再帰走査せず，原稿が使うファイルだけを参照解決する．
+## デッキリポジトリの素材を調べる
+
+`--repo` を指定した `marpx assets list` / `search` は，そのrepoの共有素材とデッキ素材を調べる．原稿は `decks/**/slide.md` / `paper.md`，素材はrepo直下の `assets/`，デッキ配下の `assets/`，および原稿が参照するrepo内ファイルを対象とする．ディレクトリsymlinkは再帰走査せず，原稿が使うファイルだけを参照解決する．
 
 ```bash
 marpx assets list --repo /path/to/my-decks
@@ -12,6 +14,23 @@ marpx assets doctor --repo /path/to/my-decks
 一覧と検索はパス，形式，bytes，SHA256，画像寸法または取得不能理由，実体・alias，同一内容候補，参照原稿・元行・slide・描画順・表示pageを返す．原稿にあるcaptionや出典は周辺抜粋と原稿位置から確認できる．ない出典や所有元は推測しない．`location` は実体の配置を示す．aliasesは同じ実体，identicalは内容ハッシュが一致する別実体の候補であり，自動で統合・移動・削除しない．
 
 hidden参照も既定で保持し，表示pageとは別にhiddenと明記する．`--visible-only` で表示対象から外せる．frontmatterのCSS参照はglobalと示し，特定のpage番号を与えない．
+
+## Vault 内の素材を直接参照する
+
+```bash
+marpx assets list --vault "/path/to/vault"
+marpx assets search "figure" --vault "/path/to/vault"
+```
+
+検索結果から目的の画像と出典を確認し，発表原稿で実体を直接参照する．同名画像がある場合はVaultルートからのパスで指定する．
+
+```markdown
+![[Project/attachments/figure.png|800]]
+```
+
+`800` は表示幅の指定である．元画像は所有するノートやプロジェクトの近くに置いたまま使う．流用のためのコピーやsymlinkの作成は不要である．参照先の更新は後の描画に反映されるため，配布前に描画した画像と出典，公開可能な範囲を確認する．検索結果にはVault内のパス等が含まれ得るため，共有範囲を確認する．内部メモの扱いと描画コマンドは [Vault原稿の手順](usage.md#vault-presentations) を参照する．
+
+以降の `--repo` を使う例はデッキリポジトリ向けである．
 
 ## 変更・削除前の利用先確認
 

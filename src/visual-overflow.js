@@ -78,7 +78,11 @@ function renderToHtml(deckPath, options = {}) {
 
   try {
     fs.mkdirSync(tempDeckDir, { recursive: true });
-    copyDeckForRender(deckPath, copiedDeckDir);
+    if (process.env.MARP_AGENT_VAULT_RENDER === "distribution") {
+      fs.cpSync(path.dirname(deckPath), copiedDeckDir, { recursive: true });
+    } else {
+      copyDeckForRender(deckPath, copiedDeckDir);
+    }
 
     const outputName =
       path.basename(deckPath, path.extname(deckPath)) + ".html";

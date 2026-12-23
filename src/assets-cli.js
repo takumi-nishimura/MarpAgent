@@ -8,6 +8,11 @@ const {
     renderMediaCatalogHtml,
 } = require("./media-catalog");
 const { planMediaReuse, reuseMediaAsset } = require("./media-reuse");
+const {
+    buildVaultAssetCatalog,
+    searchVaultAssetCatalog,
+    renderVaultCatalogHtml,
+} = require("./vault-assets");
 
 const USAGE = `Usage: marpx assets <command> [options]
 
@@ -19,6 +24,7 @@ Commands:
 
 Options:
   --repo <path>             Repository root (default: current directory)
+  --vault <path>            Obsidian vault root for read-only note/media discovery
   --format <text|json>      Output format (default: text)
   --type <kind|extension>   Filter image/video/audio/font/document or extension
   --uses <asset>            List an asset and aliases with their consumers
@@ -31,6 +37,9 @@ Options:
 
 Paths are repository-relative or absolute filesystem paths. Reuse destinations
 must be inside a consuming deck's assets directory. No existing path is replaced.
+Vault list/search/doctor scans numbered research folders, reports reusable ![[path]]
+links, and never follows symlinks, copies files, mutates notes, or deletes media.
+Hidden, private, ignored, system, and sensitive vault paths stay excluded.
 Listing/search/doctor never edit source or media. Preview creates only temp output.
 `;
 
@@ -95,6 +104,44 @@ function formatCatalog(catalog) {
     return output.join("\n") + "\n";
 }
 
+function formatVaultCatalog(catalog) {
+    const output = [
+        `${catalog.assets.length} vault media entries · scan roots ${catalog.scanRoots.join(", ")} · hidden/private/ignored/system/sensitive excluded`,
+    ];
+    for (const asset of catalog.assets) {
+        const dimension = asset.dimensions?.width
+            ? `${asset.dimensions.width} × ${asset.dimensions.height} ${asset.dimensions.unit || ""}`.trim()
+            : asset.dimensions?.reason || "Dimensions unavailable.";
+        output.push(
+            `\n${terminalText(asset.path)} [${asset.kind}/${asset.format || "unknown"}]`,
+            `  reusable: ${terminalText(asset.obsidianLink)}`,
+            `  ${asset.bytes ?? "?"} bytes · ${terminalText(dimension)}`,
+        );
+        for (const { origin, reference, resolution } of asset.references) {
+            output.push(
+                `  used by: ${terminalText(origin.file)}:${origin.line} · ${terminalText(origin.heading || "no heading")} · ${origin.syntax}${origin.embedded ? " embed" : ""}`,
+            );
+            if (origin.context)
+                output.push(`    ${terminalText(origin.context)}`);
+            if (resolution?.path && resolution.path !== asset.path)
+                output.push(
+                    `    resolved as: ${terminalText(resolution.path)}`,
+                );
+            if (reference !== asset.path)
+                output.push(
+                    `    written reference: ${terminalText(reference)}`,
+                );
+        }
+    }
+    for (const item of catalog.diagnostics)
+        output.push(
+            `${terminalText(item.path)}${item.line ? `:${item.line}` : ""}: ${item.code}: ${terminalText(item.message)}`,
+        );
+    if (catalog.previewPath)
+        output.push(`\nLocal preview: ${terminalText(catalog.previewPath)}`);
+    return output.join("\n") + "\n";
+}
+
 /** Synchronous command entry point shared by marpx and the standalone script. */
 function runAssetsCli(args = process.argv.slice(2), io = process) {
     let status = 0;
@@ -105,6 +152,7 @@ function runAssetsCli(args = process.argv.slice(2), io = process) {
             strict: true,
             options: {
                 repo: { type: "string" },
+                vault: { type: "string" },
                 format: { type: "string", default: "text" },
                 type: { type: "string" },
                 uses: { type: "string" },
@@ -125,6 +173,24 @@ function runAssetsCli(args = process.argv.slice(2), io = process) {
             throw new Error(`Unknown assets command: ${terminalText(command)}`);
         if (!["text", "json"].includes(values.format))
             throw new Error("Assets --format must be text or json.");
+        if (values.vault !== undefined && values.vault.trim() === "")
+            throw new Error("Assets --vault requires a vault directory path.");
+        if (values.repo && values.vault)
+            throw new Error(
+                "Assets --repo and --vault select different catalog modes; use one.",
+            );
+        if (values.vault && command === "reuse")
+            throw new Error(
+                "Vault assets are referenced in place; reuse/symlink creation is not available with --vault.",
+            );
+        if (values.vault && values["include-private"])
+            throw new Error(
+                "Vault cataloging always excludes private and sensitive paths; --include-private is not available with --vault.",
+            );
+        if (values.vault && values["visible-only"])
+            throw new Error(
+                "--visible-only is repository slide semantics and is not available with --vault.",
+            );
         if (values["dry-run"] && command !== "reuse")
             throw new Error("Assets --dry-run is only valid for reuse.");
         if (
@@ -153,7 +219,53 @@ function runAssetsCli(args = process.argv.slice(2), io = process) {
             repoRoot: path.resolve(values.repo || process.cwd()),
             includePrivate: values["include-private"],
         };
-        if (command === "reuse") {
+        if (values.vault) {
+            let catalog = buildVaultAssetCatalog({
+                vaultRoot: values.vault,
+                metadata: command !== "doctor",
+            });
+            catalog = searchVaultAssetCatalog(
+                catalog,
+                command === "search" ? inputs.join(" ") : "",
+                {
+                    type: values.type?.toLowerCase(),
+                    uses: values.uses,
+                    usedBy: values["used-by"],
+                },
+            );
+            if (command === "doctor") {
+                const implicated = new Set(
+                    catalog.diagnostics.flatMap(
+                        (item) => item.candidates || [],
+                    ),
+                );
+                catalog = {
+                    ...catalog,
+                    assets: catalog.assets.filter(
+                        (asset) =>
+                            asset.diagnostics.length > 0 ||
+                            implicated.has(asset.path),
+                    ),
+                };
+                status = catalog.diagnostics.length > 0 ? 1 : 0;
+            }
+            if (values.preview) {
+                const directory = fs.mkdtempSync(
+                    path.join(os.tmpdir(), "marpagent-vault-media-"),
+                );
+                catalog.previewPath = path.join(directory, "catalog.html");
+                fs.writeFileSync(
+                    catalog.previewPath,
+                    renderVaultCatalogHtml(catalog),
+                    { mode: 0o600 },
+                );
+            }
+            io.stdout.write(
+                values.format === "json"
+                    ? JSON.stringify(catalog, null, 2) + "\n"
+                    : formatVaultCatalog(catalog),
+            );
+        } else if (command === "reuse") {
             if (inputs.length !== 2)
                 throw new Error("Reuse requires a source and a destination.");
             const plan = planMediaReuse({
@@ -219,4 +331,4 @@ function runAssetsCli(args = process.argv.slice(2), io = process) {
     return status;
 }
 
-module.exports = { runAssetsCli, formatCatalog };
+module.exports = { runAssetsCli, formatCatalog, formatVaultCatalog };

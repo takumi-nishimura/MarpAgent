@@ -1,6 +1,8 @@
 # Figures, video, and Mermaid
 
-Keep media ownership and per-file cross-deck symlinks consistent with repository AGENTS.md. Verify local paths, captions, and source attribution.
+For Vault presentations, locate an existing image with `marpx assets search "figure" --vault "/path/to/vault"` or `marpx assets list --vault "/path/to/vault"`. Embed the original using `![[Project/attachments/figure.png|800]]` without a copy or symlink. Use `marpx --vault` to render. See [Vault media reuse](../../../../docs/media-assets.md#vault-内の素材を直接参照する).
+
+For deck-directory presentations, keep media ownership and per-file cross-deck symlinks consistent with repository AGENTS.md. Verify local paths, captions, and source attribution.
 
 ## Discover and reuse existing media
 

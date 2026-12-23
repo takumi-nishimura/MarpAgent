@@ -26,6 +26,7 @@ function printUsage() {
 
 Options:
   -p, --preview            Single-shot preview (like marp --preview)
+  --vault <root>           Render one Markdown file from an Obsidian Vault
   --slide-map              List source lines, rendered positions, and displayed pages
   --reading-map            List visible slide headings, image descriptions, and captions
   --overview               Open in overview mode
@@ -115,6 +116,7 @@ try {
     args: cliArgs,
     options: {
       preview: { type: "boolean", short: "p", default: false },
+      vault: { type: "string" },
       "slide-map": { type: "boolean" },
       "reading-map": { type: "boolean" },
       overview: { type: "boolean", default: false },
@@ -316,6 +318,59 @@ if (values.format && !["text", "json", "sarif"].includes(values.format)) {
   process.exit(1);
 }
 
+let vault;
+let vaultStage;
+let vaultOutput;
+const screenshotTempDir = os.tmpdir();
+if (values.vault !== undefined) {
+  try {
+    const interactive = ["serve", "preview", "overview"].includes(mode);
+    if (![...exportModes, "serve", "preview", "overview", "slide-map", "reading-map", "screenshot", "validate", "lint"].includes(mode))
+      throw new Error(`--vault cannot be used with --${mode}.`);
+    if (positionals.length < 1 || positionals.length > (interactive ? 2 : 1))
+      throw new Error("--vault requires a single Markdown file.");
+    if (values.autofix)
+      throw new Error("--autofix is unavailable in Vault mode because validation uses transformed Markdown.");
+    if (values["bundle-root"] !== undefined)
+      throw new Error("--bundle-root cannot be combined with --vault.");
+
+    const { assertOutsideVault, openVault, prepareVaultStage } = require("../src/vault-stage");
+    vault = openVault(values.vault, positionals[0]);
+    process.env.MARP_AGENT_D2_CWD ||= repoRoot;
+    if (interactive) {
+      require("../src/vault-preview").runVaultPreview({
+        vault, positionals, mode, repoRoot, configPath,
+      }).catch((error) => {
+        console.error(`Error: ${error.message}`);
+        process.exitCode = 1;
+      });
+      return;
+    }
+    const stem = path.basename(vault.source, path.extname(vault.source));
+    if (exportModes.has(mode)) {
+      const extension = mode === "images" ? (values.images === "jpeg" ? "jpg" : "png") : mode;
+      vaultOutput = path.resolve(values.output ?? `${stem}.${extension}`);
+      if (!values["dry-run"]) assertOutsideVault(vault.root, vaultOutput);
+    }
+    if (mode === "screenshot") assertOutsideVault(vault.root, values.output ? path.resolve(values.output) : screenshotTempDir);
+    if (values["report-dir"]) {
+      require("../src/vault-output").assertSafeReport(vault.root, path.resolve(values["report-dir"]));
+    }
+    vaultStage = prepareVaultStage({ ...vault, distribution: true });
+    process.once("exit", vaultStage.dispose);
+    require("../src/vault-render").inspectVaultAssets(vaultStage, false);
+    delete process.env.MARP_AGENT_SHARED_DECK_DIR;
+    process.env.MARP_AGENT_VAULT_RENDER = "distribution";
+    // Marp/Chromium create their own temporary inputs and profiles.
+    for (const key of ["TMPDIR", "TEMP", "TMP"])
+      process.env[key] = vaultStage.runtimeDirectory;
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exit(1);
+  }
+}
+const deckPath = vaultStage?.deckPath ?? positionals[0];
+
 // Forward termination signals so killing marpx also stops the mode script it
 // spawned (and that script's own children). marpx stays alive until the child
 // exits, then reports the child's status via the exit handler.
@@ -435,7 +490,7 @@ if ([...exportModes, "screenshot", "validate", "lint"].includes(mode)) {
   }
 }
 
-function runMarp(extraArgs, { timeoutMs = null } = {}) {
+function runMarp(extraArgs, { timeoutMs = null, onSuccess } = {}) {
   let marpCommand;
   let browserArgs;
   try {
@@ -457,13 +512,14 @@ function runMarp(extraArgs, { timeoutMs = null } = {}) {
       timeoutMs,
       env: {
         ...process.env,
-        MARP_AGENT_SHARED_DECK_DIR: path.dirname(path.resolve(positionals[0])),
+        MARP_AGENT_SHARED_DECK_DIR: path.dirname(path.resolve(deckPath)),
         MARP_AGENT_D2_CWD: process.env.MARP_AGENT_D2_CWD || process.cwd(),
         ...(exportModes.has(mode) ? { MARP_AGENT_D2_STRICT: "1" } : {}),
       },
     },
   )
     .then((code) => {
+      if (code === 0) onSuccess?.();
       process.exitCode = code;
     })
     .catch((error) => {
@@ -483,12 +539,12 @@ switch (mode) {
     try {
       if (mode === "reading-map") {
         const { buildReadingMap, formatReadingMap } = require("../src/reading-map");
-        const rows = buildReadingMap(fs.readFileSync(positionals[0], "utf8"));
+        const rows = buildReadingMap(fs.readFileSync(deckPath, "utf8"));
         console.log(values.format === "json" ? JSON.stringify(rows, null, 2) : formatReadingMap(rows));
         break;
       }
       const { buildSlideMapForFile } = require("../src/slide-map");
-      const rows = buildSlideMapForFile(positionals[0]).map(({ raw, ...identity }) => identity);
+      const rows = buildSlideMapForFile(deckPath).map(({ raw, ...identity }) => identity);
       if (values.format === "json") {
         console.log(JSON.stringify(rows, null, 2));
       } else {
@@ -513,11 +569,14 @@ switch (mode) {
     try {
       const { exportPortableBundle } = require("../src/portable-export");
       const result = exportPortableBundle({
-        deckPath: positionals[0],
-        repoRoot: values["bundle-root"]
-          ? path.resolve(values["bundle-root"])
-          : repoRoot,
-        outputPath: values.output,
+        deckPath,
+        repoRoot: vaultStage?.directory ??
+          (values["bundle-root"] ? path.resolve(values["bundle-root"]) : repoRoot),
+        outputPath: vaultOutput ?? values.output,
+        beforeWrite: vault
+          ? () => require("../src/vault-stage").assertOutsideVault(vault.root, vaultOutput)
+          : undefined,
+        vaultResources: Boolean(vaultStage),
         dryRun: values["dry-run"],
         force: values.force,
         strictOffline: values["strict-offline"],
@@ -564,7 +623,7 @@ switch (mode) {
       process.exit(1);
     }
 
-    const ssDeckPath = path.resolve(positionals[0]);
+    const ssDeckPath = path.resolve(deckPath);
     const { resolveScreenshotTarget } = require("../src/marp-pagination");
     const { renderToHtml, screenshotSlide } = require("../src/visual-overflow");
     let target;
@@ -590,14 +649,18 @@ switch (mode) {
         });
       })
       .then((buffer) => {
-        const screenshotPath = values.output
+        const screenshotPath = (values.output
           ? path.resolve(values.output)
           : path.join(
-              os.tmpdir(),
-              `marpx-screenshot-${path.basename(ssDeckPath, ".md")}-${target.suffix}.png`,
-            );
-        fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
-        fs.writeFileSync(screenshotPath, buffer);
+              screenshotTempDir,
+              `marpx-screenshot-${path.parse(vault?.source ?? ssDeckPath).name}-${target.suffix}.png`,
+            ));
+        if (vault) {
+          require("../src/vault-output").publishVaultFile(vault.root, undefined, screenshotPath, buffer);
+        } else {
+          fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
+          fs.writeFileSync(screenshotPath, buffer);
+        }
         process.stdout.write(screenshotPath + "\n");
       })
       .catch((err) => {
@@ -625,9 +688,24 @@ switch (mode) {
     if (mode === "pptx") args.push("--pptx");
     if (mode === "images") args.push("--images", values.images);
     args.push("--allow-local-files");
-    if (values.output) args.push("-o", path.resolve(values.output));
-    args.push(...positionals);
-    runMarp(args, { timeoutMs: CONVERT_TIMEOUT_MS });
+    if (vaultStage) {
+      const { exportVaultFiles } = require("../src/vault-output");
+      const extension = mode === "images" ? (values.images === "jpeg" ? "jpg" : "png") : mode;
+      const { renderOutput, publish } = exportVaultFiles({
+        stage: vaultStage, root: vault.root, output: vaultOutput, mode, extension,
+      });
+      args.push("-o", renderOutput, deckPath);
+      runMarp(args, {
+        timeoutMs: CONVERT_TIMEOUT_MS,
+        onSuccess() {
+          for (const file of publish()) console.log(file);
+        },
+      });
+    } else {
+      if (values.output) args.push("-o", path.resolve(values.output));
+      args.push(...positionals);
+      runMarp(args, { timeoutMs: CONVERT_TIMEOUT_MS });
+    }
     break;
   }
 
@@ -635,9 +713,9 @@ switch (mode) {
   // deprecation notice so direct script use shows it too.
   case "validate":
   case "lint": {
-    const args = [...positionals];
+    const args = vaultStage ? [deckPath] : [...positionals];
     if (values["report-dir"]) {
-      args.push("--report-dir", values["report-dir"]);
+      args.push("--report-dir", vault ? path.resolve(values["report-dir"]) : values["report-dir"]);
     }
     if (values.autofix) {
       args.push("--autofix");
@@ -654,7 +732,15 @@ switch (mode) {
     if (values.format) {
       args.push("--format", values.format);
     }
-    runScript(mode === "lint" ? "lint-deck.js" : "validate-deck.js", args);
+    if (vaultStage) {
+      if (mode === "lint") console.error("Warning: --lint is deprecated. Use --validate or -v.");
+      require("../src/validate-cli").runValidationCli(args, {
+        sourcePath: vault.source,
+        guardArtifactOutput: (reportDir) => require("../src/vault-output").assertSafeReport(vault.root, reportDir),
+      });
+    } else {
+      runScript(mode === "lint" ? "lint-deck.js" : "validate-deck.js", args);
+    }
     break;
   }
 

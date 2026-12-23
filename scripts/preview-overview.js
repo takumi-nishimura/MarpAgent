@@ -66,13 +66,13 @@ function getRenderingPath(outputPath) {
 // avoids Marp's watch-notifier WebSocket server, which the overview does not
 // use and which crashes with EADDRINUSE when another `marp --watch` process
 // picks the same port at the same time.
-async function renderDeck({ configPath, deckPath, outputPath }) {
+async function renderDeck({ configPath, deckPath, outputPath, vault }) {
   const renderingPath = getRenderingPath(outputPath);
   let exitCode;
 
   try {
     exitCode = await withSharedContext(
-      { deckDir: path.dirname(deckPath), http: true },
+      { deckDir: path.dirname(deckPath), http: true, vault },
       () => marpCli(["--config", configPath, deckPath, "-o", renderingPath]),
     );
   } catch (error) {

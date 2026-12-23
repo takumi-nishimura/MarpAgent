@@ -144,19 +144,29 @@ module.exports = {
             ensureCustomSizesForMarkdown(base, markdown);
             const result = _render(markdown, env);
             const resources = sharedContext(env);
+            const css = result.css + marpD2Plugin.D2_CSS;
+            const vaultMode = resources.vault || process.env.MARP_AGENT_VAULT_RENDER;
+            if (vaultMode) {
+                require("./src/vault-render").assertVaultRender({
+                    html: result.html,
+                    css,
+                    directory: resources.deckDir || process.cwd(),
+                    interactive: resources.vault === "preview",
+                });
+            }
             if (process.env.MARP_AGENT_D2_STRICT === "1") {
                 assertD2RenderSucceeded(result.html);
             }
             const html =
                 applyBudoux(result.html) +
                 `\n<script>${cursorScript}</script>\n<script>${scrollScript}</script>\n<script>${bodyFootnoteScript}</script>` +
-                (resources.http && /shared\//.test(result.html + result.css)
+                (!vaultMode && resources.http && /shared\//.test(result.html + result.css)
                     ? `\n<script>${SHARED_LIVE_SCRIPT}</script>`
                     : "");
             return {
                 ...result,
-                html: rewriteSharedResources(html, resources),
-                css: rewriteSharedResources(result.css + marpD2Plugin.D2_CSS, {
+                html: vaultMode ? html : rewriteSharedResources(html, resources),
+                css: vaultMode ? css : rewriteSharedResources(css, {
                     ...resources,
                     kind: "css",
                 }),
