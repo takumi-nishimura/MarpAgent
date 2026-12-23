@@ -116,7 +116,7 @@ Preserve the sources and conditions, then check the affected renders.
 | `theme-new` | Create or adapt a theme from a URL, brand guide, or `DESIGN.md` |
 
 Invocation syntax depends on the agent. Clients without slash commands can read
-the corresponding `.agents/skills/<name>/SKILL.md` directly. Layout, component,
+the corresponding `.agents/skills/<name>/SKILL.md` directly. Design-principle, layout, component,
 paper, and validator references support these tasks; see [AGENTS.md](AGENTS.md).
 
 The former authoring names are retired, with no compatibility aliases:
