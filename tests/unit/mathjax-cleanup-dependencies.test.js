@@ -148,15 +148,20 @@ test("glob stops reading descendant directories when its first read is aborted",
         "aborting must stop traversal, not just reject the promise",
     );
 });
-test("minimatch bounds globstar-parent pattern expansion and retains ordinary matches", () => {
+function checkExpansionLimit(compile) {
+    const options = { optimizationLevel: 2, braceExpandMax: 4 };
     const pattern = "a/**/../b/c/".repeat(6) + "leaf.txt";
-    const compiled = new Minimatch(pattern, {
-        optimizationLevel: 2,
-        braceExpandMax: 4,
+    assert.throws(() => compile(pattern, options), {
+        name: "RangeError",
+        message: /too many patterns from '\*\*\/\.\.'/,
     });
-    assert.ok(
-        compiled.set.length <= 4,
-        "compiled alternatives must respect the allocation budget",
+    const small = compile("a/**/../b/c/leaf.txt", options);
+    assert.ok(small.length > 0 && small.length <= options.braceExpandMax);
+}
+
+test("minimatch bounds globstar-parent pattern expansion and retains ordinary matches", () => {
+    checkExpansionLimit(
+        (pattern, options) => new Minimatch(pattern, options).set,
     );
     const ordinary = new Minimatch("**/*.{js,ts}", { optimizationLevel: 2 });
     assert.equal(ordinary.match("nested/source.js"), true);
@@ -173,13 +178,8 @@ test("glob bundled matcher respects the expansion budget in both module formats"
                 .href
         ),
     ]) {
-        const compiled = new api.Glob("a/**/../b/c/".repeat(6) + "leaf.txt", {
-            optimizationLevel: 2,
-            braceExpandMax: 4,
-        });
-        assert.ok(
-            compiled.patterns.length <= 4,
-            "the default bundled export must include the minimatch fix",
+        checkExpansionLimit(
+            (pattern, options) => new api.Glob(pattern, options).patterns,
         );
     }
 });
