@@ -141,8 +141,19 @@ function buildMediaCatalog({
         return result;
     }
     function resolutionVisible(resolution) {
+        // Git rejects pathspecs below a symlink. Check each link itself
+        // and the corresponding path under its target, even for missing files.
+        let file = resolution.path;
+        for (const link of resolution.symlinks) {
+            if (file !== link.path && isPathInside(link.path, file)) {
+                file = path.resolve(
+                    link.resolvedPath,
+                    path.relative(link.path, file),
+                );
+            }
+        }
         const paths = [
-            resolution.path,
+            file,
             resolution.realPath,
             ...resolution.symlinks.flatMap((link) => [
                 link.path,
