@@ -53,6 +53,38 @@ The same criteria apply to both conditions.
   plain-text title. Vault mode also accepts the five standard lowercase
   alert types without titles. Use `> [!internal]-` only with `--vault`.
 
+### Code beside an explanation
+
+Place a fenced listing and its interpretation in one Markdown row. In a
+regular slide body the row uses the theme's reading size. Long lines wrap
+within the column, preserving indentation and source text. A conclusion
+outside the row keeps the normal slide size.
+
+````markdown
+## Record the reason for a decision
+
+<!-- columns: 3:2 -->
+
+```json
+{
+  "action": "hold",
+  "reason": "Waiting for confirmation"
+}
+```
+
+<!-- column -->
+
+`action` records the choice.
+
+`reason` explains why the system waited.
+
+<!-- /columns -->
+````
+
+Inline code alone keeps the ordinary row layout. A standalone code block
+keeps its original line breaks. Check the rendered result after editing a
+listing. When it needs more height, split it at a logical boundary.
+
 ## Styling Markdown blocks
 
 Use the [theme classes](theme-contract.md#tailwind-boundary) first. A single

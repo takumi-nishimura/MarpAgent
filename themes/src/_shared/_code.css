@@ -21,6 +21,28 @@ pre > code {
   border-radius: 0;
 }
 
+/* A listing and its explanation share the theme's reading scale. Keep the
+   surrounding slide at projection size and let authored sizes take precedence. */
+:where(.body .marpagent-columns:has(pre > code)) {
+  font-size: min(0.875em, var(--text-body-md, 1em));
+  line-height: 1.45;
+}
+
+/* Size the line box on the pre itself. Preserve indentation and wrap long
+   tokens in the available column width, including in static exports. */
+:where(.body .marpagent-column) pre:where(:has(> code)) {
+  flex-shrink: 0;
+  font-size: 0.875em;
+  line-height: 1.35;
+  padding: 0.6em 0.75em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  > code {
+    font-size: inherit;
+  }
+}
+
 pre.marp-shiki .line.highlighted {
   display: inline-block;
   width: 100%;
