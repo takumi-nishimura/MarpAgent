@@ -478,6 +478,7 @@ MarpAgent themes are built on Tailwind CSS v4 from design-level `DESIGN.md`
 token sources. Available themes:
 
 - `lab` — default research presentation design
+- `folio` — Mincho headings, warm paper and teal figure captions
 - `muji` — quiet, minimal MUJI-inspired design
 - `toshiba` — high-contrast Toshiba-inspired technical presentation design
 
@@ -501,6 +502,9 @@ Install [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
 locally before previewing or exporting. Use the variable font or install both
 Regular and Bold. The built-in themes do not fetch fonts. For repeatable line
 breaks, use the same font and browser versions across rendering machines.
+Folio also uses Noto Serif JP for its headings. Its standard cover uses
+58px type, while regular `##` page headings use 46px. Check line breaks
+after changing themes, especially above a figure or a code example.
 See the [theme contract](theme-contract.md) for fallbacks and overrides.
 
 When visible text lists Noto Sans JP, rendered validation checks whether

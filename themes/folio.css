@@ -130,6 +130,7 @@
     --font-display: "Noto Serif JP";
     --font-body-md: "Noto Sans JP";
     --font-caption: "Noto Sans JP";
+    --text-slide-heading: 46px;
     --text-display: 58px;
     --text-body-md: 28px;
     --text-caption: 22px;
@@ -1063,7 +1064,7 @@ section [data-marpagent-text-size] {
     line-height: 1;
     text-align: center;
   }
-  .box, .col > div {
+  :where(.marpagent-column), .box, .col > div {
     --place-block: flex-start;
     --place-inline: stretch;
     display: flex;
@@ -1084,25 +1085,25 @@ section [data-marpagent-text-size] {
   .col.fill {
     align-items: stretch;
   }
-  .box.place-top, .col > div.place-top {
+  .marpagent-column.place-top, .box.place-top, .col > div.place-top {
     --place-block: flex-start;
   }
-  .box.place-middle, .col > div.place-middle {
+  .marpagent-column.place-middle, .box.place-middle, .col > div.place-middle {
     --place-block: safe center;
   }
-  .box.place-bottom, .col > div.place-bottom {
+  .marpagent-column.place-bottom, .box.place-bottom, .col > div.place-bottom {
     --place-block: flex-end;
   }
-  .box.place-spread, .col > div.place-spread {
+  .marpagent-column.place-spread, .box.place-spread, .col > div.place-spread {
     --place-block: space-between;
   }
-  .box.place-left, .col > div.place-left {
+  .marpagent-column.place-left, .box.place-left, .col > div.place-left {
     --place-inline: flex-start;
   }
-  .box.place-center, .col > div.place-center {
+  .marpagent-column.place-center, .box.place-center, .col > div.place-center {
     --place-inline: center;
   }
-  .box.place-right, .col > div.place-right {
+  .marpagent-column.place-right, .box.place-right, .col > div.place-right {
     --place-inline: flex-end;
   }
 }
@@ -1130,7 +1131,7 @@ section [data-marpagent-text-size] {
 .body > :where(p, ul, ol, table, pre, blockquote, h3, h4), .body :where(.box, .col > div) > :where(p, ul, ol, table, pre, blockquote, h3, h4) {
   margin-block: 0;
 }
-.body:is(.box.place-left, .box.place-center, .box.place-right) > :not(.self-start, .self-center, .self-end), .body :is(.box, .col > div):is(.place-left, .place-center, .place-right) > :not(.self-start, .self-center, .self-end) {
+.body:is(.box.place-left, .box.place-center, .box.place-right) > :not(.self-start, .self-center, .self-end), .body :is(.marpagent-column, .box, .col > div):is(.place-left, .place-center, .place-right) > :not(.self-start, .self-center, .self-end) {
   margin-inline: 0;
 }
 .body .fill {
@@ -1277,11 +1278,18 @@ section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> header, > .pa
   max-inline-size: 100%;
   text-align: start;
 }
+@layer components {
+  .marpagent-columns {
+    gap: var(--col-gap);
+    align-items: stretch;
+  }
+  .body > .marpagent-columns > .marpagent-column:has(.marpagent-captioned-media:not(.figure-natural)) {
+    align-self: stretch;
+  }
+}
 section .marpagent-columns {
   display: grid;
   grid-template-columns: var(--marpagent-column-tracks);
-  gap: var(--col-gap);
-  align-items: stretch;
   width: 100%;
 }
 section :is(.marpagent-column, .marpagent-align) {
@@ -1690,6 +1698,21 @@ pre > code {
   padding: 0;
   border-radius: 0;
 }
+:where(.body .marpagent-columns:has(pre > code)) {
+  font-size: min(0.875em, var(--text-body-md, 1em));
+  line-height: 1.45;
+}
+:where(.body .marpagent-column) pre:where(:has(> code)) {
+  flex-shrink: 0;
+  font-size: 0.875em;
+  line-height: 1.35;
+  padding: 0.6em 0.75em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  > code {
+    font-size: inherit;
+  }
+}
 pre.marp-shiki .line.highlighted {
   display: inline-block;
   width: 100%;
@@ -1914,12 +1937,14 @@ section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> .paper-header
 }
 section:not(.title):not(:has(> .paper-header)) {
   line-height: var(--leading-body-md);
-  > :is(h1, h2) {
+  > :is(h1, h2), > .toc-group > h2 {
     font-family: var(--font-display), "Hiragino Mincho ProN", "Yu Mincho", serif;
-    font-size: var(--text-display);
     font-weight: var(--font-weight-display);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
+  }
+  > h1, &:not(:has(> .body)) > h2 {
+    font-size: var(--text-display);
   }
   .body :is(th, td) {
     border: 0;

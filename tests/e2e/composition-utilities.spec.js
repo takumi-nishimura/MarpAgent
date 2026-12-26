@@ -465,3 +465,302 @@ Reference
         expect(first.width / last.width).toBeCloseTo(2 / 3, 2);
     });
 }
+
+const sampleCode = [
+    "{",
+    '  "name": "weekend",',
+    '  "label": "休館日の翌日に受け取った返却資料は，開館時にまとめて確認してから書架に戻す．",',
+    '  "fields": [',
+    '    "date",',
+    '    "department",',
+    '    "last_reviewed_by_the_receiving_department_at_the_main_desk",',
+    '    "location"',
+    "  ]",
+    "}",
+].join("\n");
+
+for (const theme of ["folio", "lab", "muji", "toshiba"]) {
+    test(`${theme}: Markdown code columns show long lines and keep the conclusion visible`, async ({
+        page,
+    }) => {
+        await render(
+            page,
+            `## 返却時に記録する情報
+
+<!-- columns: 55:45 -->
+
+**設定例**
+
+\`\`\`json {3}
+${sampleCode}
+\`\`\`
+
+<!-- column -->
+
+**各項目の意味**
+
+\`name\` は設定を参照するための名前です．
+
+\`label\` は受付担当者が確認する手順を示します．
+
+\`fields\` には確認に使う項目を記載します．
+
+<!-- /columns -->
+
+担当者と保管場所を記録します．
+
+---
+
+## 通常の段組み
+
+<!-- columns -->
+
+\`name\` は識別子です．
+
+<!-- column -->
+
+例を確認します．
+
+<!-- /columns -->
+
+\`\`\`json
+{"name":"weekend"}
+\`\`\``,
+            theme,
+        );
+        const [paired, regular] = await page
+            .locator("section")
+            .evaluateAll((slides) =>
+                slides.map((slide) => {
+                    const body = slide.querySelector(".body");
+                    const row = body.querySelector(".marpagent-columns");
+                    const pre = body.querySelector("pre");
+                    const code = pre.querySelector("code");
+                    const size = (el) =>
+                        parseFloat(getComputedStyle(el).fontSize);
+                    return {
+                        code: code.textContent.trimEnd(),
+                        codeSize: size(code),
+                        bodySize: size(body),
+                        rowSize: size(row),
+                        lastSize: size(body.lastElementChild),
+                        scroll: Math.max(
+                            pre.scrollWidth - pre.clientWidth,
+                            pre.scrollHeight - pre.clientHeight,
+                        ),
+                        bottom: body.lastElementChild.getBoundingClientRect()
+                            .bottom,
+                        limit: body.getBoundingClientRect().bottom,
+                        whiteSpace: getComputedStyle(code).whiteSpace,
+                    };
+                }),
+            );
+        expect(paired.code).toBe(sampleCode);
+        expect(paired.scroll).toBeLessThanOrEqual(1);
+        expect(paired.bottom).toBeLessThanOrEqual(paired.limit + 1);
+        expect(paired.lastSize).toBe(regular.bodySize);
+        expect(paired.codeSize).toBeGreaterThanOrEqual(20);
+        expect(regular.rowSize).toBe(regular.bodySize);
+        expect(regular.whiteSpace).toBe("pre");
+        await expect(page.locator(".line.highlighted")).toContainText("休館日");
+    });
+}
+
+test("code inside an alignment block wraps and respects explicit sizes", async ({
+    page,
+}) => {
+    await render(
+        page,
+        `## Example
+
+<style scoped>
+section pre { font-size: 23px; }
+section pre code { font-size: 21px; }
+</style>
+
+<!-- columns style="font-size: 27px;" -->
+<!-- align: left -->
+
+\`\`\`text
+${"record_field_".repeat(8)}
+\`\`\`
+
+<!-- column -->
+
+Description
+
+<!-- /columns -->`,
+        "lab",
+    );
+    await expect(page.locator(".marpagent-column p")).toHaveCSS(
+        "font-size",
+        "27px",
+    );
+    await expect(page.locator("pre")).toHaveCSS("font-size", "23px");
+    await expect(page.locator("pre code")).toHaveCSS("font-size", "21px");
+    expect(
+        await page
+            .locator("pre")
+            .evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+});
+
+for (const theme of ["folio", "lab", "muji", "toshiba"]) {
+    test(`${theme}: Markdown row and cell placement work without inline styles`, async ({
+        page,
+    }) => {
+        await page.route("https://example.test/figure.svg", (route) =>
+            route.fulfill({
+                contentType: "image/svg+xml",
+                body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="960"><rect width="640" height="960" fill="teal"/></svg>',
+            }),
+        );
+        await render(
+            page,
+            `## Compare rows
+
+<!-- div class="box fill place-middle" -->
+
+<!-- columns: 1:2 class="items-center gap-2" -->
+
+Label
+
+<!-- column -->
+
+First line
+
+Second line
+
+<!-- /columns -->
+
+<!-- columns -->
+
+First line
+
+Second line
+
+<!-- column class="place-middle place-right" -->
+
+<!-- class="fit" -->
+Label
+
+<!-- /columns -->
+<!-- /div -->
+
+---
+
+## Explain a figure
+
+<!-- columns class="items-center" -->
+<!-- align: center middle -->
+
+![Example](https://example.test/figure.svg)
+
+<!-- caption -->
+Sample
+
+<!-- column -->
+
+Label
+
+<!-- /columns -->`,
+            theme,
+        );
+        await page.locator("img").evaluate((el) => el.decode());
+        const rows = await page
+            .locator(".marpagent-columns")
+            .evaluateAll((nodes) =>
+                nodes.map((row) => {
+                    const rect = row.getBoundingClientRect();
+                    const label = [...row.querySelectorAll("p")]
+                        .find((el) => el.textContent.trim() === "Label")
+                        .getBoundingClientRect();
+                    return {
+                        offset:
+                            (label.top +
+                                label.bottom -
+                                rect.top -
+                                rect.bottom) /
+                            2,
+                        inset: rect.right - label.right,
+                        gap: parseFloat(getComputedStyle(row).columnGap),
+                    };
+                }),
+            );
+        expect(rows).toHaveLength(3);
+        for (const row of rows)
+            expect.soft(Math.abs(row.offset)).toBeLessThan(1);
+        expect(rows[0].gap).toBeCloseTo(rows[1].gap / 2, 1);
+        expect(rows[1].inset).toBeCloseTo(0, 1);
+        const bounds = await page.locator("figure").evaluate((figure) => ({
+            height: figure.querySelector("img").getBoundingClientRect().height,
+            cell: figure.closest(".marpagent-column").getBoundingClientRect()
+                .height,
+            row: figure.closest(".marpagent-columns").getBoundingClientRect()
+                .height,
+            caption: figure.querySelector("figcaption").getBoundingClientRect()
+                .bottom,
+            limit: figure.closest(".body").getBoundingClientRect().bottom,
+        }));
+        expect(bounds.cell).toBeCloseTo(bounds.row, 1);
+        expect(bounds.height).toBeGreaterThan(200);
+        expect(bounds.caption).toBeLessThanOrEqual(bounds.limit + 1);
+    });
+}
+
+test("Folio separates page headings from cover and legacy display type", async ({
+    page,
+}) => {
+    await render(
+        page,
+        `<!-- _class: title -->
+
+# 図書館の利用案内
+
+---
+
+<!-- _toc: true -->
+<!-- _class: toc-center -->
+
+## 目次
+
+---
+
+<!-- _header: 資料の貸出 -->
+
+## 利用者が申し込んでから資料を受け取るまでの手順
+
+受付で確認票を提示します．
+
+---
+
+<!-- _autoBody: false -->
+
+## 従来のレイアウト
+
+手続きの詳細`,
+        "folio",
+    );
+    const cover = page.locator("section.title > h1");
+    const heading = page.locator("section:has(> .body) > h2");
+    const contents = page.locator(".toc-group > h2");
+    const legacy = page.locator("section").last().locator("h2");
+    const sizes = await heading.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+            display: style.getPropertyValue("--text-display").trim(),
+            heading: style.getPropertyValue("--text-slide-heading").trim(),
+            lines:
+                el.getBoundingClientRect().height /
+                parseFloat(style.lineHeight),
+        };
+    });
+    expect(parseFloat(sizes.heading)).toBeLessThan(parseFloat(sizes.display));
+    expect(sizes.lines).toBeCloseTo(1, 1);
+    for (const el of [cover, legacy])
+        await expect(el).toHaveCSS("font-size", sizes.display);
+    for (const el of [heading, contents]) {
+        await expect(el).toHaveCSS("font-size", sizes.heading);
+        await expect(el).toHaveCSS("font-family", /Noto Serif JP/);
+    }
+});

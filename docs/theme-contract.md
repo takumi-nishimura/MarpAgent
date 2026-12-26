@@ -19,8 +19,10 @@ result differs from the tracked `themes/<name>.css`.
 | `themes/src/<name>.css` | Marp theme entry point for a design |
 | `themes/src/_shared/_safelist.css` | the complete list of Tailwind-generated utilities and always-emitted Tailwind variables |
 | `themes/src/_shared/_base.css` | slide canvas, title/header layout, tables, footnotes |
-| `themes/src/_shared/_paper.css` | A-series paper layout components using the lab design tokens |
+| `themes/src/_shared/_paper.css` | A-series paper layout components shared by the built-in themes |
 | `themes/src/_shared/_layouts.css` | reusable author-facing layout components |
+| `themes/src/_shared/_context-header.css` | page headings, context labels and projected body type |
+| `themes/src/_shared/_code.css` | inline code, standalone listings and listings in Markdown columns |
 | `themes/src/_shared/_callouts.css` | GFM alert / HTML callout classes |
 | `themes/src/_shared/_typography.css` | typography utilities and emphasis |
 | `.agents/skills/` | authoring patterns for agents |
@@ -32,15 +34,13 @@ A design is the visual identity described by `designs/<name>/DESIGN.md`.
 A Marp theme entry is a CSS file that Marp can select with `theme:`.
 Those are intentionally separate concepts.
 
-The current default design is `lab`; `muji` is also available as a separate
-design and Marp theme. Theme entries support these canvas families:
+The built-in themes are `lab` (default), `folio`, `muji` and `toshiba`.
+All four support these canvas families.
 
-- `16:9`, selected with `theme: lab` and `size: 16:9`;
-- `4:3`, selected with `theme: lab` and `size: 4:3`;
-- A-series paper, selected with `theme: lab` and `size: a4-portrait` or
-  `size: a4-landscape`;
-- custom pixel canvases, selected with `theme: lab` and `size: <width>x<height>`
-  such as `400x200`.
+- Widescreen slides use `size: 16:9`.
+- Standard slides use `size: 4:3`.
+- A-series paper uses `size: a4-portrait` or `size: a4-landscape`.
+- Custom pixel canvases use `size: <width>x<height>`, such as `size: 400x200`.
 
 Paper-specific layout lives in `themes/src/_shared/_paper.css` and is activated
 by the `.paper-header` / `.paper-columns` structure. It is not a separate Marp
@@ -68,6 +68,14 @@ The scaffold creates:
 After scaffolding, edit `DESIGN.md` first. Literal design values belong there,
 not in `themes/src/<name>.css`. Compile with `marpx --theme <name>`
 only after the design rationale and tokens have been adapted from the source.
+
+Use `typography.display` for the standard cover, `typography.slide-heading`
+for an ordinary `##` page heading and `typography.body-md` for the reading
+size. A design can set `slide-body` and `slide-table` for projection.
+Both fall back to `body-md`. Test the same Markdown with a long heading,
+a captioned figure and a [code example](markdown-native.md#code-beside-an-explanation).
+This makes it easier to spot a change in available height or line breaks
+before adding any overrides.
 
 ## Tailwind Boundary
 
@@ -106,6 +114,12 @@ width or a heading's margin) retain precedence over layered Tailwind utilities;
 put sizing on a plain wrapper rather than assuming it overrides the component.
 `h-full` needs a parent with a definite height; `.fill` on a body-level wrapper
 is the existing way to use the remaining slide height.
+
+Markdown `columns` supplies the grid and track ratios. Its default gap and
+cell alignment live in the components layer so `gap-*` and `items-*` can
+override them. A fluid captioned figure still stretches its cell to the
+available row height. Markdown `column` cells support the same `place-*`
+classes as boxes. See [columns and alignment](markdown-native.md#columns-and-alignment).
 
 [`template/layouts.md`](../template/layouts.md) is the executable recipe source
 for comparison tables, evidence with context, and process rows.
@@ -197,9 +211,9 @@ Template layout labels such as `two-column` are not theme primitives. The
 | `.summary-box` | fit-to-content call-to-action or takeaway box |
 | `.box` | content-placement wrapper outside `.col` |
 | `.fill` | body-level layout fills remaining height above the footer safe area |
-| `.body` | opt-in remaining-area composition with caption-aware media sizing |
+| `.body` | remaining-area composition with caption-aware media sizing, automatic on ordinary slides |
 | `.figure-natural` | keep authored media dimensions inside an opted-in `.body` |
-| `.place-*` | content placement inside `.col > div` or `.box` |
+| `.place-*` | content placement inside Markdown cells, `.col > div` or `.box` |
 | `.self-*` | self-placement for fit-to-content components |
 | `.col.with-summary` | column layout whose per-column `.gap-box` sits at the bottom |
 | `.gap-box` | per-column conclusion box inside `.col.with-summary` |
@@ -213,15 +227,15 @@ separate visual redesign change explicitly updates it.
 
 ### Remaining body area and figures
 
-Use one direct `.body` child on a regular slide to opt into remaining-area
-layout. The section reserves the actual header height, the top gap, all
+Regular slides get one direct `.body` child automatically. The section
+reserves the actual header height, the top gap, all
 top-level headings and introductory text, and the bottom safe area. A heading
 that wraps to another line reduces the body by that line's height. This
 contract does not estimate a heading's height or change the composition at
 runtime. Title, paper, and `_scroll` slides keep their existing layout systems.
 
-New scaffolds and canonical recipes use this body area by default. Existing
-Markdown without a body wrapper keeps ordinary flow. In Lab's regular frame,
+Use `autoBody: false` to preserve legacy flow for an unwrapped deck.
+In Lab's regular frame,
 the horizontal inset is 5% capped at 64px, the context header is 52px high with
 26px text, and header clearance is 24px. These are design tokens, not deck-local
 offsets. Title, paper, and scroll retain their existing frame geometry.
@@ -266,6 +280,13 @@ Within the body and its box/column containers, prose, list, table, code, and
 subheading block margins are reset so `--body-gap` provides one spacing rhythm.
 Authored scoped and inline overrides retain precedence. Ordinary flow outside
 the body keeps its Markdown margins.
+
+A Markdown column row containing a code block uses a smaller reading
+scale for the listing and its explanation. Long code lines wrap within
+the cell, and the listing keeps its full height. Adjacent rows, a conclusion
+outside the row, and rows with only inline code keep their original sizes.
+Split a listing that still exceeds the available height.
+
 An anonymous nested wrapper does not establish the height needed by a figure
 or `h-full`. The height chain must run through the direct `.body`, stretching
 columns, and any nested `.fill` wrappers. Avoid `h-full` beside a heading or
@@ -381,6 +402,8 @@ balancing style described below.
 The shipped themes and new theme scaffold use installed fonts. Japanese text
 prefers Noto Sans JP, then Hiragino Kaku Gothic ProN, Meiryo and the generic
 sans-serif family. Muji retains Helvetica Neue and Arial ahead of this list.
+Folio headings prefer Noto Serif JP, then Hiragino Mincho ProN, Yu Mincho
+and the generic serif family.
 Deck-local styles and explicit @font-face declarations still take precedence
 according to the CSS cascade. A deck can introduce its own network dependencies.
 HTML recipients need matching fonts for identical line breaks. Use PDF for
@@ -421,10 +444,9 @@ supplementary-surface mapping in `themes/src/lab/_visual.css`, backed by
 invert slides. The former comparison class has no selector or compatibility
 alias; remove it from existing `class` and `_class` directives.
 
-This lab mapping preserves composition and does not define body-area,
-header-gap, or media-sizing mechanics. It excludes sections with a direct
-`.paper-header` and is not imported by muji/toshiba. Existing emphasis markup
-and deck-local overrides remain valid.
+The Lab mapping excludes sections with a direct `.paper-header`. The other
+themes use their own typography. Existing emphasis markup and deck-local
+overrides remain valid.
 Generated `--text-*`, `--leading-*`, `--font-weight-*`, and `--tracking-*` tokens
 set semantic type roles; `--lab-table-header`, `--lab-table-stripe`, and
 `--lab-table-border` select the table colors for the active lab surface.
@@ -432,12 +454,14 @@ set semantic type roles; `--lab-table-header`, `--lab-table-stripe`, and
 These variables belong to lab slides. The existing font-family overrides remain
 `--font-body` and `--font-display`; named color schemes retain their colors.
 
-Body size stays 26px with explicit line height 1.5 (39px). Strong weight changes
-from 500 to 700, captions from 15.6px to 19.5px with line height 1.3, and
-footnotes from 10.4px to 14px with line height 1.4. Tables use 22.75px type.
-The imported font weights are 400/700; family declarations alone do not prove
-that Japanese glyphs loaded. These default changes can alter wrapping and
-available space even though column order, grouping, and alignment are retained.
+Regular Lab slides use 44px page headings, 32px body type and 28px tables.
+Legacy flow uses 26px body type and 22.75px tables. A Markdown code row
+uses 26px for the explanation and 22.75px for the listing. Strong text uses
+weight 700. Standard figure captions use 19.5px type with line height 1.3,
+and footnotes use 14px type with line height 1.4.
+Family declarations alone do not prove that Japanese glyphs loaded.
+These defaults can alter wrapping and available space even when column
+order, grouping and alignment stay the same.
 Validate existing lab decks after updating. See [the lab typography guide](lab-refinement.md)
 for token mappings, fixed-font comparisons, known boundaries, and validation.
 
