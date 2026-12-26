@@ -1141,7 +1141,7 @@ section [data-marpagent-text-size] {
     line-height: 1;
     text-align: center;
   }
-  .box, .col > div {
+  :where(.marpagent-column), .box, .col > div {
     --place-block: flex-start;
     --place-inline: stretch;
     display: flex;
@@ -1162,25 +1162,25 @@ section [data-marpagent-text-size] {
   .col.fill {
     align-items: stretch;
   }
-  .box.place-top, .col > div.place-top {
+  .marpagent-column.place-top, .box.place-top, .col > div.place-top {
     --place-block: flex-start;
   }
-  .box.place-middle, .col > div.place-middle {
+  .marpagent-column.place-middle, .box.place-middle, .col > div.place-middle {
     --place-block: safe center;
   }
-  .box.place-bottom, .col > div.place-bottom {
+  .marpagent-column.place-bottom, .box.place-bottom, .col > div.place-bottom {
     --place-block: flex-end;
   }
-  .box.place-spread, .col > div.place-spread {
+  .marpagent-column.place-spread, .box.place-spread, .col > div.place-spread {
     --place-block: space-between;
   }
-  .box.place-left, .col > div.place-left {
+  .marpagent-column.place-left, .box.place-left, .col > div.place-left {
     --place-inline: flex-start;
   }
-  .box.place-center, .col > div.place-center {
+  .marpagent-column.place-center, .box.place-center, .col > div.place-center {
     --place-inline: center;
   }
-  .box.place-right, .col > div.place-right {
+  .marpagent-column.place-right, .box.place-right, .col > div.place-right {
     --place-inline: flex-end;
   }
 }
@@ -1208,7 +1208,7 @@ section [data-marpagent-text-size] {
 .body > :where(p, ul, ol, table, pre, blockquote, h3, h4), .body :where(.box, .col > div) > :where(p, ul, ol, table, pre, blockquote, h3, h4) {
   margin-block: 0;
 }
-.body:is(.box.place-left, .box.place-center, .box.place-right) > :not(.self-start, .self-center, .self-end), .body :is(.box, .col > div):is(.place-left, .place-center, .place-right) > :not(.self-start, .self-center, .self-end) {
+.body:is(.box.place-left, .box.place-center, .box.place-right) > :not(.self-start, .self-center, .self-end), .body :is(.marpagent-column, .box, .col > div):is(.place-left, .place-center, .place-right) > :not(.self-start, .self-center, .self-end) {
   margin-inline: 0;
 }
 .body .fill {
@@ -1355,11 +1355,18 @@ section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> header, > .pa
   max-inline-size: 100%;
   text-align: start;
 }
+@layer components {
+  .marpagent-columns {
+    gap: var(--col-gap);
+    align-items: stretch;
+  }
+  .body > .marpagent-columns > .marpagent-column:has(.marpagent-captioned-media:not(.figure-natural)) {
+    align-self: stretch;
+  }
+}
 section .marpagent-columns {
   display: grid;
   grid-template-columns: var(--marpagent-column-tracks);
-  gap: var(--col-gap);
-  align-items: stretch;
   width: 100%;
 }
 section :is(.marpagent-column, .marpagent-align) {

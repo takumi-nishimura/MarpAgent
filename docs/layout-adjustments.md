@@ -17,10 +17,11 @@
 | 本文上端と下端の余白 | `--body-top-gap`，`--body-bottom-safe` | `section` に指定し，`.body` の共通配置へ継承する．bottom-safeはbody自身にも指定できる最低余白 |
 | 本文内の間隔 | `--body-gap` | `section` に指定する．`.body` 内の配置規則で使う |
 | 図と caption の間隔 | `--figure-gap` | `figure` またはそれを含む `section` に指定する |
-| 箱内の縦配置 | `.place-top`，`.place-middle`，`.place-bottom`，`.place-spread` | `.box` または `.col > div` に付ける．親に余剰高さがあるときに差が出る |
+| 箱内の縦配置 | `.place-top`，`.place-middle`，`.place-bottom`，`.place-spread` | Markdown の `column`，`.box`，`.col > div` に付ける．親に余剰高さがあるときに差が出る |
 | 箱内の横配置 | `.place-left`，`.place-center`，`.place-right` | 同じ配置対象に付ける．文字そのものの揃えは `text-align` で指定する |
 | 箱自身の配置 | `.self-start`，`.self-center`，`.self-end` | 既存の margin と `align-self` の両方を持つ．親の配置方式と合わせて使う |
 | 明示的な grid 比率 | `grid grid-cols-12` と `col-span-*` | 部品の配置規則を持たない wrapper を使う．対応する span は theme contract の safelist を参照する |
+| Markdown 段組みの列間隔・縦配置 | `gap-{2,4,6,8}`，`gap-x-*`，`items-*` | `columns` に指定する．短い見出しと長い説明の中央を揃える場合は `<!-- columns: 1:3 class="items-center" -->` を使う |
 | wrapper 内の間隔・整列 | `gap-{2,4,6,8}`，`gap-x-*`，`gap-y-*`，`items-*`，`justify-*` | plain grid／flex wrapper で使う．`.col` の gap は専用変数を使う |
 | 図の既存サイズ指定を使う | `.figure-natural` | `.body` 内の `figure` に付ける opt-out 部品．既存の明示サイズや crop の意図を保持する |
 | ページ固有の文字揃え・行間・余白 | `text-align`，`line-height`，`margin` などの inline／scoped CSS | 実際の要素に指定する．未生成の `text-right` や `leading-*` が利用可能だと仮定しない |

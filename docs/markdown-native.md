@@ -44,6 +44,12 @@ The same criteria apply to both conditions.
 - Use `<!-- columns -->` for equal widths. Otherwise supply one positive
   integer weight per column. Use at least two nonempty columns. Multiple
   rows are allowed. Do not nest columns or cross a slide boundary.
+- For a short label beside a longer explanation, use
+  `<!-- columns: 1:3 class="items-center" -->`. This centers the cells
+  vertically. A captioned image still uses the available row height.
+  To keep the theme's spacing between several such rows and center them
+  as a group, enclose the rows in `<!-- div class="box fill place-middle" -->`
+  and `<!-- /div -->`.
 - `<!-- align: right bottom -->` positions blocks. Choose left, center or
   right and optionally top, middle or bottom. Close with `<!-- /align -->`.
   An alignment starting a column closes automatically at its boundary.
@@ -133,18 +139,21 @@ Preserve prior commitments.
 <!-- /div -->
 ```
 
-To retain the normal column ratios, add attributes to the row or the
-next column. Use a group inside the first column to style several blocks
-there. Keep the generated track variable reserved for the renderer.
+To adjust the gap while retaining the column ratio, use a row class such
+as `gap-2`. To position just one cell, put a placement class on its
+`column` marker. The first cell can use an `align` block. Keep the
+generated track variable reserved for the renderer.
 
 ```markdown
-<!-- columns: 2:3 style="gap: 36px;" -->
+<!-- columns: 2:3 class="gap-2" -->
 
 ### Setup
 
-<!-- column class="box place-middle" -->
+Measure the time for each trial.
 
-### Evaluation
+<!-- column class="place-middle" -->
+
+Compare the two medians.
 
 <!-- /columns -->
 ```

@@ -107,6 +107,12 @@ put sizing on a plain wrapper rather than assuming it overrides the component.
 `h-full` needs a parent with a definite height; `.fill` on a body-level wrapper
 is the existing way to use the remaining slide height.
 
+Markdown `columns` supplies the grid and track ratios. Its default gap and
+cell alignment live in the components layer so `gap-*` and `items-*` can
+override them. A fluid captioned figure still stretches its cell to the
+available row height. Markdown `column` cells support the same `place-*`
+classes as boxes. See [columns and alignment](markdown-native.md#columns-and-alignment).
+
 [`template/layouts.md`](../template/layouts.md) is the executable recipe source
 for comparison tables, evidence with context, and process rows.
 [`template/README.md`](../template/README.md) explains how to adapt it. Skills

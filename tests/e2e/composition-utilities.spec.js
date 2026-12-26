@@ -604,3 +604,106 @@ Description
             .evaluate((el) => el.scrollWidth - el.clientWidth),
     ).toBeLessThanOrEqual(1);
 });
+
+for (const theme of ["folio", "lab", "muji", "toshiba"]) {
+    test(`${theme}: Markdown row and cell placement work without inline styles`, async ({
+        page,
+    }) => {
+        await page.route("https://example.test/figure.svg", (route) =>
+            route.fulfill({
+                contentType: "image/svg+xml",
+                body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="960"><rect width="640" height="960" fill="teal"/></svg>',
+            }),
+        );
+        await render(
+            page,
+            `## Compare rows
+
+<!-- div class="box fill place-middle" -->
+
+<!-- columns: 1:2 class="items-center gap-2" -->
+
+Label
+
+<!-- column -->
+
+First line
+
+Second line
+
+<!-- /columns -->
+
+<!-- columns -->
+
+First line
+
+Second line
+
+<!-- column class="place-middle place-right" -->
+
+<!-- class="fit" -->
+Label
+
+<!-- /columns -->
+<!-- /div -->
+
+---
+
+## Explain a figure
+
+<!-- columns class="items-center" -->
+<!-- align: center middle -->
+
+![Example](https://example.test/figure.svg)
+
+<!-- caption -->
+Sample
+
+<!-- column -->
+
+Label
+
+<!-- /columns -->`,
+            theme,
+        );
+        await page.locator("img").evaluate((el) => el.decode());
+        const rows = await page
+            .locator(".marpagent-columns")
+            .evaluateAll((nodes) =>
+                nodes.map((row) => {
+                    const rect = row.getBoundingClientRect();
+                    const label = [...row.querySelectorAll("p")]
+                        .find((el) => el.textContent.trim() === "Label")
+                        .getBoundingClientRect();
+                    return {
+                        offset:
+                            (label.top +
+                                label.bottom -
+                                rect.top -
+                                rect.bottom) /
+                            2,
+                        inset: rect.right - label.right,
+                        gap: parseFloat(getComputedStyle(row).columnGap),
+                    };
+                }),
+            );
+        expect(rows).toHaveLength(3);
+        for (const row of rows)
+            expect.soft(Math.abs(row.offset)).toBeLessThan(1);
+        expect(rows[0].gap).toBeCloseTo(rows[1].gap / 2, 1);
+        expect(rows[1].inset).toBeCloseTo(0, 1);
+        const bounds = await page.locator("figure").evaluate((figure) => ({
+            height: figure.querySelector("img").getBoundingClientRect().height,
+            cell: figure.closest(".marpagent-column").getBoundingClientRect()
+                .height,
+            row: figure.closest(".marpagent-columns").getBoundingClientRect()
+                .height,
+            caption: figure.querySelector("figcaption").getBoundingClientRect()
+                .bottom,
+            limit: figure.closest(".body").getBoundingClientRect().bottom,
+        }));
+        expect(bounds.cell).toBeCloseTo(bounds.row, 1);
+        expect(bounds.height).toBeGreaterThan(200);
+        expect(bounds.caption).toBeLessThanOrEqual(bounds.limit + 1);
+    });
+}

@@ -254,7 +254,9 @@
     text-align: center;
   }
 
-  /* Placement utilities for column boxes and explicit boxes. */
+  /* Markdown cells are already flex columns. Keep their defaults below
+     explicit utilities such as justify-end and items-center. */
+  :where(.marpagent-column),
   .box,
   .col > div {
     --place-block: flex-start;
@@ -282,30 +284,37 @@
   .col.fill {
     align-items: stretch;
   }
+  .marpagent-column.place-top,
   .box.place-top,
   .col > div.place-top {
     --place-block: flex-start;
   }
+  .marpagent-column.place-middle,
   .box.place-middle,
   .col > div.place-middle {
     --place-block: safe center;
   }
+  .marpagent-column.place-bottom,
   .box.place-bottom,
   .col > div.place-bottom {
     --place-block: flex-end;
   }
+  .marpagent-column.place-spread,
   .box.place-spread,
   .col > div.place-spread {
     --place-block: space-between;
   }
+  .marpagent-column.place-left,
   .box.place-left,
   .col > div.place-left {
     --place-inline: flex-start;
   }
+  .marpagent-column.place-center,
   .box.place-center,
   .col > div.place-center {
     --place-inline: center;
   }
+  .marpagent-column.place-right,
   .box.place-right,
   .col > div.place-right {
     --place-inline: flex-end;
@@ -347,7 +356,7 @@
 /* Fit-to-content components have auto margins in legacy flow. Let an explicit
    parent placement control them, while retaining deliberate self-placement. */
 .body:is(.box.place-left, .box.place-center, .box.place-right) > :not(.self-start, .self-center, .self-end),
-.body :is(.box, .col > div):is(.place-left, .place-center, .place-right) > :not(.self-start, .self-center, .self-end) {
+.body :is(.marpagent-column, .box, .col > div):is(.place-left, .place-center, .place-right) > :not(.self-start, .self-center, .self-end) {
   margin-inline: 0;
 }
 .body .fill {
@@ -530,11 +539,19 @@ section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> header, > .pa
 }
 
 /* Markdown layout blocks */
+@layer components {
+  .marpagent-columns {
+    gap: var(--col-gap);
+    align-items: stretch;
+  }
+  /* Fluid figures need the row height even when adjacent prose is centered. */
+  .body > .marpagent-columns > .marpagent-column:has(.marpagent-captioned-media:not(.figure-natural)) {
+    align-self: stretch;
+  }
+}
 section .marpagent-columns {
   display: grid;
   grid-template-columns: var(--marpagent-column-tracks);
-  gap: var(--col-gap);
-  align-items: stretch;
   width: 100%;
 }
 
