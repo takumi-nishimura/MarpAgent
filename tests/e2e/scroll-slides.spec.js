@@ -224,25 +224,28 @@ test("focused controls and body touch gestures are not turned into slide navigat
     page,
 }) => {
     await open(page);
-    const input = page.locator("#entry");
-    await input.focus();
-    await page.keyboard.press("End");
-    await atPosition(page, 0);
-    await expect(page.locator(active)).toHaveAttribute("id", "1");
-    const control = page.locator("#control");
-    await control.evaluate((element) => {
-        element.addEventListener("keydown", (event) => {
-            element.dataset.key = event.key;
-            element.dataset.prevented = String(event.defaultPrevented);
+    for (const [selector, key] of [
+        ["#entry", "End"],
+        ["#control", "PageDown"],
+    ]) {
+        const control = page.locator(selector);
+        await control.evaluate((element) => {
+            element.addEventListener("keydown", (event) => {
+                element.dataset.key = event.key;
+                element.dataset.prevented = String(event.defaultPrevented);
+                // A native End or PageDown can scroll an ancestor asynchronously.
+                // Let the focused control claim the key after recording delivery.
+                event.preventDefault();
+            });
         });
-    });
-    await control.focus();
-    await page.keyboard.press("PageDown");
-    // A focused button may natively scroll its ancestor. The feature must
-    // leave the key to that control rather than intercept it or change pages.
-    await expect(control).toHaveAttribute("data-key", "PageDown");
-    await expect(control).toHaveAttribute("data-prevented", "false");
-    await expect(page.locator(active)).toHaveAttribute("id", "1");
+        await control.focus();
+        await page.keyboard.press(key);
+        await expect(control).toHaveAttribute("data-key", key);
+        await expect(control).toHaveAttribute("data-prevented", "false");
+        await expect(control).toBeFocused();
+        await atPosition(page, 0);
+        await expect(page.locator(active)).toHaveAttribute("id", "1");
+    }
     await blur(page);
     const events = await page.locator(bodySelector).evaluate((body) => {
         const seen = [];
