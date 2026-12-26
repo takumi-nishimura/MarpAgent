@@ -864,7 +864,7 @@ switch (mode) {
       process.exit(1);
     }
 
-    const designs = [...new Set([...themes, "lab", "muji", "toshiba"])];
+    const designs = [...new Set([...themes, "lab", "muji", "toshiba", "folio"])];
     try {
       for (const name of designs) generateDesignTokens(name);
     } catch (error) {

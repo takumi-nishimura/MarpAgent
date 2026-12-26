@@ -251,11 +251,13 @@ test("compiled themes use installed Japanese fonts without remote imports", () =
       css,
       /font-family:\s*"Noto Sans JP", var\(--font-ja-fallback\)/,
     );
-    if (theme === "muji")
+    if (theme === "muji") {
+      assert.match(css, /--font-body-md: "Helvetica Neue";/);
       assert.match(
         css,
-        /font-family: "Helvetica Neue", Arial, "Noto Sans JP", var\(--font-ja-fallback\)/,
+        /font-family: var\(--font-body-md\), Arial, "Noto Sans JP", var\(--font-ja-fallback\)/,
       );
+    }
   }
 });
 

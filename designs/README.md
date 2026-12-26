@@ -50,6 +50,7 @@ the selected theme's typography and colors.
 | `title cover-plain` | Left-aligned title without the standard cover decoration. |
 | `title cover-photo` | Title and author information on the left, full-height photo on the right. |
 | `title cover-lab` | Lab standard cover with a centered title and a horizontal rule. |
+| `title cover-folio` | Folio standard cover with a left-aligned Mincho title on warm paper. |
 | `title cover-muji` | MUJI standard cover with a kinari band and right-aligned event information above the title. |
 | `title cover-toshiba` | Toshiba standard cover with diagonal stripes and a red vertical title rule. |
 
@@ -83,6 +84,10 @@ Robotics Laboratory
 The body uses the Lab theme.
 ```
 
+To keep the Lab frame but choose the typography and colors separately,
+set `class: normal type-folio palette-muji` in the frontmatter. Pick one
+type and one palette from `lab`, `folio`, `muji` or `toshiba`.
+See [combining theme choices](../docs/usage.md#combine-a-frame-cover-palette-and-type).
 
 Use an H1 for the title, an optional paragraph before it for the event name,
 and a paragraph or `.author` block below it for the presenter and affiliation.

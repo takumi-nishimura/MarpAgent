@@ -7,7 +7,10 @@ colors:
   tertiary: "{colors.accent-strong}"
   secondary: "#475E60"
   neutral: "#F5F2E9"
+  on-primary: "{colors.neutral}"
   on-surface: "{colors.primary}"
+  muted-invert: "#AAAAAA"
+  highlight-invert: "#FDBA74"
   surface-muted: "#E9E9DE"
   accent-strong: "#225B60"
   emphasis: "#C5D9D3"
@@ -58,6 +61,13 @@ components:
     padding: "{spacing.header-outdent}"
   marker:
     backgroundColor: "{colors.emphasis}"
+  inverted-canvas:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+  inverted-muted-text:
+    textColor: "{colors.muted-invert}"
+  inverted-highlight:
+    textColor: "{colors.highlight-invert}"
 ---
 
 # Folio Design
@@ -70,6 +80,8 @@ Folio adapts the serif headings and paper palette of the B design study for Japa
 
 Dark ink carries the argument. Teal captions identify supporting material on warm paper.
 Shared components and named color schemes have defaults that can be overridden here.
+The inverted cover keeps the shared muted text and warm accent when used on
+a deck with a different base theme.
 
 ## Typography
 

@@ -3,7 +3,7 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { Marp } = require("@marp-team/marp-core/full");
 
-const themes = ["lab", "muji", "toshiba"];
+const themes = ["lab", "muji", "toshiba", "folio"];
 const appearances = ["", " invert"];
 const cover = (className) => `<!-- _class: title${className} -->
 <!-- _header: ロボティクス研究セミナー · 2026.11.20 -->

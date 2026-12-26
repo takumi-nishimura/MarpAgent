@@ -77,6 +77,7 @@ function exportTokens(name) {
 }
 
 const coverTokens = {
+  folio: ["font-display", "spacing-slide-x"],
   lab: ["color-strong-ink", "color-muted-ink"],
   muji: [
     "color-muji-red", "color-kinari", "color-beige", "color-background",
@@ -101,11 +102,15 @@ const commonCoverTokens = [
   "tracking-display", "font-weight-display",
 ];
 
-function exportCoverTokens(name, designCss) {
+function tokenValues(designCss) {
   const values = new Map();
   require("postcss").parse(designCss).walkDecls(/^--/, ({ prop, value }) => {
     values.set(prop, value);
   });
+  return values;
+}
+
+function exportCoverTokens(name, designCss, values) {
   const declarations = [...commonCoverTokens, ...coverTokens[name]].map((token) => {
     const property = `--${token}`;
     const value = values.get(property) ?? (token === "leading-display" ? "initial" : undefined);
@@ -117,6 +122,61 @@ function exportCoverTokens(name, designCss) {
     `section.title:where(.cover-${name}:not(.cover-plain, .cover-photo, :has(> .paper-header))) {`,
     ...declarations,
     "}",
+    "",
+  ].join("\n");
+}
+
+// Export only the roles that travel with a choice. The host's global
+// Tailwind tokens, spacing and component styles remain in effect.
+function exportBodyTokens(name, designCss, values) {
+  const value = (role, fallback) => {
+    const token = values.get(`--${role}`) ?? fallback;
+    if (token === undefined) throw new Error(`Missing ${name} body token --${role}`);
+    return token;
+  };
+  const heading = name === "folio" ? "display" : "headline-md";
+  const type = {
+    "text-slide-heading": value("text-slide-heading"),
+    "text-slide-body": value("text-slide-body", value("text-body-md")),
+    "text-slide-table": value("text-slide-table", value("text-body-md")),
+    "type-reading-size": value("text-body-md"),
+    "type-heading-font": value(`font-${heading}`),
+    "type-heading-weight": value(`font-weight-${heading}`),
+    "type-heading-leading": value(`leading-${heading}`, "normal"),
+    "type-heading-tracking": value(`tracking-${heading}`, "normal"),
+    "type-body-font": value("font-body-md"),
+    "type-body-weight": value("font-weight-body-md"),
+    "type-body-leading": value("leading-body-md", "normal"),
+    "type-body-tracking": value("tracking-body-md", "normal"),
+    "type-table-leading": name === "lab" ? value("leading-body-sm") : "normal",
+  };
+  const palette = {
+    "fg": value("color-on-surface"),
+    "bg": value("color-neutral"),
+    "fg-muted": value("color-muted-ink", value("color-secondary")),
+    "highlight": value("color-accent-strong"),
+    "color-em": value("color-emphasis"),
+    "color-strong": name === "toshiba" ? value("color-on-surface")
+      : value("color-strong-ink", value("color-accent-strong")),
+    "bg-gray-5": value("color-surface-muted"),
+    "palette-link": name === "toshiba" ? value("color-tertiary") : "var(--fg)",
+    "palette-table-header": value("color-table-header", value("color-surface-muted")),
+    "palette-invert-text": value("color-on-primary"),
+    "palette-invert-bg": value("color-primary"),
+    "palette-invert-muted": value("color-muted-invert"),
+    "palette-invert-highlight": value("color-highlight-invert"),
+  };
+  function rule(prefix, roles) {
+    return [
+      `section.${prefix}-${name}:where(:has(> .body):not(.title, :has(> .paper-header))) {`,
+      ...Object.entries(roles).map(([role, token]) => `  --${role}: ${token};`),
+      "}",
+    ];
+  }
+  return [
+    designCss.split("\n", 1)[0],
+    ...rule("type", type),
+    ...rule("palette", palette),
     "",
   ].join("\n");
 }
@@ -143,11 +203,12 @@ function writeGeneratedFile(outputPath, generated) {
 function generateOne(name) {
   const outputPath = getOutputPath(name);
   const designCss = exportTokens(name);
-  const coverCss = Object.hasOwn(coverTokens, name) ? exportCoverTokens(name, designCss) : "";
   writeGeneratedFile(outputPath, designCss);
-  if (coverCss) {
-    const coverPath = path.join(path.dirname(outputPath), `${name}-cover-tokens.css`);
-    writeGeneratedFile(coverPath, coverCss);
+  if (Object.hasOwn(coverTokens, name)) {
+    const values = tokenValues(designCss);
+    const dir = path.dirname(outputPath);
+    writeGeneratedFile(path.join(dir, `${name}-cover-tokens.css`), exportCoverTokens(name, designCss, values));
+    writeGeneratedFile(path.join(dir, `${name}-body-tokens.css`), exportBodyTokens(name, designCss, values));
   }
 }
 

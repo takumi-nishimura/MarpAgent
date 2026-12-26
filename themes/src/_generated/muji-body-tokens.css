@@ -1,0 +1,31 @@
+/* Generated from designs/muji/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
+section.type-muji:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 40px;
+  --text-slide-body: 30px;
+  --text-slide-table: 27px;
+  --type-reading-size: 24px;
+  --type-heading-font: "Helvetica Neue";
+  --type-heading-weight: 700;
+  --type-heading-leading: 1.6;
+  --type-heading-tracking: 0em;
+  --type-body-font: "Helvetica Neue";
+  --type-body-weight: 400;
+  --type-body-leading: 1.6;
+  --type-body-tracking: 0em;
+  --type-table-leading: normal;
+}
+section.palette-muji:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #3c3c43;
+  --bg: #ffffff;
+  --fg-muted: #6d6d72;
+  --highlight: #7f0019;
+  --color-em: #f4eede;
+  --color-strong: #7f0019;
+  --bg-gray-5: #f5f5f5;
+  --palette-link: var(--fg);
+  --palette-table-header: #f5f5f5;
+  --palette-invert-text: #ffffff;
+  --palette-invert-bg: #3c3c43;
+  --palette-invert-muted: #c4c4c6;
+  --palette-invert-highlight: #e0ceaa;
+}

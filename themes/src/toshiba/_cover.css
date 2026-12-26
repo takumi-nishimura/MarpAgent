@@ -1,5 +1,5 @@
 section.title:where(.cover-toshiba:not(:has(> .paper-header)),
-  [data-theme="toshiba"]:not(.cover-lab, .cover-muji, .cover-toshiba)
+  [data-theme="toshiba"]:not(.cover-lab, .cover-muji, .cover-toshiba, .cover-folio)
 ):where(:not(.cover-plain, .cover-photo)) {
   /* Keep the full-size brand stripes on the standard and legacy fill covers. */
   & {
