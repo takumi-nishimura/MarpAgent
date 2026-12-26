@@ -2,9 +2,11 @@
 id: ISS-0057
 title: "Establish balanced default slide composition"
 type: issue
-status: in-review
+status: closed
+resolution: completed
+resolved: "2026-12-26"
 date: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-12-26"
 authors:
   - codex
 scope:
@@ -101,3 +103,7 @@ npm run ci:fullの構成検査を個別に実行し，単体fileとbrowser worke
 Labの短文の見出し間隔は9.75px→35.75px，明示した読み幅は1200px→720pxとなった．natural図とcaptionの間隔はLabで9.75pxを維持した．固定原稿の縦長図の境界ケースは未解消で，各テーマにclippingが2件残る．Labの最大はみ出しは83px→85pxであり，改善した例として数えない．このPRは既存資料の自動移行や，読みやすさ・理解度の実験的検証を完了したものではない．
 
 この検証後に加えた証跡と記録は文書のみであり，runtime・テーマ・ひな形・試験コードの内容を変えていない．
+
+## 統合確認
+
+2026-12-26 に [#71](https://github.com/takumi-nishimura/MarpAgent/pull/71) の main への統合と，受入条件に対する上記の検証記録を照合した．標準配置の受入れを確認した．旧構図の固定原稿に残る縦長図の欠けなどは，標準配置の成功例に含めない．

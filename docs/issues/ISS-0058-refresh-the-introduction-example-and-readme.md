@@ -2,9 +2,11 @@
 id: ISS-0058
 title: "Refresh the introduction example and README"
 type: issue
-status: in-review
+status: closed
+resolution: completed
+resolved: "2026-12-26"
 date: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-12-26"
 authors:
   - codex
 scope:
@@ -94,3 +96,7 @@ READMEは194行の導入・手順・依頼例・配布説明へ整理し，従�
 ZIPにはGoogle Fontsへのremote dependencyがmanifestへ記録される．接続遮断時の画像・操作の成功を，全環境で同じ字形・改行になる保証やstrict-offlineの成功とは扱わない．PPTXの生成とpackage内の10枚を確認したが，PowerPointアプリでは開いていない．点検・改稿の比較は説明用の作例であり，理解度を測定した結果ではない．
 
 素材一覧CLIによる参照確認は，既存のexample-paper/shared配下に対してGitがbeyond a symbolic linkを返し，失敗した．コードは本件で変更せず，元ファイル名の参照とsymlinkを直接走査した．操作画像の実参照は同じ作例内であり，旧outlineと過去のXRの記述は保持した．ZIPの初回の操作検査は画面切替の完了前に次のキーを送り，待機に失敗した．そのlogを保持し，実際のView Transition終了を待つ手順で全ページを確認した．
+
+## 統合確認
+
+2026-12-26 に [#72](https://github.com/takumi-nishimura/MarpAgent/pull/72) の main への統合と，受入条件に対する上記の検証記録を照合した．紹介作例と README の更新を確認した．後続の [#92](https://github.com/takumi-nishimura/MarpAgent/pull/92) で表紙と目次が改稿されたため，10枚という記録は当時の作例に対応する．素材一覧の失敗は [#110](https://github.com/takumi-nishimura/MarpAgent/issues/110) で追跡する．

@@ -2,7 +2,9 @@
 id: ISS-0055
 title: "Apply Japanese phrase wrapping to every rendered slide"
 type: issue
-status: in-review
+status: closed
+resolution: completed
+resolved: "2026-12-26"
 date: "2026-11-01"
 authors:
   - codex
@@ -76,3 +78,7 @@ macOS arm64，Node 25.6.0の既存環境で確認した．TMPDIRは/private/tmp�
 strict描画fixtureは18件成功した．strict browserは141 passed，0 failed，既存のFirefox対象外1件がskipだった．新しい実CLIのHTML出力ケースに加え，PDF・PPTX・画像の書き出し，Mermaid，日本語caption，脚注，発表操作の既存試験も含む．最終の記録検証は77件成功し，git diff --checkも成功した．
 
 専用のD2／portable ZIP受入れを含むnpm run ci:fullは，このブランチでは未実行である．merge前の完全受入れ条件はdocs/ci.mdに従う．
+
+## 統合確認
+
+2026-12-26 に [#69](https://github.com/takumi-nishimura/MarpAgent/pull/69) の main への統合と，受入条件に対する上記の検証記録を照合した．複数ページでの文節区切りと保護対象の回帰試験を確認した．当時の脚注重なり試験の失敗は今回の単体試験では再現しなかった．
