@@ -206,8 +206,13 @@ See [scrolling and presenter synchronization](docs/usage.md#scroll-a-selected-sl
 ## Theme
 
 Use `lab` for the default research presentation design, `muji` for a quiet minimal
-design, or `toshiba` for a high-contrast technical design. All three share the
-layout and component system; the introduction example uses `lab`.
+design, `toshiba` for a high-contrast technical design, or `folio` for serif
+headings on warm paper. All four share the layout and component system.
+
+Compare the same slides without editing the source. Use
+`marpx decks/example/slide.md --compare-themes all` for measurements or
+`marpx decks/example/slide.md 2 --compare-themes lab,folio -o compare.html`
+to [inspect one page side by side](docs/usage.md#compare-themes).
 
 - [Design index](designs/README.md) — identities and token sources
 - [Layout recipes](template/README.md) — comparisons, evidence with context, and processes

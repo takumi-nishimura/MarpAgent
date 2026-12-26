@@ -117,6 +117,8 @@ linked into `node_modules/.bin`.
 | `marpx <slide.md> --screenshot <page>` | Save a screenshot to the system temporary directory and print its path |
 | `marpx <slide.md> --screenshot <page> --output <path>` | Screenshot the slide at a displayed page to a chosen path |
 | `marpx <slide.md> --screenshot rendered:3` | Screenshot the third visible slide, in presentation order |
+| `marpx <slide.md> [page] --compare-themes lab,folio` | Compare rendered headings, figures, code and validation findings |
+| `marpx <slide.md> --compare-themes all -o compare.html` | Also save the slides side by side for offline review |
 | `marpx <slide.md> -p` | Single-shot preview |
 | `marpx <slide.md> [page] --overview` | Thumbnail overview (optionally focused on a displayed page) |
 | `marpx <slide.md> --pdf` | Export to PDF |
@@ -369,6 +371,47 @@ require the rendered validation pass. See [ADR-0005](decisions/ADR-0005-report-r
 Autofix changes tiny typography classes in HTML `class` attributes and removes
 plain `<small>` wrappers. It preserves image URLs, prose, code examples, and
 the original line endings. Use `--autofix --dry-run` to inspect the edits.
+
+### Compare themes
+
+Use a comma-separated list of two or more distinct compiled themes. The first
+theme is the reference. `all` starts with `lab` and includes every compiled
+theme under `themes/`. A final bare `--compare-themes` also selects all themes.
+After editing a design, rebuild it with `marpx --theme` before comparing.
+
+```sh
+marpx decks/example/slide.md --compare-themes all
+marpx decks/example/slide.md 2 --compare-themes lab,muji,folio -o compare.html
+marpx decks/example/slide.md rendered:1 --compare-themes lab,toshiba --format json --strict
+marpx /work/Vault/Talk.md --vault /work/Vault --compare-themes all -o /work/review.html
+```
+
+The source stays unchanged. Each run overrides the base theme for rendering
+and keeps the deck's size, explicit classes, cover choices and authored styles.
+Omit the page for all visible slides. Page numbers follow `--screenshot`,
+including `rendered:N` for the Nth visible slide. Text and JSON go to standard
+output and include source slide, rendered position and displayed page. No
+gallery is written unless you supply an `.html` output path.
+
+- **Heading** counts visual lines of the page heading, including deliberate
+  breaks. Multiple lines are a review cue.
+- **Largest figure** is the largest visible image, video, canvas or inline SVG
+  as a percentage of the slide area in the initial viewport. It accounts for
+  clipping and letterboxing. Transparent pixels and whitespace inside the
+  artwork still count. Background images, header and footer logos and math
+  are excluded. JSON and the gallery also give individual figure dimensions.
+- **Clipped code** gives the block number and hidden width and height in
+  pixels. Check these before exporting a static copy.
+- **Findings** lists validation rule IDs and severity. Rendering must succeed.
+  Add `--strict` to return a failure status for validation errors on the selected
+  slides. Warnings, wrapping and changes in figure area are advisory.
+
+The offline gallery embeds screenshots. Move between slides with the arrow
+keys or the page selector, filter to wrapped headings and findings, and click
+an image to enlarge it. The gallery shows differences from the first theme,
+with area changes in percentage points. Keep it within the presentation's
+intended audience. For Vault sources, always pass `--vault` so internal blocks
+are omitted, and choose an output path outside the Vault.
 
 ### Scroll a selected slide during presentation
 

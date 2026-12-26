@@ -1036,7 +1036,7 @@ async function validateDeckWithVisualCheck(deckPath, options = {}) {
 
   const markdown = fs.readFileSync(deckPath, "utf8");
   // One slide map numbers heuristic, rendered, and file-check findings alike.
-  const slideMap = buildSlideMap(markdown);
+  const slideMap = options.slideMap ?? buildSlideMap(markdown);
   const measurement = await measureRenderedSlides(deckPath, {
     onDiagnostic: options.onDiagnostic,
     strictVisual: options.strictVisual,

@@ -88,9 +88,18 @@ function renderToHtml(deckPath, options = {}) {
       path.basename(deckPath, path.extname(deckPath)) + ".html";
     const outputPath = path.join(copiedDeckDir, outputName);
 
+    const themeArgs = [];
+    if (options.theme) {
+      // Passing a file as --theme makes Marp rename the theme. Keep its
+      // public name so selectors using data-theme still match.
+      const themeFile = path.join(tempRoot, "comparison.css");
+      fs.writeFileSync(themeFile, options.theme.css);
+      themeArgs.push("--theme", options.theme.name, "--theme-set", themeFile);
+    }
     const marpCommand = getMarpCommand(
       repoRoot,
       [
+        ...themeArgs,
         "--html",
         "--template",
         "bare",
@@ -1289,6 +1298,9 @@ async function measureSlidesAndFontInBrowser(htmlPath, options = {}) {
     const renderErrors = await page.evaluate(auditRenderErrorsInPage, {
       includeOccurrences: true,
     });
+    // Capture comparison images at the same initial viewport as an export,
+    // before the audit moves through each scrollable body.
+    await options.onReady?.(page);
     const steps = Math.max(
       0,
       ...scrollAreas.map((area) =>
@@ -1411,7 +1423,7 @@ async function measureRenderedSlides(deckPath, options = {}) {
     }
 
     const markdown = fs.readFileSync(deckPath, "utf8");
-    const rendered = renderToHtml(deckPath, { timeoutMs });
+    const rendered = renderToHtml(deckPath, { timeoutMs, theme: options.theme });
     tempRoot = rendered.tempRoot;
     d2Diagnostics = collectD2RenderDiagnostics(fs.readFileSync(rendered.htmlPath, "utf8"));
 
@@ -1419,6 +1431,7 @@ async function measureRenderedSlides(deckPath, options = {}) {
       rendered.htmlPath,
       {
         timeoutMs: Math.max(1, timeoutMs - (Date.now() - started)),
+        onReady: options.onReady,
       },
     );
     const audits = browserMeasurement.slides;

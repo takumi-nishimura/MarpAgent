@@ -47,6 +47,7 @@ Options:
   --hints                  List source-heuristic hints (for -v, --lint)
   --lint-source            Check Markdown authoring without rendering
   --screenshot <selector>  Screenshot a displayed page or a rendered:N position
+  --compare-themes [list]  Compare compiled themes (comma-separated names or all)
   -v, --validate           Validate deck
   -n, --new                Create new deck
   --paper                  Scaffold an A-series paper deck (with --new)
@@ -59,7 +60,7 @@ Options:
   --force                  Overwrite existing files (for --new, --theme-new, --outline, --zip)
   --no-build               Scaffold only; skip token/theme build for --theme-new
   -w, --watch              Watch mode (for --theme)
-  -o, --output <path>      Output path (for --outline, exports, --screenshot)
+  -o, --output <path>      Path for exports, screenshots, outlines or comparison HTML
   --report-dir <dir>       Report directory (for -v, --lint)
   -h, --help               Show this help
 
@@ -68,7 +69,8 @@ Without options, starts a live-reload server (serve + watch).
 Page arguments (serve [page], --overview [page], --screenshot <page>) take the
 page number shown on the slide. Decks that show no page numbers take the
 position among rendered slides instead. Hidden slides cannot be addressed.
-For --screenshot, rendered:N always selects the Nth visible slide (1-based).
+For --screenshot and --compare-themes, rendered:N selects the Nth visible slide.
+Comparisons require rendering. Add --strict to exit nonzero on validation errors.
 
 Examples:
   marpx assets list --repo . --format json  List repository media
@@ -87,6 +89,8 @@ Examples:
   marpx decks/2025/talk/slide.md --images jpeg --output out/slide.jpg  Export slide images
   marpx decks/2025/talk/slide.md --pdf --output out/talk.pdf  Export PDF to a chosen path
   marpx decks/2025/talk/slide.md --screenshot 5  Screenshot the slide showing page 5
+  marpx decks/2025/talk/slide.md --compare-themes all --format json
+  marpx decks/2025/talk/slide.md 5 --compare-themes lab,folio -o compare.html
   marpx decks/2025/talk/slide.md --screenshot 5 --output out/slide5.png  Screenshot to a chosen path
   marpx decks/2025/talk/slide.md -v         Validate
   marpx decks/2025/talk/slide.md -v --autofix  Validate with safe autofix
@@ -100,15 +104,16 @@ Examples:
   marpx --theme -w                          Watch all themes`);
 }
 
-// Bare "--images" defaults to png; parseArgs string options require a value,
-// so expand it before parsing. A following non-flag token stays the value.
+// parseArgs string options require a value. Expand bare flags only when
+// there is no following non-flag token.
 const cliArgs = process.argv
   .slice(2)
-  .map((arg, index, all) =>
-    arg === "--images" && (!all[index + 1] || all[index + 1].startsWith("-"))
-      ? "--images=png"
-      : arg,
-  );
+  .map((arg, index, all) => {
+    if (all[index + 1] !== undefined && !all[index + 1].startsWith("-")) return arg;
+    if (arg === "--images") return "--images=png";
+    if (arg === "--compare-themes") return "--compare-themes=all";
+    return arg;
+  });
 
 let parsed;
 
@@ -131,6 +136,7 @@ try {
       "max-bundle-bytes": { type: "string" },
       images: { type: "string" },
       screenshot: { type: "string" },
+      "compare-themes": { type: "string" },
       lint: { type: "boolean", default: false },
       autofix: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
@@ -183,6 +189,7 @@ const modes = [
   "zip",
   "images",
   "screenshot",
+  "compare-themes",
   "lint",
   "doctor",
   "lint-source",
@@ -192,7 +199,7 @@ const modes = [
   "theme",
   "theme-new",
 ].filter(
-  (m) => m === "screenshot" ? values[m] !== undefined : values[m],
+  (m) => ["screenshot", "compare-themes"].includes(m) ? values[m] !== undefined : values[m],
 );
 
 if (modes.length > 1) {
@@ -203,7 +210,7 @@ if (modes.length > 1) {
 const mode = modes[0] || "serve";
 
 const exportModes = new Set(["pdf", "pptx", "html", "images", "zip"]);
-const outputModes = new Set([...exportModes, "screenshot", "outline"]);
+const outputModes = new Set([...exportModes, "screenshot", "outline", "compare-themes"]);
 
 if (values.images !== undefined && !["png", "jpeg"].includes(values.images)) {
   console.error(`Error: --images must be "png" or "jpeg"`);
@@ -212,7 +219,7 @@ if (values.images !== undefined && !["png", "jpeg"].includes(values.images)) {
 
 if (values.output && !outputModes.has(mode)) {
   console.error(
-    "Error: --output can only be used with --outline, --screenshot, --pdf, --pptx, --html, --images, or --zip",
+    "Error: --output can only be used with --outline, --screenshot, --pdf, --pptx, --html, --images, --zip, or --compare-themes",
   );
   process.exit(1);
 }
@@ -261,14 +268,14 @@ if (values.hints && mode !== "validate" && mode !== "lint") {
   process.exit(1);
 }
 
-if (values.strict && mode !== "validate" && mode !== "lint") {
-  console.error("Error: --strict can only be used with --validate or --lint");
+if (values.strict && !["validate", "lint", "compare-themes"].includes(mode)) {
+  console.error("Error: --strict can only be used with --validate, --lint, or --compare-themes");
   process.exit(1);
 }
 
-if (values.format && !["validate", "lint", "doctor", "slide-map", "reading-map"].includes(mode)) {
+if (values.format && !["validate", "lint", "doctor", "slide-map", "reading-map", "compare-themes"].includes(mode)) {
   console.error(
-    "Error: --format can only be used with --validate, --lint, --doctor, --slide-map, or --reading-map",
+    "Error: --format can only be used with --validate, --lint, --doctor, --slide-map, --reading-map, or --compare-themes",
   );
   process.exit(1);
 }
@@ -340,6 +347,17 @@ if (mode === "lint-source") {
   return;
 }
 
+if (mode === "compare-themes") {
+  if (positionals.length < 1 || positionals.length > 2 || !["text", "json"].includes(values.format ?? "text")) {
+    console.error("Usage: marpx <deck.md> [page|rendered:N] --compare-themes [list] [--format text|json] [-o compare.html]");
+    process.exit(1);
+  }
+  if (values.output !== undefined && path.extname(values.output).toLowerCase() !== ".html") {
+    console.error("Error: --compare-themes requires an .html output path");
+    process.exit(1);
+  }
+}
+
 let vault;
 let vaultStage;
 let vaultOutput;
@@ -347,9 +365,9 @@ const screenshotTempDir = os.tmpdir();
 if (values.vault !== undefined) {
   try {
     const interactive = ["serve", "preview", "overview"].includes(mode);
-    if (![...exportModes, "serve", "preview", "overview", "slide-map", "reading-map", "screenshot", "validate", "lint"].includes(mode))
+    if (![...exportModes, "serve", "preview", "overview", "slide-map", "reading-map", "screenshot", "compare-themes", "validate", "lint"].includes(mode))
       throw new Error(`--vault cannot be used with --${mode}.`);
-    if (positionals.length < 1 || positionals.length > (interactive ? 2 : 1))
+    if (positionals.length < 1 || positionals.length > (interactive || mode === "compare-themes" ? 2 : 1))
       throw new Error("--vault requires a single Markdown file.");
     if (values.autofix)
       throw new Error("--autofix is unavailable in Vault mode because validation uses transformed Markdown.");
@@ -375,12 +393,13 @@ if (values.vault !== undefined) {
       if (!values["dry-run"]) assertOutsideVault(vault.root, vaultOutput);
     }
     if (mode === "screenshot") assertOutsideVault(vault.root, values.output ? path.resolve(values.output) : screenshotTempDir);
+    if (mode === "compare-themes" && values.output) assertOutsideVault(vault.root, path.resolve(values.output));
     if (values["report-dir"]) {
       require("../src/vault-output").assertSafeReport(vault.root, path.resolve(values["report-dir"]));
     }
     vaultStage = prepareVaultStage({
       ...vault, distribution: true,
-      staticMedia: ["pdf", "pptx", "screenshot", "images"].includes(mode),
+      staticMedia: ["pdf", "pptx", "screenshot", "images", "compare-themes"].includes(mode),
     });
     process.once("exit", vaultStage.dispose);
     require("../src/vault-render").inspectVaultAssets(vaultStage, false);
@@ -506,7 +525,7 @@ function watchDesignTokens(names) {
 // clear error instead of hanging (ISS-0029). The interactive --preview is not
 // bounded. Override with MARP_AGENT_CONVERT_TIMEOUT_MS.
 let CONVERT_TIMEOUT_MS;
-if ([...exportModes, "screenshot", "validate", "lint"].includes(mode)) {
+if ([...exportModes, "screenshot", "compare-themes", "validate", "lint"].includes(mode)) {
   try {
     CONVERT_TIMEOUT_MS = conversionTimeout();
   } catch (error) {
@@ -554,6 +573,22 @@ function runMarp(extraArgs, { timeoutMs = null, onSuccess } = {}) {
 }
 
 switch (mode) {
+  case "compare-themes": {
+    const { compareThemes, formatComparison } = require("../src/theme-comparison");
+    compareThemes(deckPath, {
+      themes: values["compare-themes"],
+      selector: positionals[1],
+      output: values.output && path.resolve(values.output),
+      vaultRoot: vault?.root,
+    }).then((result) => {
+      console.log(values.format === "json" ? JSON.stringify(result, null, 2) : formatComparison(result));
+      if (values.strict && result.totals.some(({ errors }) => errors)) process.exitCode = 1;
+    }).catch((error) => {
+      console.error(`Error: ${error.message}`);
+      process.exitCode = 1;
+    });
+    break;
+  }
   case "reading-map":
   case "slide-map": {
     if (positionals.length !== 1 || !["text", "json"].includes(values.format ?? "text")) {
