@@ -29,6 +29,10 @@ function assertSafeReport(root, report) {
 
 function publishVaultFile(root, source, destination, data) {
     assertOutsideVault(root, destination);
+    publishFile(source, destination, data);
+}
+
+function publishFile(source, destination, data) {
     const parent = path.dirname(destination);
     fs.mkdirSync(parent, { recursive: true });
     const temporary = fs.mkdtempSync(path.join(parent, ".marpx-output-"));
@@ -88,4 +92,4 @@ function exportVaultFiles({ stage, root, output, mode, extension }) {
     };
 }
 
-module.exports = { assertSafeReport, exportVaultFiles, publishVaultFile };
+module.exports = { assertSafeReport, exportVaultFiles, publishFile, publishVaultFile };

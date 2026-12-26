@@ -117,6 +117,8 @@ linked into `node_modules/.bin`.
 | `marpx <slide.md> --screenshot <page>` | Save a screenshot to the system temporary directory and print its path |
 | `marpx <slide.md> --screenshot <page> --output <path>` | Screenshot the slide at a displayed page to a chosen path |
 | `marpx <slide.md> --screenshot rendered:3` | Screenshot the third visible slide, in presentation order |
+| `marpx <slide.md> [page] --compare-themes lab,folio` | Compare rendered headings, figures, code and validation findings |
+| `marpx <slide.md> --compare-themes all -o compare.html` | Also save the slides side by side for offline review |
 | `marpx <slide.md> -p` | Single-shot preview |
 | `marpx <slide.md> [page] --overview` | Thumbnail overview (optionally focused on a displayed page) |
 | `marpx <slide.md> --pdf` | Export to PDF |
@@ -370,6 +372,50 @@ Autofix changes tiny typography classes in HTML `class` attributes and removes
 plain `<small>` wrappers. It preserves image URLs, prose, code examples, and
 the original line endings. Use `--autofix --dry-run` to inspect the edits.
 
+### Compare themes
+
+Use a comma-separated list of two or more distinct compiled themes. The first
+theme is the reference. `all` starts with `lab` and includes every compiled
+theme under `themes/`. A final bare `--compare-themes` also selects all themes.
+After editing a design, rebuild it with `marpx --theme` before comparing.
+
+```sh
+marpx decks/example/slide.md --compare-themes all
+marpx decks/example/slide.md 2 --compare-themes lab,muji,folio -o compare.html
+marpx decks/example/slide.md rendered:1 --compare-themes lab,toshiba --format json --strict
+marpx /work/Vault/Talk.md --vault /work/Vault --compare-themes all -o /work/review.html
+```
+
+The source stays unchanged. Each run overrides the base theme for rendering
+and keeps the deck's size, explicit classes, cover choices and authored styles.
+Omit the page for all visible slides. Page numbers follow `--screenshot`,
+including `rendered:N` for the Nth visible slide. Text and JSON go to standard
+output and include source slide, rendered position and displayed page. No
+gallery is written unless you supply an `.html` output path.
+
+- **Heading** counts visual lines of the page heading, including deliberate
+  breaks. Multiple lines are a review cue.
+- **Largest figure** is the largest visible image, video, canvas or inline SVG
+  as a percentage of the slide area in the initial viewport. It accounts for
+  clipping and letterboxing. Transparent pixels and whitespace inside the
+  artwork still count. Background images, header and footer logos and math
+  are excluded. JSON and the gallery also give individual figure dimensions.
+- **Clipped code** gives the block number and hidden width and height in
+  pixels. Check these before exporting a static copy.
+- **Findings** lists validation errors and warnings by rule ID. Use
+  `-v --hints` separately for source-based advice. Rendering must succeed.
+  Add `--strict` to return a failure status for validation errors on the selected
+  slides. Warnings, wrapping and changes in figure area are advisory.
+
+The offline gallery embeds screenshots. Move between slides with the arrow
+keys or the page selector and click an image to enlarge it. Filter to slides
+with different measurements, or to wrapped headings and findings. The
+`differences` list in JSON identifies the changed metrics, including changes
+to smaller figures. The gallery shows differences from the first theme,
+with area changes in percentage points. Keep it within the presentation's
+intended audience. For Vault sources, always pass `--vault` so internal blocks
+are omitted, and choose an output path outside the Vault.
+
 ### Scroll a selected slide during presentation
 
 Add `<!-- _scroll: true -->` to an intentionally long slide, such as a detailed
@@ -406,6 +452,12 @@ omitted, while checking successive scroll positions for clipping, small text,
 collisions, and rendering errors. Split the page for a complete static handout.
 See the [runnable example](../fixtures/scroll-slide.md) and
 [ADR-0006](decisions/ADR-0006-adopt-opt-in-synchronized-slide-body-scrolling.md).
+
+Code blocks can fit on a slide while hiding part of a line or the last few
+lines inside the block. Rendered validation reports `code-export-overflow`
+with the block number and the hidden width or height in pixels. This warning
+does not block export. Wrap long lines or split the listing when preparing a
+static copy.
 
 For interactive authoring, use `marpx ...`. `.mise.toml` adds the repository
 root to `PATH` when mise is active, and the repo-local wrapper runs the npm
