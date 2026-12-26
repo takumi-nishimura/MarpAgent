@@ -2,9 +2,11 @@
 id: ISS-0056
 title: "Unify slide authoring skills and clarify review scope"
 type: issue
-status: in-review
+status: closed
+resolution: completed
+resolved: "2026-12-26"
 date: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-12-26"
 authors:
   - codex
 scope:
@@ -78,3 +80,7 @@ macOS arm64，Node 25.6.0，TMPDIR=/private/tmp，基点のlockfileに対するn
 記録検証は78件成功，npm run test:ciは56件成功，body-class-contract／theme-cssの関連単体試験は30件成功した．git diff --checkも成功した．全unit・全browser E2E・D2／portable ZIPを含むci:fullは再実行していない．
 
 紹介用デッキ15枚をstrictで描画し，measured，errors 0，warnings 0となった．PDFを再生成して15ページを抽出し，新しい2つのスキル名を確認した．同じ描画環境で基点の原稿と変更後をPNG比較すると，スキル説明の物理13ページだけが変わり，他14枚はbyte単位で同一だった．変更ページを変更前後とも原寸で目視した．ワークフロー図や，別作業コピーにある紹介用作例の再構成は含まない．
+
+## 統合確認
+
+2026-12-26 に [#70](https://github.com/takumi-nishimura/MarpAgent/pull/70) の main への統合と，受入条件に対する上記の検証記録を照合した．作成・改稿・追加の入口と，点検のみの場合の非編集方針を現行のスキルと AGENTS.md で確認した．
