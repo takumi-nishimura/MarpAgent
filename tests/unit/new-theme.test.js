@@ -105,6 +105,7 @@ test("new-theme scaffolds an independent design without the lab theme", () => {
     assert.match(design, /^# Source Heavy Design$/m);
     assert.match(design, /Scaffold source: https:\/\/example\.com\/design/);
     assert.match(design, /^  display:/m);
+    assert.match(design, /^  slide-heading:\n    fontSize: \d+px$/m);
   });
 });
 

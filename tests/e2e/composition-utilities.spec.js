@@ -707,3 +707,60 @@ Label
         expect(bounds.caption).toBeLessThanOrEqual(bounds.limit + 1);
     });
 }
+
+test("Folio separates page headings from cover and legacy display type", async ({
+    page,
+}) => {
+    await render(
+        page,
+        `<!-- _class: title -->
+
+# 図書館の利用案内
+
+---
+
+<!-- _toc: true -->
+<!-- _class: toc-center -->
+
+## 目次
+
+---
+
+<!-- _header: 資料の貸出 -->
+
+## 利用者が申し込んでから資料を受け取るまでの手順
+
+受付で確認票を提示します．
+
+---
+
+<!-- _autoBody: false -->
+
+## 従来のレイアウト
+
+手続きの詳細`,
+        "folio",
+    );
+    const cover = page.locator("section.title > h1");
+    const heading = page.locator("section:has(> .body) > h2");
+    const contents = page.locator(".toc-group > h2");
+    const legacy = page.locator("section").last().locator("h2");
+    const sizes = await heading.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+            display: style.getPropertyValue("--text-display").trim(),
+            heading: style.getPropertyValue("--text-slide-heading").trim(),
+            lines:
+                el.getBoundingClientRect().height /
+                parseFloat(style.lineHeight),
+        };
+    });
+    expect(parseFloat(sizes.heading)).toBeLessThan(parseFloat(sizes.display));
+    expect(sizes.lines).toBeCloseTo(1, 1);
+    for (const el of [cover, legacy])
+        await expect(el).toHaveCSS("font-size", sizes.display);
+    for (const el of [heading, contents]) {
+        await expect(el).toHaveCSS("font-size", sizes.heading);
+        await expect(el).toHaveCSS("font-family", /Noto Serif JP/);
+    }
+});

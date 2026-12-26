@@ -12,6 +12,8 @@ colors:
   accent-strong: "#225B60"
   emphasis: "#C5D9D3"
 typography:
+  slide-heading:
+    fontSize: 46px
   display:
     fontFamily: Noto Serif JP
     fontSize: 58px
@@ -71,7 +73,9 @@ Shared components and named color schemes have defaults that can be overridden h
 
 ## Typography
 
-Use Mincho for the page heading and a sans serif for body copy, table labels and captions.
+Use Mincho for the cover and page headings. Set regular page headings one
+step below the cover so a longer Japanese heading leaves room for figures
+and captions. Use a sans serif for body copy, table labels and captions.
 
 ## Layout
 

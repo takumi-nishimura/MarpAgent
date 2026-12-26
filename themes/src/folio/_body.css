@@ -1,12 +1,18 @@
 section:not(.title):not(:has(> .paper-header)) {
   line-height: var(--leading-body-md);
 
-  > :is(h1, h2) {
+  > :is(h1, h2),
+  > .toc-group > h2 {
     font-family: var(--font-display), "Hiragino Mincho ProN", "Yu Mincho", serif;
-    font-size: var(--text-display);
     font-weight: var(--font-weight-display);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
+  }
+
+  /* Regular page and contents headings use the shared slide-heading role. */
+  > h1,
+  &:not(:has(> .body)) > h2 {
+    font-size: var(--text-display);
   }
 
   .body :is(th, td) {
