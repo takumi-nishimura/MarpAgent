@@ -1700,7 +1700,7 @@ pre > code {
   border-radius: 0;
 }
 :where(.body .marpagent-columns:has(pre > code)) {
-  font-size: min(0.875em, var(--text-body-md, 1em));
+  font-size: min(0.875em, var(--type-reading-size, var(--text-body-md, 1em)));
   line-height: 1.45;
 }
 :where(.body .marpagent-column) pre:where(:has(> code)) {
@@ -1968,6 +1968,218 @@ section:not(.title):not(:has(> .paper-header)) {
 section > header.paper-header {
   left: auto;
   width: auto;
+}
+section.type-lab:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 44px;
+  --text-slide-body: 32px;
+  --text-slide-table: 28px;
+  --type-reading-size: 26px;
+  --type-heading-font: "Noto Sans JP";
+  --type-heading-weight: 700;
+  --type-heading-leading: 1.2;
+  --type-heading-tracking: 0em;
+  --type-body-font: "Noto Sans JP";
+  --type-body-weight: 400;
+  --type-body-leading: 1.5;
+  --type-body-tracking: 0em;
+  --type-table-leading: 1.35;
+}
+section.palette-lab:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #202228;
+  --bg: #ffffff;
+  --fg-muted: #626872;
+  --highlight: #d97706;
+  --color-em: #d1c600;
+  --color-strong: #b45309;
+  --bg-gray-5: #f6f8fa;
+  --palette-link: var(--fg);
+  --palette-table-header: #f0f0f0;
+  --palette-invert-text: #ffffff;
+  --palette-invert-bg: #202228;
+  --palette-invert-muted: #aaaaaa;
+  --palette-invert-highlight: #fdba74;
+}
+section.type-muji:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 40px;
+  --text-slide-body: 30px;
+  --text-slide-table: 27px;
+  --type-reading-size: 24px;
+  --type-heading-font: "Helvetica Neue";
+  --type-heading-weight: 700;
+  --type-heading-leading: 1.6;
+  --type-heading-tracking: 0em;
+  --type-body-font: "Helvetica Neue";
+  --type-body-weight: 400;
+  --type-body-leading: 1.6;
+  --type-body-tracking: 0em;
+  --type-table-leading: normal;
+}
+section.palette-muji:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #3c3c43;
+  --bg: #ffffff;
+  --fg-muted: #6d6d72;
+  --highlight: #7f0019;
+  --color-em: #f4eede;
+  --color-strong: #7f0019;
+  --bg-gray-5: #f5f5f5;
+  --palette-link: var(--fg);
+  --palette-table-header: #f5f5f5;
+  --palette-invert-text: #ffffff;
+  --palette-invert-bg: #3c3c43;
+  --palette-invert-muted: #c4c4c6;
+  --palette-invert-highlight: #e0ceaa;
+}
+section.type-toshiba:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 44px;
+  --text-slide-body: 32px;
+  --text-slide-table: 28px;
+  --type-reading-size: 26px;
+  --type-heading-font: "Noto Sans JP";
+  --type-heading-weight: 700;
+  --type-heading-leading: normal;
+  --type-heading-tracking: 0em;
+  --type-body-font: "Noto Sans JP";
+  --type-body-weight: 400;
+  --type-body-leading: normal;
+  --type-body-tracking: 0em;
+  --type-table-leading: normal;
+}
+section.palette-toshiba:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #000000;
+  --bg: #ffffff;
+  --fg-muted: #505054;
+  --highlight: #e61e1e;
+  --color-em: #e61e1e;
+  --color-strong: #000000;
+  --bg-gray-5: #f7f9fa;
+  --palette-link: #0064d2;
+  --palette-table-header: #f7f9fa;
+  --palette-invert-text: #ffffff;
+  --palette-invert-bg: #000000;
+  --palette-invert-muted: #d8d8d8;
+  --palette-invert-highlight: #64afe1;
+}
+section.type-folio:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 46px;
+  --text-slide-body: 28px;
+  --text-slide-table: 28px;
+  --type-reading-size: 28px;
+  --type-heading-font: "Noto Serif JP";
+  --type-heading-weight: 600;
+  --type-heading-leading: 1.2;
+  --type-heading-tracking: -0.035em;
+  --type-body-font: "Noto Sans JP";
+  --type-body-weight: 400;
+  --type-body-leading: 1.55;
+  --type-body-tracking: normal;
+  --type-table-leading: normal;
+}
+section.palette-folio:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #142d30;
+  --bg: #f5f2e9;
+  --fg-muted: #475e60;
+  --highlight: #225b60;
+  --color-em: #c5d9d3;
+  --color-strong: #225b60;
+  --bg-gray-5: #e9e9de;
+  --palette-link: var(--fg);
+  --palette-table-header: #e9e9de;
+  --palette-invert-text: #f5f2e9;
+  --palette-invert-bg: #142d30;
+  --palette-invert-muted: #aaaaaa;
+  --palette-invert-highlight: #fdba74;
+}
+section:not(.title):where(:has(> .body):not(:has(> .paper-header))):is(.type-lab, .type-muji, .type-toshiba, .type-folio) {
+  --type-fallback: var(--font-ja-fallback);
+  font-family: var(--type-body-font), var(--type-fallback);
+  font-size: var(--text-slide-body);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
+  &.type-muji {
+    --type-fallback: Arial, "Noto Sans JP", var(--font-ja-fallback);
+  }
+  &.type-folio {
+    --type-heading-fallback: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  }
+  > h2, > .toc-group > h2 {
+    font-family: var(--type-heading-font), var(--type-heading-fallback, var(--type-fallback));
+    font-weight: var(--type-heading-weight);
+    line-height: var(--type-heading-leading);
+    letter-spacing: var(--type-heading-tracking);
+  }
+  > .body table {
+    line-height: var(--type-table-leading);
+  }
+}
+section:not(.title):is(.invert, .dracula, .one-dark, .nord, .neogaia):where(:not(.github-light, .neogaia.invert, :has(> .paper-header))) > .body {
+  table {
+    color: var(--fg);
+  }
+  th {
+    background-color: var(--lab-table-header, var(--fg));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: var(--lab-table-header, color-mix(in srgb, var(--fg) 8%, var(--bg)));
+    }
+  }
+  tbody tr:nth-child(even) {
+    background-color: var(--lab-table-stripe, var(--fg));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: var(--lab-table-stripe, color-mix(in srgb, var(--fg) 4%, var(--bg)));
+    }
+  }
+}
+section:not(.title):where(:has(> .body):not(:has(> .paper-header))):is(.palette-lab, .palette-muji, .palette-toshiba, .palette-folio) {
+  --accent-rule: var(--highlight);
+  @supports (color: color-mix(in lab, red, red)) {
+    --accent-rule: color-mix(in srgb, var(--highlight) 40%, transparent);
+  }
+  --palette-rule: var(--fg);
+  @supports (color: color-mix(in lab, red, red)) {
+    --palette-rule: color-mix(in srgb, var(--fg) 34%, var(--bg));
+  }
+  --palette-stripe: var(--fg);
+  @supports (color: color-mix(in lab, red, red)) {
+    --palette-stripe: color-mix(in srgb, var(--fg) 3%, var(--bg));
+  }
+  &.invert {
+    --fg: var(--palette-invert-text);
+    --bg: var(--palette-invert-bg);
+    --fg-muted: var(--palette-invert-muted);
+    --highlight: var(--palette-invert-highlight);
+    --color-strong: var(--highlight);
+    --color-em: var(--highlight);
+    --bg-gray-5: var(--fg);
+    @supports (color: color-mix(in lab, red, red)) {
+      --bg-gray-5: color-mix(in srgb, var(--fg) 10%, var(--bg));
+    }
+    --palette-link: var(--highlight);
+    --palette-table-header: var(--bg-gray-5);
+  }
+  &::after {
+    color: var(--fg-muted);
+  }
+  > header::before {
+    background-color: var(--highlight);
+  }
+  > .body a {
+    color: var(--palette-link);
+  }
+  > .body strong {
+    color: var(--color-strong);
+  }
+  > .body table {
+    color: var(--fg);
+  }
+  > .body :is(th, td) {
+    border-color: var(--palette-rule);
+  }
+  > .body th {
+    background-color: var(--palette-table-header);
+  }
+  > .body tbody tr:nth-child(even) {
+    background-color: var(--palette-stripe);
+  }
 }
 section.title:where(.cover-photo) {
   --cover-inset: max(var(--padding-x), 6%);

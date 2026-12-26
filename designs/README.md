@@ -84,6 +84,10 @@ Robotics Laboratory
 The body uses the Lab theme.
 ```
 
+To keep the Lab frame but choose the typography and colors separately,
+set `class: normal type-folio palette-muji` in the frontmatter. Pick one
+type and one palette from `lab`, `folio`, `muji` or `toshiba`.
+See [combining theme choices](../docs/usage.md#combine-a-frame-cover-palette-and-type).
 
 Use an H1 for the title, an optional paragraph before it for the event name,
 and a paragraph or `.author` block below it for the presenter and affiliation.

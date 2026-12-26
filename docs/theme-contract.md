@@ -16,12 +16,14 @@ result differs from the tracked `themes/<name>.css`.
 | `designs/README.md` | repo-level design index and default pointer |
 | `designs/<name>/DESIGN.md` | visual identity, design tokens, and design rationale |
 | `themes/src/_generated/<name>-design-tokens.css` | generated Tailwind v4 `@theme` tokens from `designs/<name>/DESIGN.md` |
+| `themes/src/_generated/<name>-cover-tokens.css`, `<name>-body-tokens.css` | scoped choices generated from each built-in design |
 | `themes/src/<name>.css` | Marp theme entry point for a design |
 | `themes/src/_shared/_safelist.css` | the complete list of Tailwind-generated utilities and always-emitted Tailwind variables |
 | `themes/src/_shared/_base.css` | slide canvas, title/header layout, tables, footnotes |
 | `themes/src/_shared/_paper.css` | A-series paper layout components shared by the built-in themes |
 | `themes/src/_shared/_layouts.css` | reusable author-facing layout components |
 | `themes/src/_shared/_context-header.css` | page headings, context labels and projected body type |
+| `themes/src/_shared/_body-choices.css` | projected type, palette and dark table surfaces |
 | `themes/src/_shared/_code.css` | inline code, standalone listings and listings in Markdown columns |
 | `themes/src/_shared/_callouts.css` | GFM alert / HTML callout classes |
 | `themes/src/_shared/_typography.css` | typography utilities and emphasis |
@@ -76,6 +78,30 @@ Both fall back to `body-md`. Test the same Markdown with a long heading,
 a captioned figure and a [code example](markdown-native.md#code-beside-an-explanation).
 This makes it easier to spot a change in available height or line breaks
 before adding any overrides.
+
+### Independent slide choices
+
+The four built-in designs export three optional, scoped classes each.
+See the [authoring example](usage.md#combine-a-frame-cover-palette-and-type).
+
+- `cover-<name>` on a `title` slide uses the named cover's colors, typography
+  and composition. `cover-plain` and `cover-photo` retain the base identity.
+- `type-<name>` selects the regular `##` heading and body font stacks, scale,
+  weights, tracking and leading, together with table scale and line height
+  and the reading size for code beside prose. It also applies to a centered
+  contents heading. Captions, context labels and footnotes keep their
+  component-specific sizing.
+- `palette-<name>` selects the main surface, text, muted labels, accent,
+  emphasis, links and table colors. Add `invert` to use the design's dark
+  surface and light ink. Code syntax highlighting, alert semantics, diagrams
+  and explicitly colored elements retain their own color rules.
+
+Body choices require a direct `.body` child and exclude titles and paper
+headers. Keep the shared body choices import after theme-specific body rules.
+The frame, component geometry and spacing remain under the base theme's
+control. Choosing a different type scale can still change wrapping and the
+room available for a figure. Inspect a representative long heading, mixed
+text and code, and table before exporting.
 
 ## Tailwind Boundary
 
@@ -181,8 +207,10 @@ Before Tailwind runs, `marpx --theme <name>` regenerates
 `DESIGN.md` files are watched and the generated CSS is refreshed when the design
 tokens change.
 
-Design documents are not class-scanning sources. They are token sources. Each
-theme entry imports only its matching generated token CSS.
+The base theme imports its own global design tokens. Every built-in and newly
+scaffolded theme also imports the scoped cover and body choices. Single-theme
+builds and watch mode regenerate their built-in dependencies. Rebuild all
+themes before committing a change to a shared choice.
 
 Useful commands:
 

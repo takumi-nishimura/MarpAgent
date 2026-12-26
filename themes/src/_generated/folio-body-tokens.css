@@ -1,0 +1,31 @@
+/* Generated from designs/folio/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
+section.type-folio:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 46px;
+  --text-slide-body: 28px;
+  --text-slide-table: 28px;
+  --type-reading-size: 28px;
+  --type-heading-font: "Noto Serif JP";
+  --type-heading-weight: 600;
+  --type-heading-leading: 1.2;
+  --type-heading-tracking: -0.035em;
+  --type-body-font: "Noto Sans JP";
+  --type-body-weight: 400;
+  --type-body-leading: 1.55;
+  --type-body-tracking: normal;
+  --type-table-leading: normal;
+}
+section.palette-folio:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #142d30;
+  --bg: #f5f2e9;
+  --fg-muted: #475e60;
+  --highlight: #225b60;
+  --color-em: #c5d9d3;
+  --color-strong: #225b60;
+  --bg-gray-5: #e9e9de;
+  --palette-link: var(--fg);
+  --palette-table-header: #e9e9de;
+  --palette-invert-text: #f5f2e9;
+  --palette-invert-bg: #142d30;
+  --palette-invert-muted: #aaaaaa;
+  --palette-invert-highlight: #fdba74;
+}

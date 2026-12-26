@@ -24,7 +24,7 @@ pre > code {
 /* A listing and its explanation share the theme's reading scale. Keep the
    surrounding slide at projection size and let authored sizes take precedence. */
 :where(.body .marpagent-columns:has(pre > code)) {
-  font-size: min(0.875em, var(--text-body-md, 1em));
+  font-size: min(0.875em, var(--type-reading-size, var(--text-body-md, 1em)));
   line-height: 1.45;
 }
 

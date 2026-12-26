@@ -74,6 +74,7 @@ test("new-theme scaffolds design, theme source, and fixture", () => {
     assert.match(css, /@import "\.\/_shared\/_safelist\.css";/);
 
     assert.match(css, /@import "\.\/_shared\/_covers\.css";/);
+    assert.match(css, /@import "\.\/plain\/_body\.css";\s*@import "\.\/_shared\/_body-choices\.css";/);
 
     const cover = fs.readFileSync(
       path.join(tempRoot, "themes", "src", "plain", "_cover.css"),
@@ -81,6 +82,7 @@ test("new-theme scaffolds design, theme source, and fixture", () => {
     );
     assert.match(cover, /section\.title:where\(:not\(\.cover-plain, \.cover-photo/);
     assert.match(cover, /--cover-copy-width: 92%/);
+    assert.match(cover, /\.cover-folio/);
 
     const fixture = fs.readFileSync(
       path.join(tempRoot, "fixtures", "plain-slide.md"),

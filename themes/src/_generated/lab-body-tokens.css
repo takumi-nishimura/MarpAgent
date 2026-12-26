@@ -1,0 +1,31 @@
+/* Generated from designs/lab/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
+section.type-lab:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --text-slide-heading: 44px;
+  --text-slide-body: 32px;
+  --text-slide-table: 28px;
+  --type-reading-size: 26px;
+  --type-heading-font: "Noto Sans JP";
+  --type-heading-weight: 700;
+  --type-heading-leading: 1.2;
+  --type-heading-tracking: 0em;
+  --type-body-font: "Noto Sans JP";
+  --type-body-weight: 400;
+  --type-body-leading: 1.5;
+  --type-body-tracking: 0em;
+  --type-table-leading: 1.35;
+}
+section.palette-lab:where(:has(> .body):not(.title, :has(> .paper-header))) {
+  --fg: #202228;
+  --bg: #ffffff;
+  --fg-muted: #626872;
+  --highlight: #d97706;
+  --color-em: #d1c600;
+  --color-strong: #b45309;
+  --bg-gray-5: #f6f8fa;
+  --palette-link: var(--fg);
+  --palette-table-header: #f0f0f0;
+  --palette-invert-text: #ffffff;
+  --palette-invert-bg: #202228;
+  --palette-invert-muted: #aaaaaa;
+  --palette-invert-highlight: #fdba74;
+}

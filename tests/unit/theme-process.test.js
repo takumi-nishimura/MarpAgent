@@ -5,6 +5,24 @@ const path = require("node:path");
 const { createThemeRepo } = require("./helpers/theme-repo");
 const { runProcess } = require("../helpers/process-group");
 
+test("building one theme refreshes scoped choices from another built-in design", async (t) => {
+  const root = createThemeRepo({
+    paths: ["bin", "scripts", "src", "themes/src", "designs/folio", ".mise.toml"],
+  });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const design = path.join(root, "designs/folio/DESIGN.md");
+  const original = fs.readFileSync(design, "utf8");
+  const changed = original.replace(/(slide-heading:\s+fontSize: )\d+px/, (_, prefix) => prefix + "49px");
+  assert.notEqual(changed, original);
+  fs.writeFileSync(design, changed);
+  const build = await runProcess(process.execPath, ["bin/marpx.js", "--theme", "lab"], { cwd: root });
+  assert.equal(build.status, 0, build.stderr);
+  const css = fs.readFileSync(path.join(root, "themes/lab.css"), "utf8");
+  assert.match(css, /section\.type-folio[^{}]+\{[^}]*--text-slide-heading: 49px;/);
+  assert.match(css, /section\.type-lab[^{}]+\{[^}]*--text-slide-heading: 44px;/);
+  assert.equal(fs.existsSync(path.join(root, "themes/folio.css")), false);
+});
+
 function createCompilerRepo(t, compiler) {
   const root = createThemeRepo({
     paths: ["bin", "src", ".mise.toml"],

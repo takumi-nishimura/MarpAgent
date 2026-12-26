@@ -139,13 +139,13 @@ typography:
     fontFamily: Helvetica Neue
     fontSize: 32px
     fontWeight: 700
-    lineHeight: 1.6
+    lineHeight: "1.6"
     letterSpacing: 0em
   body-md:
     fontFamily: Helvetica Neue
     fontSize: 24px
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: "1.6"
     letterSpacing: 0em
   body-sm:
     fontFamily: Helvetica Neue

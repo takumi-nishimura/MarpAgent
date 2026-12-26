@@ -485,6 +485,7 @@ token sources. Available themes:
 Common capabilities:
 
 - Five color schemes: Dracula, One Dark Pro, Nord, Neogaia, GitHub Light
+- Independent cover, body palette and type choices from the four built-in themes
 - Slide composition: shared Tailwind grid/flex utilities, unequal columns,
   comparison tables, evidence with context, and process rows
 - Optional components: visual col, metric grid, timeline, placement utilities
@@ -506,6 +507,55 @@ Folio also uses Noto Serif JP for its headings. Its standard cover uses
 58px type, while regular `##` page headings use 46px. Check line breaks
 after changing themes, especially above a figure or a code example.
 See the [theme contract](theme-contract.md) for fallbacks and overrides.
+
+### Combine a frame, cover, palette and type
+
+Keep the frame and spacing in `theme:`. Use `class:` to choose the body type
+and palette. On a title slide, select a cover with a local `_class` directive.
+For example, this deck uses the Lab frame, a Toshiba cover, Folio headings
+and body type, and MUJI colors.
+
+```markdown
+---
+marp: true
+theme: lab
+class: normal type-folio palette-muji
+paginate: true
+---
+<!-- _class: title cover-toshiba -->
+<!-- _paginate: skip -->
+
+# Research update
+
+Robotics Laboratory
+
+---
+
+## What changed in this trial?
+
+The second run used a shorter observation window.
+```
+
+| Choice | Available values |
+| :--- | :--- |
+| Frame, spacing and component shapes | `theme: lab`, `folio`, `muji`, `toshiba` |
+| Cover, with the `title` class | `cover-lab`, `cover-folio`, `cover-muji`, `cover-toshiba`, `cover-plain`, `cover-photo` |
+| Body typography | `type-lab`, `type-folio`, `type-muji`, `type-toshiba` |
+| Body palette | `palette-lab`, `palette-folio`, `palette-muji`, `palette-toshiba` |
+
+Choose at most one per row. Omit a choice to keep the base theme's setting.
+Named covers bring their own layout, colors and fonts. The plain and photo
+covers use the base theme. The new body classes apply to ordinary slides with
+a direct `.body`, including automatic layouts and centered contents. Paper,
+scrolling appendices and legacy flow keep their existing styles.
+
+Add `invert` for a dark version of a body palette. The existing `dracula`,
+`one-dark`, `nord`, `neogaia` and `github-light` classes can also be used with
+a type choice. Select one color scheme or one `palette-*` class. Marp's
+`_class` replaces the whole class list for one slide. Repeat any choices
+you want to retain, for example `<!-- _class: toc-center type-folio palette-muji -->`.
+
+### Font checks and theme builds
 
 When visible text lists Noto Sans JP, rendered validation checks whether
 Chromium can load local Regular (400) and Bold (700) faces. A single

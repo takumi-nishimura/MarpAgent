@@ -110,6 +110,7 @@ function themeCssTemplate(name) {
 @import "./_shared/_scroll.css";
 @import "./_shared/_context-header.css";
 @import "./${name}/_body.css";
+@import "./_shared/_body-choices.css";
 @import "./_shared/_covers.css";
 @import "./_shared/_cover-standard.css";
 @import "./_shared/_cover-choices.css";
