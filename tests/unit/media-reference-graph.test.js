@@ -12,7 +12,9 @@ const {
 const { findMissingAssets } = require("../../src/media-assets");
 
 function fixture(t) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "media-graph-"));
+    const root = fs.mkdtempSync(
+        path.join(fs.realpathSync.native(os.tmpdir()), "media-graph-"),
+    );
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const repoRoot = path.join(root, "repo");
     const deckDir = path.join(repoRoot, "decks", "consumer");

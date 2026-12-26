@@ -12,7 +12,9 @@ const {
 } = require("../../src/portable-bundle");
 
 function fixture(t, files = {}) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "marp-bundle-"));
+    const root = fs.mkdtempSync(
+        path.join(fs.realpathSync.native(os.tmpdir()), "marp-bundle-"),
+    );
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     for (const [name, content] of Object.entries(files)) {
         const dest = path.join(root, name);

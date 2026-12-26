@@ -6,7 +6,9 @@ const path = require("node:path");
 const { planMediaReuse, reuseMediaAsset } = require("../../src/media-reuse");
 
 function fixture(t) {
-    const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), "media-reuse-"));
+    const repoRoot = fs.mkdtempSync(
+        path.join(fs.realpathSync.native(os.tmpdir()), "media-reuse-"),
+    );
     t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
     for (const deck of ["source", "consumer"]) {
         fs.mkdirSync(path.join(repoRoot, "decks", deck), { recursive: true });

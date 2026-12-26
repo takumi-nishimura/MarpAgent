@@ -6,7 +6,9 @@ const os = require("node:os");
 const { renderD2Sync, assertSelfContainedD2 } = require("../../src/d2-render");
 
 function workspace(t, behavior = "") {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "marp-d2-test-"));
+    const root = fs.mkdtempSync(
+        path.join(fs.realpathSync.native(os.tmpdir()), "marp-d2-test-"),
+    );
     const executable = path.join(root, "d2");
     const log = path.join(root, "calls.jsonl");
     fs.writeFileSync(
