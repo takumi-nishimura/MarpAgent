@@ -3,10 +3,13 @@
   --color-primary: #142d30;
   --color-secondary: #475e60;
   --color-neutral: #f5f2e9;
+  --color-muted-invert: #aaaaaa;
+  --color-highlight-invert: #fdba74;
   --color-surface-muted: #e9e9de;
   --color-accent-strong: #225b60;
   --color-emphasis: #c5d9d3;
   --color-tertiary: #225b60;
+  --color-on-primary: #f5f2e9;
   --color-on-surface: #142d30;
   --font-display: "Noto Serif JP";
   --font-body-md: "Noto Sans JP";

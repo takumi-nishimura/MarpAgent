@@ -1,0 +1,21 @@
+/* Generated from designs/folio/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
+section.title:where(.cover-folio:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
+  --color-primary: #142d30;
+  --color-secondary: #475e60;
+  --color-tertiary: #225b60;
+  --color-neutral: #f5f2e9;
+  --color-on-primary: #f5f2e9;
+  --color-on-surface: #142d30;
+  --color-accent-strong: #225b60;
+  --color-muted-invert: #aaaaaa;
+  --color-highlight-invert: #fdba74;
+  --color-emphasis: #c5d9d3;
+  --font-body-md: "Noto Sans JP";
+  --text-body-md: 28px;
+  --text-display: 58px;
+  --leading-display: 1.2;
+  --tracking-display: -0.035em;
+  --font-weight-display: 600;
+  --font-display: "Noto Serif JP";
+  --spacing-slide-x: 56px;
+}

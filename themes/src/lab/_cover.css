@@ -1,5 +1,5 @@
 section.title:where(.cover-lab:not(:has(> .paper-header)),
-  [data-theme="lab"]:not(.cover-lab, .cover-muji, .cover-toshiba)
+  [data-theme="lab"]:not(.cover-lab, .cover-muji, .cover-toshiba, .cover-folio)
 ):where(:not(.cover-plain, .cover-photo)) {
   /* Title slide - reduce padding since header is absolute positioned */
   & {

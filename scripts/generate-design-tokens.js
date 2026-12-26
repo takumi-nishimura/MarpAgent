@@ -77,6 +77,7 @@ function exportTokens(name) {
 }
 
 const coverTokens = {
+  folio: ["font-display", "spacing-slide-x"],
   lab: ["color-strong-ink", "color-muted-ink"],
   muji: [
     "color-muji-red", "color-kinari", "color-beige", "color-background",

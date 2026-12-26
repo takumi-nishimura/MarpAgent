@@ -50,6 +50,7 @@ the selected theme's typography and colors.
 | `title cover-plain` | Left-aligned title without the standard cover decoration. |
 | `title cover-photo` | Title and author information on the left, full-height photo on the right. |
 | `title cover-lab` | Lab standard cover with a centered title and a horizontal rule. |
+| `title cover-folio` | Folio standard cover with a left-aligned Mincho title on warm paper. |
 | `title cover-muji` | MUJI standard cover with a kinari band and right-aligned event information above the title. |
 | `title cover-toshiba` | Toshiba standard cover with diagonal stripes and a red vertical title rule. |
 

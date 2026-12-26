@@ -1,5 +1,5 @@
 section.title:where(.cover-muji:not(:has(> .paper-header)),
-  [data-theme="muji"]:not(.cover-lab, .cover-muji, .cover-toshiba)
+  [data-theme="muji"]:not(.cover-lab, .cover-muji, .cover-toshiba, .cover-folio)
 ):where(:not(.cover-plain, .cover-photo)) {
   /* Set the title against a quiet field with a narrow kinari edge. */
   &:where(:not(:has(> .paper-header, > .fill))) {

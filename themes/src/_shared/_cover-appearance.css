@@ -1,11 +1,14 @@
 /* Apply a cover's identity on that slide without changing the deck's theme. */
 section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
   &:where(.cover-lab, .cover-muji, .cover-toshiba) {
+    --font-display: var(--font-body);
+  }
+
+  &:where(.cover-lab, .cover-muji, .cover-toshiba, .cover-folio) {
     --color-deck-white: var(--color-neutral);
     --color-deck-black: var(--color-primary);
     --color-deck-gray: var(--color-secondary);
     --font-body: var(--font-body-md), var(--font-ja-fallback);
-    --font-display: var(--font-body);
     --highlight: var(--color-accent-strong);
     --accent-rule: color-mix(in srgb, var(--highlight) 40%, transparent);
     --accent-rule-width: 2px;
@@ -27,6 +30,15 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --color-strong: var(--color-strong-ink);
     --padding-x: 40px;
     --logo-title-size: 80px;
+  }
+
+  &:where(.cover-folio) {
+    --fg: var(--color-on-surface);
+    --bg: var(--color-neutral);
+    --fg-muted: var(--color-secondary);
+    --padding-x: var(--spacing-slide-x);
+    --logo-title-size: 80px;
+    line-height: normal;
   }
 
   &:where(.cover-muji, .cover-toshiba) {
@@ -77,7 +89,7 @@ section.title:where(:not(.cover-plain, .cover-photo, :has(> .paper-header))) {
     --cover-page-number-color: var(--color-muted-invert);
   }
 
-  &:where(.cover-lab, .cover-muji) strong {
+  &:where(.cover-lab, .cover-muji, .cover-folio) strong {
     font-weight: 500;
     color: var(--color-strong);
   }
