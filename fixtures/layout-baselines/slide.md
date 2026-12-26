@@ -1,6 +1,7 @@
 ---
 marp: true
 theme: lab
+autoBody: false
 paginate: true
 style: |
   section {
