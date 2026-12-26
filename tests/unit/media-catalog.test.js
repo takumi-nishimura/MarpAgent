@@ -302,3 +302,34 @@ test("top-level assets/decks directory symlinks never enumerate external names",
         ),
     );
 });
+
+test("Git checks shared directory links and their targets without querying through links", (t) => {
+    const f = fixture(t);
+    execFileSync("git", ["init", "--quiet", f.repoRoot]);
+    f.write(".gitignore", "assets/img/ignored.svg\nassets/img/missing.svg\n");
+    for (const name of ["public", "ignored", "private-data"]) {
+        f.write(`assets/img/${name}.svg`, '<svg width="10" height="20"/>');
+    }
+    f.write(
+        "decks/demo/slide.md",
+        "# Demo\n![](shared/img/public.svg)\n![](shared/img/ignored.svg)\n![](shared/img/missing.svg)\n![](shared/img/private-data.svg)\n",
+    );
+    fs.symlinkSync(
+        "../../assets",
+        path.join(f.repoRoot, "decks/demo/shared"),
+        "dir",
+    );
+    const catalog = buildMediaCatalog({ repoRoot: f.repoRoot });
+    const alias = catalog.assets.find(
+        (a) => a.path === "decks/demo/shared/img/public.svg",
+    );
+    assert.equal(alias.realPath, "assets/img/public.svg");
+    assert.equal(alias.references.length, 1);
+    assert.doesNotMatch(
+        JSON.stringify(catalog),
+        /ignored\.svg|missing\.svg|private-data\.svg/,
+    );
+    f.write(".gitignore", "decks/demo/shared\n");
+    const hidden = buildMediaCatalog({ repoRoot: f.repoRoot });
+    assert.ok(!hidden.assets.some((a) => a.path.includes("/shared/")));
+});
