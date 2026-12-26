@@ -757,6 +757,20 @@ function auditSlidesInPage({
       }
     }
 
+    // A scrollable code block may fit the canvas but lose lines in a static export.
+    const codeOverflow = [];
+    section.querySelectorAll("pre:has(> code)").forEach((pre, index) => {
+      if (!pre.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+      const style = getComputedStyle(pre);
+      function overflow(axis, excess) {
+        return axis !== "visible" && excess > tolerancePx ? excess : 0;
+      }
+      const horizontalPx = overflow(style.overflowX, pre.scrollWidth - pre.clientWidth);
+      const verticalPx = overflow(style.overflowY, pre.scrollHeight - pre.clientHeight);
+      if (horizontalPx || verticalPx) {
+        codeOverflow.push({ block: index + 1, horizontalPx, verticalPx });
+      }
+    });
     const clipped = [...byLabel.values()].sort((a, b) => b.overflowPx - a.overflowPx);
     const overlaps = findOverlaps(boxes, section, scale);
     const crowded = [...crowdedByLabel.values()]
@@ -786,6 +800,7 @@ function auditSlidesInPage({
       width,
       height,
       clipped,
+      codeOverflow,
       collapsedMedia,
       maxOverflowPx: clipped.length > 0 ? clipped[0].overflowPx : 0,
       crowded,
@@ -1375,7 +1390,7 @@ function buildRenderedToMarkdownMap(markdown, options = {}) {
  * crowding the edge, text below the readable size floor, overlapping text,
  * media that fail to load, and math or diagrams that rendered as an error.
  * Returns { status: "measured", fontCheck, slides: [{ slideNumber, clipped,
- * maxOverflowPx, crowded, safeMarginPx, textRuns, smallText, textFloorPx,
+ * codeOverflow, maxOverflowPx, crowded, safeMarginPx, textRuns, smallText, textFloorPx,
  * overlaps, maxOverlapPx, missingMedia: [{ reference, reason, path }],
  * renderErrors: [{ kind, engine, message, source, count }], renderedSlide }] }
  * where slideNumber is the Markdown slide index and renderedSlide the 1-based
@@ -1421,6 +1436,7 @@ async function measureRenderedSlides(deckPath, options = {}) {
         slideNumber: renderedToMarkdown[audit.slideIndex] ?? audit.slideIndex + 1,
         renderedSlide: audit.slideIndex + 1,
         clipped: audit.clipped,
+        codeOverflow: audit.codeOverflow,
         collapsedMedia: audit.collapsedMedia,
         maxOverflowPx: audit.maxOverflowPx,
         crowded: audit.crowded,

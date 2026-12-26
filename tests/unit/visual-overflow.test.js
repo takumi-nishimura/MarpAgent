@@ -15,6 +15,55 @@ function fixture(name) {
   return path.join(__dirname, "../..", "fixtures", name);
 }
 
+test("code export warnings detect internal clipping on either axis without exposing source", async (t) => {
+  if (!(await supportsVisualChecks())) return t.skip("Visual checks unavailable");
+  const { validateDeckWithVisualCheck } = require("../../src/deck-validator");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "marpx-code-overflow-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const deck = path.join(dir, "slide.md");
+  const long = "private_identifier_".repeat(12);
+  fs.writeFileSync(deck, `---
+theme: lab
+paginate: true
+---
+## Width
+
+\`\`\`text
+${long}
+\`\`\`
+
+---
+
+<!-- _hide: true -->
+## Omitted
+
+---
+
+## Height
+
+<pre style="height:90px;overflow:hidden"><code>one
+two
+three
+four</code></pre>
+
+---
+
+## Controls
+
+<pre style="display:none"><code>${long}</code></pre>
+<pre style="opacity:0"><code>${long}</code></pre>
+<pre style="white-space:pre-wrap"><code>${long.replaceAll("_", " ")}</code></pre>
+`);
+  const result = await validateDeckWithVisualCheck(deck, { strictVisual: true });
+  const warnings = result.findings.filter((f) => f.ruleId === "code-export-overflow");
+  assert.deepEqual(warnings.map((f) => [f.slide, f.renderedSlide, f.severity]), [
+    [1, 1, "warning"], [3, 2, "warning"],
+  ]);
+  assert.match(warnings[0].title, /horizontal/);
+  assert.match(warnings[1].title, /vertical/);
+  assert.doesNotMatch(JSON.stringify(warnings), /private_identifier/);
+});
+
 test("validation reports loaded in-flow figure media squeezed flat by flex layout", async (t) => {
   if (!(await supportsVisualChecks())) {
     t.skip("Visual overflow checks are unavailable in this environment.");

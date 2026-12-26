@@ -1067,6 +1067,22 @@ async function validateDeckWithVisualCheck(deckPath, options = {}) {
     );
     if (fontFinding) result.findings.push(fontFinding);
     for (const slideAudit of measurement.slides) {
+      if (slideAudit.codeOverflow?.length) {
+        const details = slideAudit.codeOverflow.map(({ block, horizontalPx, verticalPx }) => {
+          const axes = [];
+          if (horizontalPx) axes.push(`${horizontalPx}px horizontal`);
+          if (verticalPx) axes.push(`${verticalPx}px vertical`);
+          return `block ${block} (${axes.join(", ")})`;
+        });
+        result.findings.push(buildFinding(
+          { number: slideAudit.slideNumber },
+          "code-export-overflow",
+          "warning",
+          `Static exports cut off code in ${details.join(", ")}.`,
+          "Wrap long lines or split the code across slides before exporting.",
+          "render",
+        ));
+      }
       if (slideAudit.collapsedMedia?.length) {
         const details = slideAudit.collapsedMedia.map(({ label, axis }) => `${label} (0px ${axis})`);
         result.findings.push(buildFinding(

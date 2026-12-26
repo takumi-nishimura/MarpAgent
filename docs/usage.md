@@ -407,6 +407,12 @@ collisions, and rendering errors. Split the page for a complete static handout.
 See the [runnable example](../fixtures/scroll-slide.md) and
 [ADR-0006](decisions/ADR-0006-adopt-opt-in-synchronized-slide-body-scrolling.md).
 
+Code blocks can fit on a slide while hiding part of a line or the last few
+lines inside the block. Rendered validation reports `code-export-overflow`
+with the block number and the hidden width or height in pixels. This warning
+does not block export. Wrap long lines or split the listing when preparing a
+static copy.
+
 For interactive authoring, use `marpx ...`. `.mise.toml` adds the repository
 root to `PATH` when mise is active, and the repo-local wrapper runs the npm
 script through `mise exec`, so it uses the Node.js LTS runtime selected by this
