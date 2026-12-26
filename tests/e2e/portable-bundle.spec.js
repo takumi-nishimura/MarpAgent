@@ -523,7 +523,9 @@ test("ZIP CLI excludes private symlink targets and resolver metadata while prese
 });
 
 test("ZIP CLI rejects a post-inspection symlink exchange before reading outside bytes", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "bundle-race-e2e-"));
+    const root = fs.mkdtempSync(
+        path.join(fs.realpathSync.native(os.tmpdir()), "bundle-race-e2e-"),
+    );
     const outside = fs.mkdtempSync(
         path.join(os.tmpdir(), "bundle-race-secret-"),
     );
