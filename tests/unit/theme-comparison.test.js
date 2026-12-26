@@ -5,9 +5,17 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { buildSlideMap } = require("../../src/slide-map");
-const { resolveThemes, selectSlides, compareThemes } = require("../../src/theme-comparison");
+const { resolveThemes, selectSlides, compareThemes, metricDifferences } = require("../../src/theme-comparison");
 
 const cli = path.resolve(__dirname, "../../bin/marpx.js");
+
+test("metric differences include smaller figures and exclude theme names", () => {
+  const lab = { theme: "lab", headingLines: 1, figures: [{ areaPercent: 30 }, { areaPercent: 8 }] };
+  const folio = { ...lab, theme: "folio" };
+  assert.deepEqual(metricDifferences([lab, folio]), []);
+  const changed = { ...folio, figures: [{ areaPercent: 30 }, { areaPercent: 5 }], headingLines: 2 };
+  assert.deepEqual(metricDifferences([lab, folio, changed]), ["headingLines", "figures"]);
+});
 
 test("theme selection preserves order and accepts only distinct compiled names", () => {
   assert.deepEqual(resolveThemes("muji, lab"), ["muji", "lab"]);

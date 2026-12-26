@@ -54,6 +54,15 @@ function summarize(theme, variants) {
   };
 }
 
+// Compare rounded geometry in document order. An unchanged largest figure
+// can hide a smaller figure shrinking in a different column.
+function metricDifferences(variants) {
+  return ["headingLines", "figures", "codeOverflow", "findings"].filter((key) => {
+    const first = JSON.stringify(variants[0][key]);
+    return variants.some((variant) => JSON.stringify(variant[key]) !== first);
+  });
+}
+
 // The browser audit and the gallery use one render per theme. A failed
 // render or mismatched slide must never produce a partial comparison.
 async function compareThemes(deckPath, { themes, selector, output, vaultRoot }) {
@@ -111,9 +120,10 @@ async function compareThemes(deckPath, { themes, selector, output, vaultRoot }) 
       if (reference && (reference.widthPx !== widthPx || reference.heightPx !== heightPx)) {
         throw new Error(`Canvas size changed in theme "${name}" at rendered:${index + 1}.`);
       }
-      // Findings may contain private text and paths. Only project stable IDs.
+      // Source hints describe the same Markdown in every variant. Compare
+      // only actionable findings, without private excerpts or paths.
       const findings = validation.findings
-        .filter((f) => f.slide === slide.slide && f.severity !== "hint")
+        .filter((f) => f.slide === slide.slide && ["error", "warning"].includes(f.severity))
         .map(({ ruleId, severity }) => ({ ruleId, severity }));
       const variant = {
         theme, widthPx, heightPx, headingLines, figures, largestFigurePercent,
@@ -126,6 +136,7 @@ async function compareThemes(deckPath, { themes, selector, output, vaultRoot }) 
     totals.push(summarize(name, variants));
   }
 
+  for (const slide of slides) slide.differences = metricDifferences(slide.variants);
   const result = { themes: names, totals, slides };
   if (output) {
     const { comparisonHtml } = require("./theme-comparison-html");
@@ -140,7 +151,9 @@ async function compareThemes(deckPath, { themes, selector, output, vaultRoot }) 
 function formatComparison({ totals, slides }) {
   const lines = totals.map(({ theme, wrappedHeadings, clippedCodeBlocks, errors, warnings }) =>
     `${theme}   wrapped headings: ${wrappedHeadings}   clipped code blocks: ${clippedCodeBlocks}   errors: ${errors}   warnings: ${warnings}`);
-  lines.push("", "Page\tRendered\tSource\tTheme\tHeading lines\tLargest figure\tClipped code (x/y)\tFindings");
+  const changed = slides.filter((slide) => slide.differences.length);
+  lines.push(`Metric differences: ${changed.length}/${slides.length} slides`,
+    "", "Page\tRendered\tSource\tTheme\tHeading lines\tLargest figure\tClipped code (x/y)\tFindings");
   for (const slide of slides) {
     for (const variant of slide.variants) {
       const code = variant.codeOverflow.map(({ block, horizontalPx, verticalPx }) =>
@@ -156,4 +169,4 @@ function formatComparison({ totals, slides }) {
   return lines.join("\n");
 }
 
-module.exports = { compareThemes, formatComparison, resolveThemes, selectSlides };
+module.exports = { compareThemes, formatComparison, metricDifferences, resolveThemes, selectSlides };

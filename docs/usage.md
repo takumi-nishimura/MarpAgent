@@ -402,13 +402,16 @@ gallery is written unless you supply an `.html` output path.
   are excluded. JSON and the gallery also give individual figure dimensions.
 - **Clipped code** gives the block number and hidden width and height in
   pixels. Check these before exporting a static copy.
-- **Findings** lists validation rule IDs and severity. Rendering must succeed.
+- **Findings** lists validation errors and warnings by rule ID. Use
+  `-v --hints` separately for source-based advice. Rendering must succeed.
   Add `--strict` to return a failure status for validation errors on the selected
   slides. Warnings, wrapping and changes in figure area are advisory.
 
 The offline gallery embeds screenshots. Move between slides with the arrow
-keys or the page selector, filter to wrapped headings and findings, and click
-an image to enlarge it. The gallery shows differences from the first theme,
+keys or the page selector and click an image to enlarge it. Filter to slides
+with different measurements, or to wrapped headings and findings. The
+`differences` list in JSON identifies the changed metrics, including changes
+to smaller figures. The gallery shows differences from the first theme,
 with area changes in percentage points. Keep it within the presentation's
 intended audience. For Vault sources, always pass `--vault` so internal blocks
 are omitted, and choose an output path outside the Vault.

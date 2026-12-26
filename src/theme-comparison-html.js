@@ -33,7 +33,7 @@ function card(variant, baseline, image, label) {
 
 function galleryControls() {
   const slides = Array.from(document.querySelectorAll("section"));
-  const picker = document.querySelector("select");
+  const picker = document.querySelector("#slide");
   const previous = document.querySelector("#previous");
   const next = document.querySelector("#next");
   const filter = document.querySelector("#filter");
@@ -61,14 +61,15 @@ function galleryControls() {
   picker.onchange = () => show(picker.selectedIndex);
   filter.onchange = () => {
     for (const option of picker.options) {
-      option.disabled = filter.checked && !option.hasAttribute("data-review");
+      option.disabled = filter.value !== "all" && !option.hasAttribute("data-" + filter.value);
+      option.hidden = option.disabled;
     }
     show(picker.selectedOptions[0].disabled
       ? Array.from(picker.options).findIndex((option) => !option.disabled)
       : picker.selectedIndex);
   };
   document.addEventListener("keydown", (event) => {
-    if (dialog.open || event.target === picker || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (dialog.open || event.target.tagName === "SELECT" || event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     move(event.key === "ArrowLeft" ? -1 : 1);
@@ -92,7 +93,7 @@ const styles = `
 * { box-sizing: border-box }
 :root { color-scheme: light; font: 15px/1.45 system-ui, sans-serif; color: #192e36; background: #f1f4f4 }
 body { max-width: 1680px; margin: auto; padding: 0 clamp(16px,3vw,52px) 32px }
-header, nav, label { display: flex; align-items: center; gap: 10px }
+header, nav { display: flex; align-items: center; gap: 10px }
 header { justify-content: space-between }
 body > header { padding: 26px 0 18px; flex-wrap: wrap }
 h1, h2, p, dd, dl { margin: 0 }
@@ -101,14 +102,13 @@ h1::before { content: ""; width: 25px; height: 19px; border: 2px solid #007065; 
 h2 { font-size: 1.1rem; font-weight: 650 }
 nav { flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 0 0 20px }
 nav > div { display: flex; gap: 6px; max-width: 100%; align-items: center }
-button, select, summary, label { cursor: pointer; color: inherit; font: inherit }
+button, select, summary { cursor: pointer; color: inherit; font: inherit }
 button, select { background: white; border: 1px solid #b7c4c7; border-radius: 7px; padding: 8px 14px }
 select { min-width: 0; font-weight: 550 }
 button:hover:enabled, select:hover, summary:hover { color: #00665d; border-color: #007065 }
 button:disabled { opacity: .38; cursor: default }
 :focus-visible { outline: solid 3px #007065; outline-offset: 3px }
-input { accent-color: #007065; height: 16px; width: 16px; margin: 0 }
-label { font-size: .9rem }
+#filter { font-size: .9rem; max-width: 100% }
 section { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start }
 [hidden] { display: none }
 article, dialog { border: 1px solid #d0dada; border-radius: 12px; padding: 0; background: white; box-shadow: 0 2px 4px #122a3210 }
@@ -136,11 +136,12 @@ function comparisonHtml({ themes, slides }, screenshots) {
   const options = [];
   const pages = [];
   let reviewCount = 0;
-  for (const { page, slide, renderedSlide, variants } of slides) {
+  const changedCount = slides.filter((s) => s.differences.length).length;
+  for (const { page, slide, renderedSlide, variants, differences } of slides) {
     const label = `${page === null ? "Unnumbered" : "Page " + page} · Rendered ${renderedSlide} · Source ${slide}`;
     const review = variants.some((v) => v.headingLines > 1 || v.findings.length);
     if (review) reviewCount += 1;
-    options.push(`<option${review ? " data-review" : ""}>${label}</option>`);
+    options.push(`<option${review ? " data-review" : ""}${differences.length ? " data-changed" : ""}>${label}</option>`);
     const cards = variants.map((v) =>
       card(v, variants[0], screenshots.get(`${v.theme}:${renderedSlide}`), label));
     pages.push(`<section hidden aria-label="${label}">${cards.join("")}</section>`);
@@ -154,9 +155,13 @@ function comparisonHtml({ themes, slides }, screenshots) {
 <header><h1>Theme comparison</h1><span>${themes.length} themes · ${slides.length} ${slides.length === 1 ? "slide" : "slides"} · ${slides[0].variants[0].widthPx} × ${slides[0].variants[0].heightPx} px</span></header>
 <nav aria-label="Slide navigation">
   <div><button type="button" id="previous" aria-label="Previous slide">←</button>
-  <select aria-label="Slide">${options.join("")}</select>
+  <select id="slide" aria-label="Slide">${options.join("")}</select>
   <button type="button" id="next" aria-label="Next slide">→</button></div>
-  <label><input type="checkbox" id="filter" ${reviewCount ? "" : "disabled"}>Wrapped headings or findings (${reviewCount})</label>
+  <select id="filter" aria-label="Filter slides">
+    <option value="all">All slides (${slides.length})</option>
+    <option value="changed" ${changedCount ? "" : "disabled"}>Metric differences (${changedCount})</option>
+    <option value="review" ${reviewCount ? "" : "disabled"}>Wrapped headings or findings (${reviewCount})</option>
+  </select>
 </nav>
 <main>${pages.join("\n")}</main>
 <footer>Changes are relative to ${themes[0]}. Figure area is a share of the slide. Differences use percentage points (pp).</footer>

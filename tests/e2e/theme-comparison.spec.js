@@ -88,6 +88,9 @@ ${"private-code-".repeat(18)}
   const report = JSON.parse(result.stdout);
   expect(report.themes).toEqual(["lab", "folio"]);
   expect(report.slides.map((s) => [s.slide, s.renderedSlide, s.page])).toEqual([[1, 1, null], [3, 2, 1]]);
+  expect(report.slides[0].differences).toEqual([]);
+  expect(report.slides[1].differences).toContain("codeOverflow");
+  expect(result.stdout).not.toContain("long-heading");
   for (const variant of report.slides[1].variants) {
     expect([variant.widthPx, variant.heightPx]).toEqual([800, 520]);
     expect(variant.headingLines).toBeGreaterThan(1);
@@ -118,7 +121,12 @@ ${"private-code-".repeat(18)}
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Previous slide" }).click();
-  await page.getByRole("checkbox").check();
+  const filter = page.getByRole("combobox", { name: "Filter slides" });
+  await filter.selectOption("changed");
+  await expect(current).toHaveAccessibleName(/Page 1/);
+  await filter.selectOption("all");
+  await page.getByRole("button", { name: "Previous slide" }).click();
+  await filter.selectOption("review");
   await expect(current).toHaveAccessibleName(/Page 1/);
   await expect(page.getByRole("button", { name: "Previous slide" })).toBeDisabled();
   await page.setViewportSize({ width: 375, height: 760 });
