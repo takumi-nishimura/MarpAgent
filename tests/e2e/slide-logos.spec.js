@@ -40,6 +40,32 @@ Evidence.
 
 ## Unnumbered
 
+Evidence.
+
+---
+
+<!-- _class: title -->
+<!-- _paginate: skip -->
+<!-- _footer: ${"Source information. ".repeat(10)} -->
+
+# Cover with footer
+
+---
+
+<!-- _class: title -->
+
+# Cover with footnote
+
+<!-- class="footnote" -->
+
+${"Source information. ".repeat(15)}
+
+---
+
+## Ordinary footer
+
+<!-- _footer: Source information -->
+
 Evidence.`);
         await page.setContent(`<style>body{margin:0}${css}</style>${html}`);
         const sizes = await page.locator("section").evaluateAll(ss => ss.map(s => {
@@ -47,8 +73,9 @@ Evidence.`);
             const images = [...row.children].map(im => im.getBoundingClientRect());
             const box = s.getBoundingClientRect();
             const after = getComputedStyle(s, "::after");
-            const note = s.querySelector(".footnote");
+            const note = s.querySelector(".footnote, footer");
             return {
+                height: images[0].height,
                 widths: images.map(r => r.width),
                 gaps: images.slice(1).map((r,i) => r.left - images[i].right),
                 right: box.right - images.at(-1).right,
@@ -58,12 +85,15 @@ Evidence.`);
             };
         }));
         expect(sizes[0].widths, theme).toEqual([36,79,174]);
-        expect(sizes[0].noteGap, theme).toBeGreaterThanOrEqual(10);
         expect(sizes[1].header, theme).toBe(true);
         for (const s of sizes.slice(0,2)) {
             expect(s.gaps, theme).toEqual([20,20]);
             expect(s.clearance, theme + JSON.stringify(sizes)).toBeGreaterThan(12);
         }
         expect(sizes[0].right - sizes[2].right, theme).toBeCloseTo(82, 0);
+        for (const index of [0, 3, 4, 5]) {
+            expect(sizes[index].height, theme).toBe(index === 3 || index === 4 ? 48 : 24);
+            expect(sizes[index].noteGap, theme + " slide " + (index + 1)).toBeCloseTo(12, 1);
+        }
     }
 });
