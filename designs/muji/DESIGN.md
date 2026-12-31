@@ -2,7 +2,12 @@
 version: alpha
 name: MUJI
 description: Minimal, unadorned presentation design based on MUJI network store visual rules.
+figures:
+  d2Theme: 1
+  d2Colors: {B1: "#505054", B6: "#ffffff", N7: "#ffffff"}
 colors:
+  slide-subheading: "#393739"
+  slide-rule: "#494949"
   primary: "#3C3C43"
   secondary: "#6D6D72"
   tertiary: "#7F0019"
@@ -117,12 +122,6 @@ colors:
   code-dark-builtin: "#FFFFFF"
   code-dark-meta: "#C4C4C6"
 typography:
-  slide-heading:
-    fontSize: 40px
-  slide-body:
-    fontSize: 30px
-  slide-table:
-    fontSize: 27px
   display:
     fontFamily: Helvetica Neue
     fontSize: 52px
@@ -192,6 +191,10 @@ spacing:
   logo-title-size: 64px
   logo-header-size: 38px
 components:
+  slide-subheading:
+    textColor: "{colors.slide-subheading}"
+  slide-rule:
+    backgroundColor: "{colors.slide-rule}"
   slide-canvas:
     backgroundColor: "{colors.background}"
     textColor: "{colors.text-primary}"
@@ -515,6 +518,8 @@ may use slight positive tracking.
 
 ## Layout
 
+Keep the body surface white. Use a compact square marker, an open second level and unboxed table rows. Align captions with the left edge of the image. The title page and chapter headings share a broad left inset.
+
 Use more whitespace than the lab theme. Slides should feel sparse and ordered:
 one message, simple rules, and flat sections. Do not make nested cards or
 decorative panels. Paper layouts use A4 as the authoring base and may be scaled
@@ -550,5 +555,5 @@ borders and no shadow. Tables should use light rules and minimal striping.
 - Don't overuse large rounded corners.
 - Don't compress the layout by shrinking typography.
 
-Regular slide context headers use 26px type in a 52px band, with text 16px
-left of the body inset. Theme colors, weights, and accent marks remain distinct.
+Regular slide context headers use 26px type in a 52px band, with chapter
+labels aligned to the body inset. Theme colors, weights, and accent marks remain distinct.

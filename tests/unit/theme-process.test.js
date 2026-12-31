@@ -12,14 +12,14 @@ test("building one theme refreshes scoped choices from another built-in design",
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const design = path.join(root, "designs/folio/DESIGN.md");
   const original = fs.readFileSync(design, "utf8");
-  const changed = original.replace(/(slide-heading:\s+fontSize: )\d+px/, (_, prefix) => prefix + "49px");
+  const changed = original.replace("fontFamily: Noto Serif JP", "fontFamily: Test Serif");
   assert.notEqual(changed, original);
   fs.writeFileSync(design, changed);
   const build = await runProcess(process.execPath, ["bin/marpx.js", "--theme", "lab"], { cwd: root });
   assert.equal(build.status, 0, build.stderr);
   const css = fs.readFileSync(path.join(root, "themes/lab.css"), "utf8");
-  assert.match(css, /section\.type-folio[^{}]+\{[^}]*--text-slide-heading: 49px;/);
-  assert.match(css, /section\.type-lab[^{}]+\{[^}]*--text-slide-heading: 44px;/);
+  assert.match(css, /section\.type-folio[^{}]+\{[^}]*--type-heading-font: "Test Serif";/);
+  assert.doesNotMatch(css, /section\.type-\w+[^{}]+\{[^}]*--text-slide-/);
   assert.equal(fs.existsSync(path.join(root, "themes/folio.css")), false);
 });
 

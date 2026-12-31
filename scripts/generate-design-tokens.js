@@ -136,15 +136,12 @@ function exportBodyTokens(name, designCss, values) {
   };
   const heading = name === "folio" ? "display" : "headline-md";
   const type = {
-    "text-slide-heading": value("text-slide-heading"),
-    "text-slide-body": value("text-slide-body", value("text-body-md")),
-    "text-slide-table": value("text-slide-table", value("text-body-md")),
     "type-reading-size": value("text-body-md"),
     "type-heading-font": value(`font-${heading}`),
     "type-heading-weight": value(`font-weight-${heading}`),
     "type-heading-leading": value(`leading-${heading}`, "normal"),
     "type-heading-tracking": value(`tracking-${heading}`, "normal"),
-    "type-body-font": value("font-body-md"),
+    "type-body-font": value(name === "folio" ? "font-display" : "font-body-md"),
     "type-body-weight": value("font-weight-body-md"),
     "type-body-leading": value("leading-body-md", "normal"),
     "type-body-tracking": value("tracking-body-md", "normal"),
@@ -160,7 +157,8 @@ function exportBodyTokens(name, designCss, values) {
       : value("color-strong-ink", value("color-accent-strong")),
     "bg-gray-5": value("color-surface-muted"),
     "palette-link": name === "toshiba" ? value("color-tertiary") : "var(--fg)",
-    "palette-table-header": value("color-table-header", value("color-surface-muted")),
+    "palette-table-header": value("color-slide-table-fill", "transparent"),
+    "palette-table-ink": value("color-slide-table-ink", "var(--fg)"),
     "palette-invert-text": value("color-on-primary"),
     "palette-invert-bg": value("color-primary"),
     "palette-invert-muted": value("color-muted-invert"),

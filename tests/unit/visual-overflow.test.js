@@ -612,17 +612,17 @@ Body text on a smaller base
     ]);
 
     // The theme's small utilities stay above the body floor.
-    assert.equal(sizeOf(2, "Extra small utility").fontPx, 24);
-    assert.equal(sizeOf(2, "Smallest utility").fontPx, 16);
+    assert.equal(sizeOf(2, "Extra small utility").fontPx, 21);
+    assert.equal(sizeOf(2, "Smallest utility").fontPx, 14);
     assert.deepEqual(bySlide[2].smallText, []);
 
     // Footnotes, citation markers, and captions use the lower floor, and
     // text inside a nested SVG is not measured.
-    assert.equal(sizeOf(3, "[1] Default footnote.").fontPx, 14);
+    assert.equal(sizeOf(3, "[1] Default footnote.").fontPx, 15);
     assert.equal(sizeOf(3, "[1] Default footnote.").secondary, true);
     assert.equal(sizeOf(3, "[1]").secondary, true);
     assert.equal(sizeOf(3, "Figure caption").secondary, true);
-    assert.equal(sizeOf(3, "Figure caption").fontPx, 19.5);
+    assert.equal(sizeOf(3, "Figure caption").fontPx, 22);
     assert.equal(sizeOf(3, "diagram label"), undefined);
     assert.deepEqual(bySlide[3].smallText, []);
 
@@ -638,7 +638,7 @@ Body text on a smaller base
 
     // Transforms count toward the rendered size.
     assert.deepEqual(bySlide[5].smallText, [
-      { label: '"Scaled down text"', fontPx: 9.6, floorPx: 12, secondary: false },
+      { label: '"Scaled down text"', fontPx: 8.4, floorPx: 12, secondary: false },
     ]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -1,8 +1,5 @@
 /* Generated from designs/toshiba/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
 section.type-toshiba:where(:has(> .body):not(.title, :has(> .paper-header))) {
-  --text-slide-heading: 44px;
-  --text-slide-body: 32px;
-  --text-slide-table: 28px;
   --type-reading-size: 26px;
   --type-heading-font: "Noto Sans JP";
   --type-heading-weight: 700;
@@ -23,7 +20,8 @@ section.palette-toshiba:where(:has(> .body):not(.title, :has(> .paper-header))) 
   --color-strong: #000000;
   --bg-gray-5: #f7f9fa;
   --palette-link: #0064d2;
-  --palette-table-header: #f7f9fa;
+  --palette-table-header: #e6eef6;
+  --palette-table-ink: #123f6b;
   --palette-invert-text: #ffffff;
   --palette-invert-bg: #000000;
   --palette-invert-muted: #d8d8d8;

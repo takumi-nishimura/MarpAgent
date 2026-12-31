@@ -1,0 +1,15 @@
+/* Projection sizes stay constant across designs and type-* choices. */
+@theme static {
+  --text-slide-heading: 40px;
+  --text-slide-body: 30px;
+  --text-slide-table: 28px;
+  --text-slide-subheading: 1.08em;
+}
+
+section:where(:not(.title,.divider,.closing,.blank,[data-marpagent-scroll],:has(> .paper-header))) > :where(.body) h3 {
+  font-size: var(--text-slide-subheading);
+}
+
+section:where(:not(.title,.divider,.closing,.blank,[data-marpagent-scroll],:has(> .paper-header))) :where(.body .marpagent-column) pre:where(:has(> code)) {
+  font-size: 22px;
+}

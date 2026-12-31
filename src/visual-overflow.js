@@ -119,6 +119,7 @@ function renderToHtml(deckPath, options = {}) {
         cwd: copiedDeckDir,
         env: {
           ...process.env,
+          MARP_AGENT_COMPARE_THEME: options.theme?.name || "",
           MARP_AGENT_D2_CWD: process.env.MARP_AGENT_D2_CWD || path.dirname(path.resolve(deckPath)),
         },
         encoding: "utf8",

@@ -18,7 +18,7 @@
                 const body = section.querySelector(":scope > .body");
                 if (!body || !section.isConnected) continue;
                 const notes = section.matches(selector)
-                    ? [...section.querySelectorAll(":scope > .footnote, :scope > footer, :scope > .slide-logos")]
+                    ? [...section.querySelectorAll(":scope > .footnote, :scope > footer, :scope > .slide-logos, :scope > .brand-row")]
                     : [];
                 const slide = section.getBoundingClientRect();
                 // Rectangles include presentation/overview scaling; margins use
@@ -26,6 +26,7 @@
                 const scale = slide.height / section.offsetHeight;
                 if (!Number.isFinite(scale) || scale <= 0) continue;
                 const tops = [];
+                let sourceGap = 0;
                 for (const note of notes) {
                     if (!observed.has(note)) {
                         resize?.observe(note);
@@ -34,13 +35,16 @@
                     }
                     if (note.classList.contains("slide-logos") && getComputedStyle(note).backgroundImage === "none") continue;
                     const rect = note.getBoundingClientRect();
-                    if (rect.height > 0 && rect.width > 0) tops.push((rect.top - slide.top) / scale);
+                    if (rect.height <= 0 || rect.width <= 0) continue;
+                    tops.push((rect.top - slide.top) / scale);
+                    // Keep sources separate even when dense content uses zero row gap.
+                    if (note.matches(".footnote, footer")) sourceGap = 12;
                 }
                 let value = "";
                 if (tops.length) {
                     const style = getComputedStyle(section);
                     const bottom = section.offsetHeight - number(style.borderBottomWidth) - number(style.paddingBottom);
-                    const gap = number(getComputedStyle(body).rowGap);
+                    const gap = Math.max(sourceGap, number(getComputedStyle(body).rowGap));
                     const reserve = Math.ceil(Math.max(0, bottom - Math.min(...tops) + gap) * 64) / 64;
                     // Retain section- or body-local author overrides as a floor.
                     value = `max(var(--body-bottom-safe), ${reserve}px)`;

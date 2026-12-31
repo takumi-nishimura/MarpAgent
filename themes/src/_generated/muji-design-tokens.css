@@ -1,5 +1,7 @@
 /* Generated from designs/muji/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
 @theme {
+  --color-slide-subheading: #393739;
+  --color-slide-rule: #494949;
   --color-primary: #3c3c43;
   --color-secondary: #6d6d72;
   --color-tertiary: #7f0019;
@@ -121,9 +123,6 @@
   --font-caption: "Helvetica Neue";
   --font-label-md: "Helvetica Neue";
   --font-header-label: "Helvetica Neue";
-  --text-slide-heading: 40px;
-  --text-slide-body: 30px;
-  --text-slide-table: 27px;
   --text-display: 52px;
   --text-headline-lg: 44px;
   --text-headline-md: 32px;

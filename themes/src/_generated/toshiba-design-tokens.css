@@ -1,5 +1,9 @@
 /* Generated from designs/toshiba/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
 @theme {
+  --color-slide-table-fill: #e6eef6;
+  --color-slide-table-ink: #123f6b;
+  --color-slide-label: #154b79;
+  --color-slide-rule: #205683;
   --color-primary: #000000;
   --color-secondary: #505054;
   --color-tertiary: #0064d2;
@@ -102,9 +106,6 @@
   --font-caption: "Noto Sans JP";
   --font-label-md: "Noto Sans JP";
   --font-header-label: "Noto Sans JP";
-  --text-slide-heading: 44px;
-  --text-slide-body: 32px;
-  --text-slide-table: 28px;
   --text-display: 72px;
   --text-headline-lg: 56px;
   --text-headline-md: 40px;

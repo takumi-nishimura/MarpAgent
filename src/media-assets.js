@@ -199,7 +199,7 @@ function copyDeckForRender(deckPath, destinationDir) {
   }
   const markdown = fs.readFileSync(deckPath, "utf8");
   const references = extractMediaReferences(markdown);
-  collectCssUrls(extractFrontmatter(markdown), 0, references);
+  collectFrontmatterMedia(extractFrontmatter(markdown), 0, references);
   const referenced = new Set(
     references
       .map(({ reference }) => resolveLocalReference(reference, deckDir))
@@ -254,6 +254,20 @@ function copyDeckForRender(deckPath, destinationDir) {
   }
 }
 
+function collectFrontmatterMedia(content, offset, references) {
+  collectCssUrls(content, offset, references);
+  if (!content.includes("logos")) return;
+  const yaml = require("yaml");
+  const logos = yaml.parseDocument(content).get("logos", true);
+  if (!yaml.isSeq(logos)) return;
+  for (const entry of logos.items) {
+    const src = yaml.isMap(entry) && entry.get("src", true);
+    if (yaml.isScalar(src) && typeof src.value === "string") {
+      references.push({ reference: src.value, index: offset + src.range[0] });
+    }
+  }
+}
+
 function extractFrontmatter(markdown) {
   return frontmatterForMarkdown(markdown)?.content || "";
 }
@@ -268,7 +282,7 @@ function extractDeckMediaReferences(markdown) {
   if (frontmatter) {
     const opening = /^\uFEFF?-{3,}[ \t]*(?:\r\n|\r|\n)/.exec(markdown);
     const globals = [];
-    collectCssUrls(frontmatter, opening?.[0].length || 0, globals);
+    collectFrontmatterMedia(frontmatter, opening?.[0].length || 0, globals);
     references.push(
       ...globals.map((item) => ({ ...item, scope: "frontmatter" })),
     );
@@ -305,7 +319,7 @@ function findMissingAssets(
   if (slides.length === 0) return [];
 
   const frontmatterReferences = [];
-  collectCssUrls(extractFrontmatter(markdown), 0, frontmatterReferences);
+  collectFrontmatterMedia(extractFrontmatter(markdown), 0, frontmatterReferences);
 
   const referencesBySource = extractMediaReferences(markdown);
   const lines = sourceLines(markdown);

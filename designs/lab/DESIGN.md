@@ -2,6 +2,9 @@
 version: alpha
 name: MarpAgent Lab
 description: Research presentation design system for MarpAgent lab slides and A-series paper layouts.
+figures:
+  d2Theme: 0
+  d2Colors: {B1: "#253849", B6: "#ffffff", N7: "#ffffff"}
 colors:
   primary: "#202228"
   secondary: "#7F7F7F"
@@ -105,12 +108,6 @@ colors:
   code-dark-builtin: "#E6C07B"
   code-dark-meta: "#56B6C2"
 typography:
-  slide-heading:
-    fontSize: 44px
-  slide-body:
-    fontSize: 32px
-  slide-table:
-    fontSize: 28px
   display:
     fontFamily: Noto Sans JP
     fontSize: 65px
@@ -633,10 +630,12 @@ remain unbroken.
 
 ## Layout
 
+Center the title above a fine rule and keep the author on the right. On regular pages, a single rule separates the heading from the evidence. Align list levels with a short hanging indent. Group numerical columns with a firm baseline under the labels and align captions to the start of the figure.
+
 The slide canvas is fixed at **1280 x 720**. Regular slides use a horizontal
 safe area of 5% of the canvas width, capped by `spacing.slide-x` at 64px. The
 52px header uses the smaller `header-label` typography to distinguish context
-from the main heading. Header text sits 16px left of the body inset; a 24px
+from the main heading. Header text aligns to the body inset with 18px of
 clearance separates the header from content. Title, paper, and scroll layouts
 retain their own frames. Layout stays stable across preview, PDF, and overview.
 
@@ -721,5 +720,5 @@ from the theme before skills recommend it in generated slides.
   authoring escapes.
 - Don't let DESIGN.md prose become Tailwind class detection input.
 
-Regular slide context headers use 26px type in a 52px band, with text 16px
-left of the body inset. Theme colors, weights, and accent marks remain distinct.
+Regular slide context headers use 26px type in a 52px band, with chapter
+labels aligned to the body inset. Theme colors, weights, and accent marks remain distinct.

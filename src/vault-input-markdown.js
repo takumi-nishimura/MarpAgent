@@ -25,6 +25,10 @@ const globalDirectives = new Set([
     "size",
     "style",
     "theme",
+    "logos",
+    "logoDisplay",
+    "plotStyle",
+    "plotPalette",
     "lang",
     "title",
     "description",
@@ -201,6 +205,14 @@ function selectDirectives(doc, rewriteAsset, frontmatter = false) {
         const name = key.value;
         if (!(allowedDirective(name) || (frontmatter && name === "marp")))
             continue;
+        if (name === "logos") {
+            if (!isSeq(value) || !value.items.every((entry) => isMap(entry) && isScalar(entry.get("src", true))))
+                throw new Error("Expected logos entries with a scalar src.");
+            directives.logos = require("../scripts/slide-logos").logoSources(value.toJSON()).map((src) => ({
+                src: rewriteAsset(src, { expectedKind: "image" }),
+            }));
+            continue;
+        }
         if (
             value !== null &&
             !isScalar(value) &&

@@ -5,6 +5,17 @@ Use the normal Marp heading and slide separator. Keep Markdown outside raw HTML 
 so Obsidian Live Preview can render headings and embeds. Tables use ordinary Markdown, with alignment
 specified in the separator row. Existing HTML decks still render.
 
+## Research results and sources
+
+Align conditions and measurements in one table with shared units, or label
+the plotted values directly. Group evidence with whitespace and alignment.
+Avoid repeated tinted cards, rounded frames and badges around individual
+results, including inside custom SVGs. Keep the interpretation next to the
+evidence and put sources in a direct `.footnote` or footer. These retain at
+least 12px of separation from the body box even with a smaller row gap.
+Check the actual last line when a figure has a fixed size or a source is
+positioned by hand.
+
 ## Columns and alignment
 
 Write each control on its own top-level line. Leave a blank line between
@@ -207,6 +218,34 @@ data, links, image marks, custom configuration, selection parameters or
 user-defined expressions. The renderer limits each chart to 256 KiB of
 input, 2 MiB of output and five seconds. For a precomputed research figure,
 embed its SVG or PNG directly.
+
+### Plot settings
+
+[Research figures](../template/research-figures.md) pairs a theme-aware D2
+diagram with a Vega-Lite chart. The same chart defaults apply across slide
+themes and in Vault exports. Both front matter settings are optional.
+
+```yaml
+---
+marp: true
+theme: folio
+plotStyle: whitegrid
+plotPalette: deep
+---
+```
+
+- `whitegrid` adds pale grid lines to quantitative and temporal axes.
+  Choose `white` to omit them. Both use a white plot background.
+- `deep` and `colorblind` provide Seaborn-compatible categorical colors.
+  Set an explicit scale domain and range to preserve condition assignments
+  across plots with different category orders or missing categories.
+- Chart labels use Arial, Helvetica and Japanese sans-serif fallbacks.
+  The type choice follows the [Nature figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/)
+  and [PLOS figure specifications](https://journals.plos.org/plosone/s/figures).
+  The 20px labels and 22px axis titles are for projection. SVG scaling
+  changes their displayed size. Explicit chart properties take precedence.
+- The renderer supplies these defaults. Keep the existing restrictions on
+  inline data and custom configuration. No Python runtime is required.
 
 ## Checks
 

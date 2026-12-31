@@ -24,6 +24,8 @@ markの例は，原文「結果は`<mark>同じ測定条件に限り有効</mark
 
 新しい明暗例は[lab-emphasis-slide.md](../fixtures/lab-emphasis-slide.md)．採用判断は[ADR-0011](decisions/ADR-0011-separate-lab-emphasis-from-contextual-highlighting.md)へ記録した．`.marker`は既存の細い帯として動作するが，新規原稿では導入しない．旧原稿を編集する場合は意図を確認してemまたはmarkを選び，自動置換や警告は行わない．旧typography fixtureの.marker／「要確認」は過去の比較と互換性確認用に保持する．
 
+通常スライドの現行サイズは[テーマ仕様](theme-contract.md)を参照．以下の比較値は初回の検証時点のもの．
+
 ## Inventory
 
 既定変更の比較基準は `1f303a5` の plain lab，実装は `9bd58e1`．既存 fixture と `decks/example/slide.md` の内容・列順・画像は変更しない．active fixture は `fixtures/lab-typography-slide.md` へ改名し，通常・表紙・invert の追加 class を除いた．日本語の強調・複数行マーカー・明暗背景を検査する汎用 smoke であり，#54 の代表 fixture を置き換えない．

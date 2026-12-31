@@ -2,7 +2,14 @@
 version: alpha
 name: Toshiba
 description: Toshiba presentation design system for MarpAgent slides and A-series paper layouts.
+figures:
+  d2Theme: 4
+  d2Colors: {B1: "#0057b0", B6: "#edf4fb", N7: "#ffffff"}
 colors:
+  slide-table-fill: "#E6EEF6"
+  slide-table-ink: "#123F6B"
+  slide-label: "#154B79"
+  slide-rule: "#205683"
   primary: "#000000"
   secondary: "#505054"
   tertiary: "#0064D2"
@@ -98,12 +105,6 @@ colors:
   code-dark-builtin: "#E6C07B"
   code-dark-meta: "#56B6C2"
 typography:
-  slide-heading:
-    fontSize: 44px
-  slide-body:
-    fontSize: 32px
-  slide-table:
-    fontSize: 28px
   display:
     fontFamily: Noto Sans JP
     fontSize: 72px
@@ -183,6 +184,13 @@ spacing:
   logo-title-size: 80px
   logo-header-size: 44px
 components:
+  slide-table-heading:
+    backgroundColor: "{colors.slide-table-fill}"
+    textColor: "{colors.slide-table-ink}"
+  slide-label:
+    textColor: "{colors.slide-label}"
+  slide-rule:
+    backgroundColor: "{colors.slide-rule}"
   slide-canvas:
     backgroundColor: "{colors.neutral}"
     textColor: "{colors.on-surface}"
@@ -541,6 +549,8 @@ short phrases that must remain unbroken.
 
 ## Layout
 
+Use the red vertical rule from the title to locate a page heading when no context header is present. Blue column headings and a thin baseline distinguish labels from measurements. Keep diagonal bands on the title page.
+
 The slide canvas is fixed at **1280 x 720**. The horizontal safe area is 56px,
 with a 52px full-bleed header on non-title slides. The extra inset mirrors the
 website's broad content gutters and gives technical figures room to breathe.
@@ -635,5 +645,5 @@ from the theme before skills recommend it in generated slides.
   authoring escapes.
 - Don't let DESIGN.md prose become Tailwind class detection input.
 
-Regular slide context headers use 26px type in a 52px band, with text 16px
-left of the body inset. Theme colors, weights, and accent marks remain distinct.
+Regular slide context headers use 26px type in a 52px band, with chapter
+labels aligned to the body inset. Theme colors, weights, and accent marks remain distinct.

@@ -93,9 +93,9 @@ for (const theme of ["lab", "muji", "toshiba"]) {
     }
 
     test(`${theme}: source order, explicit reserve, late footnote growth, and print keep the contract`, async ({ page }) => {
-        await render(page, { theme, reserve: "120px", noteFirst: true });
+        await render(page, { theme, reserve: "140px", noteFirst: true });
         const before = await layout(page);
-        expect(before.body.bottom).toBeCloseTo(before.slide.height - 120, 1);
+        expect(before.body.bottom).toBeCloseTo(before.slide.height - 140, 1);
         expect(before.order.indexOf("footnote")).toBeLessThan(before.order.indexOf("body"));
         await page.locator(".footnote").evaluate((element) => {
             element.innerHTML += "<br>Additional source detail.".repeat(8);
@@ -171,4 +171,15 @@ test("excessive required text stays visible to diagnostics with a direct footnot
     expect(audit.clipped.length + audit.overlaps.length).toBeGreaterThan(0);
     expect(audit.smallText).toHaveLength(0);
     expect((await layout(page)).overflow).toBe("visible");
+});
+
+test("a zero row gap still separates a dense body from the source", async ({ page }) => {
+    await render(page);
+    await page.locator(".body").evaluate((body) => {
+        body.style.rowGap = "0px";
+        body.style.setProperty("--body-bottom-safe", "0px");
+    });
+    await settle(page);
+    const box = await layout(page);
+    expect(box.footnote.top - box.body.bottom).toBeCloseTo(12, 1);
 });

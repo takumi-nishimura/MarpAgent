@@ -11,8 +11,6 @@ colors:
   accent-strong: "#145C75"
   emphasis: "#83C9CA"
 typography:
-  slide-heading:
-    fontSize: 42px
   display:
     fontFamily: Noto Sans JP
     fontSize: 64px
@@ -66,9 +64,8 @@ Shared components and named color schemes have defaults that can be overridden h
 
 ## Typography
 
-Set the cover title (`display`), page heading (`slide-heading`) and body
-copy (`body-md`) independently. Check a long heading above a figure and
-caption when choosing the page scale.
+Set the cover title (`display`) and reading type (`body-md`). Ordinary slides
+use the shared projection scale. Check a long heading above a captioned figure.
 
 ## Layout
 

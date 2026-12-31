@@ -1,0 +1,74 @@
+/* The page number owns the outermost slot. No slot for unnumbered slides. */
+section[data-marpagent-auto-body]:not(.title, :has(> .paper-header)),
+section.title[data-logo-mode] {
+  --number-slot: 0px;
+  &[data-marpit-pagination] { --number-slot: 82px; }
+
+  &[data-marpit-pagination]:has(> header)::after {
+    inset: calc(var(--context-top, 0px) + (var(--header-height) - 24px) / 2) var(--padding-x) auto auto;
+    width: auto;
+    padding: 0;
+    line-height: 24px;
+    text-align: right;
+  }
+
+  > .slide-logos { right: calc(var(--padding-x) + var(--number-slot)); }
+}
+
+section[data-marpagent-auto-body][data-marpit-pagination]:not(.title):not(:has(> .paper-header)) > header:not(.paper-header) {
+  padding-right: calc(var(--padding-x) + var(--number-slot));
+  &::after { right: var(--number-slot); }
+}
+
+/* Explicit logo lists and display policies supersede legacy backgrounds. */
+section[data-logo-mode] {
+  --logos-dark: none !important;
+  --logos-light: none !important;
+  > .slide-logos { display: none; }
+  &:has(> .paper-header) .brand-row { display: none; }
+  & .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+    line-height: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    & > img {
+      display: block;
+      width: auto;
+      height: var(--brand-height, 24px);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      object-fit: contain;
+    }
+  }
+  & > header .brand-row {
+    --brand-height: 28px;
+    margin-left: auto;
+    padding-left: 24px;
+    max-width: 65%;
+  }
+  & > .brand-row {
+    position: absolute;
+    bottom: 18px;
+    right: calc(var(--padding-x) + var(--number-slot, 0px));
+    max-width: calc(100% - 2 * var(--padding-x) - var(--number-slot, 0px));
+  }
+  &.title > .brand-row { --brand-height: 48px; }
+  &:has(> .brand-row) > :is(.footnote, footer:not(.paper-footer)) {
+    bottom: 54px;
+    left: var(--padding-x);
+    right: var(--padding-x);
+    margin-block: 0;
+  }
+  &:has(> .brand-row)[data-marpit-pagination]::after {
+    inset: auto var(--padding-x) 18px auto;
+    width: auto;
+    line-height: 24px;
+    padding: 0;
+    text-align: right;
+  }
+}

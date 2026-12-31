@@ -372,12 +372,47 @@ Autofix changes tiny typography classes in HTML `class` attributes and removes
 plain `<small>` wrappers. It preserves image URLs, prose, code examples, and
 the original line endings. Use `--autofix --dry-run` to inspect the edits.
 
+### Personal theme packages
+
+Use `marpx theme list` to see the origin of each name. A deck selects one
+package with the usual YAML field `theme: ocean`. Set this field in the
+front matter. Keep personal packages outside the project and Vault.
+
+```sh
+marpx theme new ocean
+marpx theme validate ocean
+marpx theme preview ocean
+marpx talk.md --compare-themes lab,ocean -o review.html
+```
+
+By default packages live in `~/.config/marpagent/themes/<name>/`.
+An optional `~/.config/marpagent/config.yaml` replaces the search list.
+New packages go under the first root. Relative paths resolve from the
+configuration directory. Set `MARP_AGENT_CONFIG_HOME` to relocate it.
+
+```yaml
+themePaths:
+  - themes
+  - ~/Documents/group/themes
+```
+
+Names must start with a lowercase ASCII letter and contain only lowercase
+letters, digits and hyphens. Duplicate names are errors. The CLI will not
+overwrite an existing package. Use trusted packages only. Exports and
+explicit comparisons include the selected artwork. Review them before sharing.
+
+Start with the generated example. Edit the CSS imported from `theme.css`,
+then rerun preview or validation. The optional slide classes `divider`,
+`closing` and `blank` select chapter, closing and plain backgrounds.
+They do not add pages or change pagination. Use `_paginate: false` to hide
+the number. See [the package contract](theme-contract.md#runtime-packages).
+
 ### Compare themes
 
-Use a comma-separated list of two or more distinct compiled themes. The first
-theme is the reference. `all` starts with `lab` and includes every compiled
-theme under `themes/`. A final bare `--compare-themes` also selects all themes.
-After editing a design, rebuild it with `marpx --theme` before comparing.
+Use a comma-separated list of distinct names. The first theme is the
+reference. A bare `--compare-themes` or `all` starts with lab and includes
+the built-in themes only. Name personal packages explicitly. Rebuild
+compiled themes after editing them. Runtime packages need no build.
 
 ```sh
 marpx decks/example/slide.md --compare-themes all
@@ -713,6 +748,39 @@ flowchart TD
   A["Long first line<br/>Short second line"] --> B[Output]
 ```
 ````
+
+### Slide logos
+
+Use an ordered list of images for wide wordmarks or multiple affiliations.
+The same list works across lab, folio, muji and toshiba.
+
+```yaml
+---
+marp: true
+theme: lab
+paginate: true
+logos:
+  - src: shared/logos/marp-logo.svg
+  - src: assets/img/partner.svg
+logoDisplay: all
+---
+```
+
+Replace the example paths with your own files. In Vault mode use paths relative
+to the Markdown file inside the Vault. The logo list overrides CSS background
+logos. Omit the list to keep existing CSS logos.
+
+| logoDisplay | Pages |
+| --- | --- |
+| `all` (default) | All slides |
+| `none` | No logos |
+| `cover` | Slides with the `title` class |
+| `cover-close` | Title slides and the last visible slide |
+
+On ordinary slides the page number sits at the outside edge of the context
+header or at bottom right when there is no header and logos are present.
+Without a header, place sources in a `.footnote` above the logo row.
+Check the layout after adding logos to dense slides.
 
 ### Title logo sizing
 

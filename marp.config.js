@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { plotStyle } = require("./src/plot-style");
 const { Marp } = require("@marp-team/marp-core/full");
 const { ensureCustomSizesForMarkdown } = require("./src/canvas-size");
 const { normalizeMarkdown } = require("./src/markdown-input");
@@ -134,6 +135,7 @@ module.exports = {
             .use(marpGithubAlertsPlugin)
             .use(marpScrollSlidesPlugin)
             .use(marpAutoBodyPlugin)
+            .use(require("./scripts/slide-logos").slideLogos)
             .use(marpContentsPlugin)
             .use(marpMarkdownLayoutPlugin)
             .use(marpColumnSharesPlugin);
@@ -147,6 +149,22 @@ module.exports = {
         );
         const _render = base.render.bind(base);
         base.render = (markdown, env) => {
+            const name = process.env.MARP_AGENT_COMPARE_THEME ||
+                require("./src/canvas-size").readFrontmatterValue(markdown, "theme");
+            base.markdown.plotStyle = plotStyle(markdown);
+            base.markdown.figureStyle = {};
+            if (name) {
+                const { registry, loadTheme } = require("./src/theme-registry");
+                const themes = registry();
+                if (themes.has(name)) {
+                    const theme = loadTheme(name, themes);
+                    if (!process.env.MARP_AGENT_COMPARE_THEME && (!themes.get(name).css || !base.themeSet.has(name))) {
+                        const registered = base.themeSet.add(theme.css);
+                        if (registered.name !== name) throw new Error("Theme name mismatch: " + name);
+                    }
+                    base.markdown.figureStyle = theme.figures;
+                } else if (!base.themeSet.has(name)) throw new Error("Unknown theme: " + name);
+            }
             ensureCustomSizesForMarkdown(base, markdown);
             const result = _render(markdown, env);
             const resources = sharedContext(env);

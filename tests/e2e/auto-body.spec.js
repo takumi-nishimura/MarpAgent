@@ -69,9 +69,9 @@ Text and supporting evidence.
         expect(layout[0].footer.right).toBeLessThan(layout[0].logo.left);
         expect(layout[1].logo).toBeNull();
         expect(layout[1].header.bottom - layout[1].header.top).toBeGreaterThanOrEqual(52);
-        expect(layout[1].heading.top - layout[1].header.bottom).toBeCloseTo(24, 1);
+        expect(layout[1].heading.top - layout[1].header.bottom).toBeCloseTo(18, 1);
         expect(layout[1].headerFont).toBe("26px");
-        expect(layout[1].heading.left - layout[1].headerLeft).toBeCloseTo(16, 1);
+        expect(layout[1].heading.left - layout[1].headerLeft).toBeCloseTo(0, 1);
         expect(
             await page.locator("section").first().locator("header").count(),
         ).toBe(0);

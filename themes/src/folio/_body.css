@@ -21,7 +21,7 @@ section:not(.title):not(:has(> .paper-header)) {
     text-align: start;
   }
 
-  .body th { background: var(--bg-gray-5); }
+  :where(.body) th { background: var(--bg-gray-5); }
   .body tbody tr:nth-child(even) { background: transparent; }
 
   .body figure:not(.figure-natural):has(> img) > figcaption {

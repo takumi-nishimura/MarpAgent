@@ -90,15 +90,15 @@ test("plain lab uses readable type roles and preserves colored emphasis", async 
 }) => {
     const value = await render(page);
     expect(value.strong.weight).toBe("700");
-    expect(value.body.size).toBe(32);
-    expect(value.body.leading).toBe(48);
-    expect(value.heading.size).toBe(44);
-    expect(value.heading.leading).toBeCloseTo(52.8, 1);
+    expect(value.body.size).toBe(30);
+    expect(value.body.leading).toBe(45);
+    expect(value.heading.size).toBe(40);
+    expect(value.heading.leading).toBeCloseTo(48, 1);
     expect(value.strong.color).not.toBe(value.body.color);
-    expect(value.caption.size).toBe(19.5);
-    expect(value.caption.leading).toBeCloseTo(25.35, 1);
-    expect(value.footnote.size).toBe(14);
-    expect(value.footnote.leading).toBeCloseTo(19.6, 1);
+    expect(value.caption.size).toBe(22);
+    expect(value.caption.leading).toBeCloseTo(28.6, 1);
+    expect(value.footnote.size).toBe(15);
+    expect(value.footnote.leading).toBeCloseTo(21, 1);
     expect(value.table.size).toBe(28);
     expect(value.emphasis.background).toContain("linear-gradient");
     expect(value.marker.background).toContain("linear-gradient");
@@ -269,7 +269,7 @@ test("lab marker changes preserve authored paint and the other surfaces", async 
     expect(overridden.strong.weight).toBe("700");
 });
 
-test("plain lab preserves deck overrides and the independent paper and other-theme scales", async ({
+test("plain lab preserves deck overrides and the paper scale and shared projection sizes", async ({
     page,
 }) => {
     const paper = await render(page, { paper: true });
@@ -278,15 +278,15 @@ test("plain lab preserves deck overrides and the independent paper and other-the
     expect(paper.strong.weight).toBe("500");
     expect(paper.caption.size).toBe(7);
     expect(paper.footnote.size).toBe(4);
-    for (const [theme, bodySize, canvasSize, strongWeight] of [
-        ["muji", 30, 24, "500"],
-        ["toshiba", 32, 26, "700"],
+    for (const [theme, bodySize, strongWeight] of [
+        ["muji", 30, "500"],
+        ["toshiba", 30, "700"],
     ]) {
         const value = await render(page, { theme });
         expect(value.body.size).toBe(bodySize);
         expect(value.strong.weight).toBe(strongWeight);
-        expect(value.caption.size).toBeCloseTo(canvasSize * 0.6, 1);
-        expect(value.footnote.size).toBeCloseTo(canvasSize * 0.4, 1);
+        expect(value.caption.size).toBeCloseTo(22, 1);
+        expect(value.footnote.size).toBeCloseTo(15, 1);
     }
     await render(page, {
         style: "section { --font-body: serif; font-size: 28px; line-height: 1.6; } section h2 { font-size: 60px; } section figcaption { font-size: 21px; } section .footnote { font-size: 16px; }",
@@ -372,7 +372,7 @@ for (const size of ["16:9", "4:3"]) {
                 expect(figure.figure.bottom).toBeLessThanOrEqual(
                     figure.availableBottom + 1,
                 );
-                expect(figure.captionSize).toBe(19.5);
+                expect(figure.captionSize).toBe(22);
             }
         }
     });
