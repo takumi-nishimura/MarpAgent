@@ -1,0 +1,91 @@
+section:not(:has(> .paper-header)) {
+    --highlight: #bf260d;
+    --color-strong: #bf260d;
+    --swiss: #fa4926;
+    font-family: "Helvetica Neue", "Noto Sans JP", sans-serif;
+}
+section.title:not(.cover-plain, .cover-photo, [class*="cover-"]) {
+    background: var(--swiss);
+    color: #111;
+    padding-inline: 5% 29%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+section.title:not([class*="cover-"]) h1 {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.23;
+    text-align: left;
+    margin: 0;
+}
+section.title:not([class*="cover-"])::before {
+    content: "";
+    position: absolute;
+    width: 21%;
+    aspect-ratio: 1;
+    bottom: 8%;
+    right: 5%;
+    background: #111;
+    clip-path: polygon(
+        0 0,
+        28% 0,
+        28% 72%,
+        100% 72%,
+        100% 100%,
+        0 100%,
+        0 0,
+        36% 0,
+        100% 0,
+        100% 64%,
+        72% 64%,
+        72% 28%,
+        36% 28%,
+        36% 0
+    );
+}
+section:not(.title, .blank, .invert):not(:has(> .paper-header)):not(
+        [data-marpagent-scroll]
+    ) {
+    padding-left: 10%;
+    font-size: 26px;
+    line-height: 1.46;
+    --body-bottom-safe: 28px;
+    --padding-x: 48px;
+    background: linear-gradient(to right, var(--swiss) 7.5%, white 7.5%);
+    & > h2 {
+        font:
+            800 40px/1.25 "Helvetica Neue",
+            "Noto Sans JP",
+            sans-serif;
+        letter-spacing: -0.04em;
+        border-bottom: 4px solid;
+        padding-bottom: 0.24em;
+    }
+    &::after {
+        content: attr(data-marpit-pagination);
+        top: 2%;
+        bottom: auto;
+        right: auto;
+        left: 0;
+        width: 7.5%;
+        padding: 0;
+        text-align: center;
+        color: #111;
+        font: bold 1.55em/1 Arial;
+    }
+}
+section.title:not([class*="cover-"]) > header {
+    position: absolute;
+    top: 7%;
+    left: 5%;
+    width: 90%;
+    text-align: left;
+    padding-top: 0.45em;
+    border-top: 5px solid;
+    color: inherit;
+}
+section.title:not([class*="cover-"]) .author {
+    text-align: left;
+    margin-top: 1.5em;
+}

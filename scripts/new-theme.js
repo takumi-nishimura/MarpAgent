@@ -108,7 +108,6 @@ function themeCssTemplate(name) {
 @import "./_shared/_code.css";
 @import "./_shared/_colorschemes.css";
 @import "./_shared/_scroll.css";
-@import "./_shared/_context-header.css";
 @import "./${name}/_body.css";
 @import "./_shared/_body-choices.css";
 @import "./_shared/_covers.css";
@@ -133,6 +132,8 @@ section {
   --logo-title-size: var(--spacing-logo-title-size, 80px);
   --logo-header-size: var(--spacing-logo-header-size, 40px);
 }
+
+@import "./_shared/_context-header.css";
 `;
 }
 

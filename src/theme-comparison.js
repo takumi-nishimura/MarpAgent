@@ -1,24 +1,22 @@
 const fs = require("node:fs");
-const path = require("node:path");
 const { findCustomPixelSizes, injectCustomSizeMetadata } = require("./canvas-size");
 const { validateDeckWithVisualCheck } = require("./deck-validator");
 const { buildSlideMap, renderedSlides, findSlideByDisplayedPage } = require("./slide-map");
 const { measureThemeInPage } = require("./theme-metrics");
 const { measureRenderedSlides } = require("./visual-overflow");
 
-const THEME_DIRECTORY = path.join(__dirname, "..", "themes");
+const { registry, loadTheme } = require("./theme-registry");
 
 function resolveThemes(list) {
-  const available = fs.readdirSync(THEME_DIRECTORY, { withFileTypes: true })
-    .filter((file) => file.isFile() && /^[a-z][a-z0-9-]*\.css$/.test(file.name))
-    .map((file) => file.name.slice(0, -4))
-    .sort();
+  const available = [...registry().values()]
+    .filter(item => list !== "all" || item.source === "built-in")
+    .map(item => item.name).sort();
   const names = list === "all"
     ? [...available.filter((name) => name === "lab"), ...available.filter((name) => name !== "lab")]
     : list.split(",").map((name) => name.trim());
   for (const name of names) {
     if (!available.includes(name)) {
-      throw new Error(`Unknown theme "${name}". Compiled themes: ${available.join(", ")}.`);
+      throw new Error(`Unknown theme "${name}". Available themes: ${available.join(", ")}.`);
     }
   }
   if (names.length < 2 || new Set(names).size !== names.length) {
@@ -84,7 +82,7 @@ async function compareThemes(deckPath, { themes, selector, output, vaultRoot }) 
   const totals = [];
 
   for (const name of names) {
-    const css = fs.readFileSync(path.join(THEME_DIRECTORY, name + ".css"), "utf8");
+    const css = loadTheme(name).css;
     const theme = { name, css: injectCustomSizeMetadata(css, sizes) };
     let metrics;
     let measurement;
