@@ -69,9 +69,10 @@ function validate(value, depth = 0, inline = false) {
     }
 }
 
-const font = "Noto Sans JP, Hiragino Kaku Gothic ProN, Meiryo, sans-serif";
+const style = JSON.parse(process.env.MARP_CHART_STYLE || "{}");
+const font = "Arial, Helvetica, Noto Sans JP, Hiragino Kaku Gothic ProN, Meiryo, sans-serif";
 const config = {
-    background: "transparent",
+    background: "white",
     view: {
         continuousWidth: 620,
         continuousHeight: 320,
@@ -83,33 +84,28 @@ const config = {
     axis: {
         labelFont: font,
         titleFont: font,
-        labelFontSize: 18,
-        titleFontSize: 20,
+        labelFontSize: 20,
+        titleFontSize: 22,
+        titleFontWeight: "normal",
+        labelColor: "#262626",
+        titleColor: "#262626",
+        labelPadding: 8,
+        titlePadding: 12,
+        domainColor: "#aaaaaa",
+        gridColor: "#dedede",
+        ticks: false,
     },
-    legend: {
-        labelFont: font,
-        titleFont: font,
-        labelFontSize: 18,
-        titleFontSize: 20,
-    },
-    header: {
-        labelFont: font,
-        titleFont: font,
-        labelFontSize: 18,
-        titleFontSize: 20,
-    },
-    title: { font, fontSize: 24, subtitleFont: font, subtitleFontSize: 18 },
-    text: { font, fontSize: 18 },
-    range: {
-        category: [
-            "#3562a6",
-            "#be5b25",
-            "#338272",
-            "#8a5894",
-            "#857123",
-            "#b4465b",
-        ],
-    },
+    axisQuantitative: { grid: style.grid },
+    axisTemporal: { grid: style.grid },
+    legend: { labelFont: font, titleFont: font, labelFontSize: 20, titleFontSize: 22 },
+    header: { labelFont: font, titleFont: font, labelFontSize: 20, titleFontSize: 22 },
+    title: { font, fontSize: 24, subtitleFont: font, subtitleFontSize: 20 },
+    text: { font, fontSize: 20 },
+    mark: { color: style.category[0] },
+    line: { strokeWidth: 3.3 },
+    circle: { opacity: 0.8, stroke: "white", strokeWidth: 1 },
+    errorband: { opacity: 0.2 },
+    range: { category: style.category },
 };
 
 async function main() {

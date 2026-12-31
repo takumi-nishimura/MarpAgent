@@ -2,10 +2,11 @@ const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const { prepareVegaLiteSvg } = require("./vega-lite-svg");
 
+const { plotStyle } = require("./plot-style");
 const worker = path.join(__dirname, "vega-lite-worker.js");
 const modules = path.join(__dirname, "..", "node_modules");
 
-function renderVegaLiteSync(source, salt) {
+function renderVegaLiteSync(source, salt, style = plotStyle("")) {
     if (Buffer.byteLength(source) > 256 * 1024)
         throw new Error("Vega-Lite の入力が 256 KiB を超えています．");
     const result = spawnSync(
@@ -24,7 +25,7 @@ function renderVegaLiteSync(source, salt) {
             timeout: 5000,
             killSignal: "SIGKILL",
             maxBuffer: 2 * 1024 * 1024,
-            env: {},
+            env: { MARP_CHART_STYLE: JSON.stringify(style) },
             windowsHide: true,
         },
     );

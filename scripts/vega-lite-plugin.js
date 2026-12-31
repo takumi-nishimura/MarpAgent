@@ -22,6 +22,7 @@ function marpVegaLitePlugin(md) {
             const svg = renderVegaLiteSync(
                 token.content,
                 `line-${line}-block-${index}`,
+                md.plotStyle,
             );
             return `<div class="vega-lite-chart" data-marpagent-vega-lite="true">${svg}</div>\n`;
         } catch (cause) {

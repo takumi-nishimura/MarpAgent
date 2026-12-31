@@ -304,7 +304,7 @@ function pruneCache(directory) {
 
 function renderD2Sync(
     code,
-    { salt = "block-0", env = process.env, cwd = process.cwd() } = {},
+    { theme, colors, salt = "block-0", env = process.env, cwd = process.cwd() } = {},
 ) {
     const source = String(code);
     if (Buffer.byteLength(source) > INPUT_LIMIT)
@@ -329,7 +329,18 @@ function renderD2Sync(
         fontHashes.italic = hash(fs.readFileSync(font));
         fonts.push(`--font-italic=${font}`, `--font-mono-italic=${font}`);
     }
-    const input = PRELUDE + source;
+    // Keep the prelude on one line so source diagnostics retain their offsets.
+    const authoredTheme = /\b(?:theme-id|theme-overrides)\s*:/.test(source);
+    let prelude = PRELUDE;
+    if (colors && !authoredTheme) {
+        const entries = Object.entries(colors).map(([key, value]) => {
+            if (!/^(?:B1|B6|N7)$/.test(key) || typeof value !== "string" || !/^#[a-f0-9]{6}$/i.test(value))
+                throw new Error("Expected D2 colors B1, B6 or N7 in six-digit hex.");
+            return key + ': "' + value + '"';
+        });
+        prelude = PRELUDE.replace("layout-engine:", "theme-overrides: {" + entries.join("; ") + "}; layout-engine:");
+    }
+    const input = prelude + source;
     const args = [
         "--watch=false",
         "--bundle=false",
@@ -338,6 +349,7 @@ function renderD2Sync(
         "--no-xml-tag",
         `--salt=${hash(String(salt))}`,
         `--timeout=${Math.max(1, Math.ceil(runtime.timeoutMs / 1000))}`,
+        ...(theme !== undefined && !authoredTheme ? ["--theme=" + theme] : []),
         ...fonts,
         "-",
         "-",

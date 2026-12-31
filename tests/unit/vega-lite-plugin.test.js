@@ -82,3 +82,28 @@ test("SVG validation fails closed on active markup and external paint", () => {
             /SVG を拒否/,
         );
 });
+
+test("plots keep their typography and categories when the theme changes", () => {
+    const marp = require("../../src/slide-map").createConfiguredMarp();
+    const chart = fence({
+        ...spec,
+        mark: "line",
+        encoding: { ...spec.encoding, color: { field: "区分", type: "nominal" } },
+    });
+    function svg(theme, settings = "") {
+        const { html } = marp.render(`---\ntheme: ${theme}\n${settings}\n---\n${chart}`);
+        return html.match(/<svg [^>]*class="marks"[\s\S]*?<\/svg>/)[0];
+    }
+    const baseline = svg("lab");
+    assert.match(baseline, /Arial, Helvetica, Noto Sans JP/);
+    assert.match(baseline, /#dedede/i);
+    assert.match(baseline, /#4c72b0/i);
+    assert.match(baseline, /stroke-width="3.3"/);
+    for (const theme of ["muji", "toshiba", "folio"]) assert.equal(svg(theme), baseline);
+    const custom = svg("lab", "plotStyle: white\nplotPalette: colorblind");
+    assert.match(custom, /#0173b2/i);
+    assert.doesNotMatch(custom, /#dedede/i);
+    assert.equal(svg("lab"), baseline);
+    assert.throws(() => svg("lab", "plotStyle: typo"), /plotStyle/);
+    assert.throws(() => svg("lab", "plotPalette: [deep]"), /plotPalette/);
+});
