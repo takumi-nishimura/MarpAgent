@@ -2068,6 +2068,11 @@ section[data-marpagent-auto-body][data-marpit-pagination]:not(.title):not(:has(>
   }
 }
 section[data-logo-mode] {
+  --brand-bottom: 18px;
+  --brand-height: 24px;
+  &.title {
+    --brand-height: 48px;
+  }
   --logos-dark: none !important;
   --logos-light: none !important;
   > .slide-logos {
@@ -2088,7 +2093,7 @@ section[data-logo-mode] {
     & > img {
       display: block;
       width: auto;
-      height: var(--brand-height, 24px);
+      height: var(--brand-height);
       min-width: 0;
       margin: 0;
       padding: 0;
@@ -2103,21 +2108,18 @@ section[data-logo-mode] {
   }
   & > .brand-row {
     position: absolute;
-    bottom: 18px;
+    bottom: var(--brand-bottom);
     right: calc(var(--padding-x) + var(--number-slot, 0px));
     max-width: calc(100% - 2 * var(--padding-x) - var(--number-slot, 0px));
   }
-  &.title > .brand-row {
-    --brand-height: 48px;
-  }
   &:has(> .brand-row) > :is(.footnote, footer:not(.paper-footer)) {
-    bottom: 54px;
+    bottom: calc(var(--brand-bottom) + var(--brand-height) + 12px);
     left: var(--padding-x);
     right: var(--padding-x);
     margin-block: 0;
   }
   &:has(> .brand-row)[data-marpit-pagination]::after {
-    inset: auto var(--padding-x) 18px auto;
+    inset: auto var(--padding-x) var(--brand-bottom) auto;
     width: auto;
     line-height: 24px;
     padding: 0;
