@@ -387,3 +387,21 @@ test("Vault frontmatter retains the requested canvas size", (t) => {
         assert.equal(getCanvasSize(prepared.markdown), size);
     }
 });
+
+test("vault exports retain deck plot settings", (t) => {
+    const markdown = "---\nmarp: true\nplotPalette: colorblind\nplotStyle: white\n---\n## Results\n";
+    const prepared = prepareVaultInput({ ...fixture(t), markdown, distribution: true });
+    assert.match(prepared.markdown, /plotPalette: colorblind/);
+    assert.match(prepared.markdown, /plotStyle: white/);
+});
+
+test("stages only logo image paths and retains display policy", (t) => {
+    const options = fixture(t);
+    options.file("Writing/mark.png");
+    const markdown = "---\nmarp: true\nlogos:\n  - src: mark.png\n    internal: private\nlogoDisplay: cover-close\n---\n## Page";
+    const result = prepareVaultInput({ ...options, markdown, distribution: true });
+    assert.match(result.markdown, /cover-close/);
+    assert.doesNotMatch(result.markdown, /private|mark\.png/);
+    assert.match(result.markdown, /\.png/);
+    assert.throws(() => prepareVaultInput({ ...options, markdown: markdown.replace("mark.png", "../outside.png"), distribution: true }));
+});

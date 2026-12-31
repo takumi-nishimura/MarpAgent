@@ -53,6 +53,8 @@ function marpD2Plugin(md) {
                 throw error;
             }
             const svg = renderD2Sync(token.content, {
+                theme: md.figureStyle?.d2Theme,
+                colors: md.figureStyle?.d2Colors,
                 salt: `line-${location.line}-block-${location.ordinal}`,
                 cwd:
                     env?.marpagentD2Cwd ||

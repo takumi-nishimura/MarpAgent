@@ -566,6 +566,12 @@ section :is(.marpagent-column, .marpagent-align) > * {
   margin-block: 0;
 }
 
+/* Tighten compact columns above a figure without reducing type or the source gap. */
+section:where([data-marpagent-auto-body]:not(.title, [data-marpagent-scroll])) > :where(.body)
+  > :where(.marpagent-columns.text-sm:has(+ p > img:only-child, + figure)) > .marpagent-column {
+  gap: var(--box-gap, 0.25em);
+}
+
 section .marpagent-column > .marpagent-align:only-child {
   flex: 1;
 }

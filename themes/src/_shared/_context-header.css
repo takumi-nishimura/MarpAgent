@@ -55,6 +55,7 @@ section:where(:not(.title, :has(> .paper-header)):has(> .body)) {
   font-size: var(--text-slide-body, var(--text-body-md));
 }
 section:where(:not(.title, :has(> .paper-header)):has(> .body)) > h2,
+section:where([data-marpagent-auto-body]:not(.title, .divider, .closing, .blank, [data-marpagent-scroll], :has(> :is(h1,h2,h3,h4,h5,h6), > .paper-header))) > :where(.body) > h2:where(:first-of-type),
 section > :where(.toc-group) > h2 {
   font-size: var(--text-slide-heading, var(--text-headline-md, 1.5em));
 }

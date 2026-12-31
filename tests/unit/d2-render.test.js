@@ -288,3 +288,30 @@ test("mise shim resolves the selected binary in the original project and changes
     renderD2Sync("a", options);
     assert.equal(w.calls().filter((args) => args[0] !== "--version").length, 2);
 });
+
+test("D2 theme defaults participate in caching and respect explicit IDs", (t) => {
+    const w = workspace(t);
+    const options = { env: w.env, cwd: w.root };
+    for (const theme of [0, 0, 1])
+        renderD2Sync("a -> b", { ...options, theme });
+    renderD2Sync("vars: {d2-config: {theme-id: 2}}\na -> b", { ...options, theme: 1 });
+    const calls = w.calls().filter(args => args[0] !== "--version");
+    assert.equal(calls.length, 3);
+    assert.ok(calls[0].includes("--theme=0"));
+    assert.ok(calls[1].includes("--theme=1"));
+    assert.ok(!calls[2].some(arg => arg.startsWith("--theme=")));
+});
+
+test("D2 colors affect the cache and authored overrides stay independent", (t) => {
+    const w = workspace(t);
+    const options = { env: w.env, cwd: w.root, theme: 4 };
+    for (const B1 of ["#123456", "#abcdef"]) {
+        const colors = { B1 };
+        renderD2Sync("a -> b", { ...options, colors });
+        renderD2Sync('vars: {d2-config: {theme-overrides: {B1: "#111111"}}}\na -> b', { ...options, colors });
+    }
+    const calls = w.calls().filter(args => args[0] !== "--version");
+    assert.equal(calls.length, 3);
+    assert.ok(!calls[1].some(arg => arg.startsWith("--theme=")));
+    assert.throws(() => renderD2Sync("a", { ...options, colors: { B1: "invalid" } }), /six-digit hex/);
+});

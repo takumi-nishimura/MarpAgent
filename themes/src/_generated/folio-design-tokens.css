@@ -1,5 +1,6 @@
 /* Generated from designs/folio/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
 @theme {
+  --color-strong-ink: #135858;
   --color-primary: #142d30;
   --color-secondary: #475e60;
   --color-neutral: #f5f2e9;
@@ -15,14 +16,13 @@
   --font-body-md: "Noto Sans JP";
   --font-caption: "Noto Sans JP";
   --font-header-label: "Noto Sans JP";
-  --text-slide-heading: 46px;
   --text-display: 58px;
   --text-body-md: 28px;
   --text-caption: 22px;
   --text-header-label: 26px;
   --leading-display: 1.2;
   --leading-body-md: 1.55;
-  --leading-caption: 1.35;
+  --leading-caption: 1.3;
   --leading-header-label: 1.3;
   --tracking-display: -0.035em;
   --tracking-header-label: 0em;

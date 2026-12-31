@@ -10,6 +10,12 @@ const { conversionTimeout, runConversion } = require("../src/conversion-runtime"
 
 enforceSupportedNodeRuntime();
 
+if (process.argv[2] === "theme") {
+  try { require("../src/theme-cli").run(process.argv.slice(3)); }
+  catch (error) { console.error("Error: " + error.message); process.exitCode = 1; }
+  return;
+}
+
 // Asset subcommands have their own options and do not start a render process.
 if (process.argv[2] === "assets") {
   require("../src/assets-cli").runAssetsCli(process.argv.slice(3));
@@ -22,6 +28,7 @@ const configPath = path.join(repoRoot, "marp.config.js");
 
 function printUsage() {
   console.log(`Usage: marpx [options] <file> [page]
+       marpx theme list | theme <new|validate|preview> <name>
        marpx assets <list|search|doctor|reuse> [options]
 
 Options:

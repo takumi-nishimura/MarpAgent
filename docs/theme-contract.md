@@ -6,7 +6,7 @@ tokens and rationale live in `designs/<name>/DESIGN.md`.
 
 ## Source Of Truth
 
-Theme source lives in `themes/src/`. Compiled CSS in `themes/*.css` is generated
+Compiled theme source lives in `themes/src/`. Compiled CSS in `themes/*.css` is generated
 from that source and must be regenerated with `marpx --theme` after theme source
 changes. `npm test` rebuilds every theme to a temporary path and fails when the
 result differs from the tracked `themes/<name>.css`.
@@ -36,7 +36,7 @@ A design is the visual identity described by `designs/<name>/DESIGN.md`.
 A Marp theme entry is a CSS file that Marp can select with `theme:`.
 Those are intentionally separate concepts.
 
-The built-in themes are `lab` (default), `folio`, `muji` and `toshiba`.
+The compiled themes are `lab` (default), `folio`, `muji` and `toshiba`.
 All four support these canvas families.
 
 - Widescreen slides use `size: 16:9`.
@@ -50,6 +50,33 @@ theme or `class:` mode. Custom pixel sizes are injected into the active theme
 metadata at render time by `src/canvas-size.js`; they are not separate compiled
 theme files. Future designs should add a new `designs/<name>/DESIGN.md` and
 matching generated token file before remapping canvas behavior.
+
+## Runtime packages
+
+Swiss under `themes/packages/swiss/` is the public example. User packages
+use the same loader with [separate roots](usage.md#personal-theme-packages).
+The repository build and token generator operate only on compiled themes.
+Never add personal examples, images or generated private CSS to public fixtures.
+
+- `theme.css` is the entry point. Use quoted relative CSS imports and local
+  SVG, PNG, JPEG or WebP URLs. Imports are resolved recursively. Local files
+  must stay inside the package after symlink resolution. Images become data URLs.
+- `DESIGN.md` front matter may select a compiled `base`. Its compiled CSS is
+  loaded first and given the package name. Use explicit selectors for custom
+  covers because selectors tied to the original theme name stay unchanged.
+  Standalone packages must supply their own matching Marp theme declaration.
+- `figures.d2Theme` selects a numeric D2 theme. Optional `figures.d2Colors`
+  accepts six-digit hex values for B1 (outline), B6 (fill) and N7 (background).
+  An authored D2 theme ID or theme override takes precedence over both defaults.
+  The compiler arguments and D2 input participate in the cache key.
+- Vega-Lite follows [deck plot settings](markdown-native.md#plot-settings).
+  Legacy `figures.category` and `figures.font` entries have no effect.
+  External images and SVGs keep their own styles.
+- `example.md` selects the package by name for preview and strict validation.
+  Check title, normal, divider, closing and blank slides. Paper and scrolling
+  pages retain their existing layout rules.
+- Use `marpx theme new <name>` for a personal package. The legacy
+  `--theme-new` command below creates repository sources.
 
 ## Theme Creation Boundary
 
@@ -71,10 +98,9 @@ After scaffolding, edit `DESIGN.md` first. Literal design values belong there,
 not in `themes/src/<name>.css`. Compile with `marpx --theme <name>`
 only after the design rationale and tokens have been adapted from the source.
 
-Use `typography.display` for the standard cover, `typography.slide-heading`
-for an ordinary `##` page heading and `typography.body-md` for the reading
-size. A design can set `slide-body` and `slide-table` for projection.
-Both fall back to `body-md`. Test the same Markdown with a long heading,
+Use `typography.display` for the standard cover and `typography.body-md` for reading text.
+Ordinary slides share `themes/src/_shared/_slide-type.css`. Keep projection
+sizes out of individual designs and `type-*` choices. Test the same Markdown with a long heading,
 a captioned figure and a [code example](markdown-native.md#code-beside-an-explanation).
 This makes it easier to spot a change in available height or line breaks
 before adding any overrides.
@@ -86,8 +112,8 @@ See the [authoring example](usage.md#combine-a-frame-cover-palette-and-type).
 
 - `cover-<name>` on a `title` slide uses the named cover's colors, typography
   and composition. `cover-plain` and `cover-photo` retain the base identity.
-- `type-<name>` selects the regular `##` heading and body font stacks, scale,
-  weights, tracking and leading, together with table scale and line height
+- `type-<name>` selects the regular `##` heading and body font stacks,
+  weights, tracking and leading, together with table line height
   and the reading size for code beside prose. It also applies to a centered
   contents heading. Captions, context labels and footnotes keep their
   component-specific sizing.
@@ -265,8 +291,15 @@ runtime. Title, paper, and `_scroll` slides keep their existing layout systems.
 Use `autoBody: false` to preserve legacy flow for an unwrapped deck.
 In Lab's regular frame,
 the horizontal inset is 5% capped at 64px, the context header is 52px high with
-26px text, and header clearance is 24px. These are design tokens, not deck-local
-offsets. Title, paper, and scroll retain their existing frame geometry.
+26px text. For ordinary slides with a direct H2, the context label aligns to
+the body inset. The band starts 12px from the top and ends 18px above the heading.
+Without a band, the top of the heading line box sits at 32px in lab, 34px in
+folio, 30px in muji and 26px in toshiba. These optical corrections account for
+the font and line height without changing the body bottom reserve.
+Captions follow the figure's leading edge except in folio, where they are centered.
+The first table column aligns to the text edge except in toshiba, which retains
+an inset for its tinted cells. These rules also apply without pagination.
+Title, paper, and scroll retain their existing frame geometry.
 
 ```markdown
 ## Result and interpretation
@@ -482,11 +515,12 @@ set semantic type roles; `--lab-table-header`, `--lab-table-stripe`, and
 These variables belong to lab slides. The existing font-family overrides remain
 `--font-body` and `--font-display`; named color schemes retain their colors.
 
-Regular Lab slides use 44px page headings, 32px body type and 28px tables.
-Legacy flow uses 26px body type and 22.75px tables. A Markdown code row
-uses 26px for the explanation and 22.75px for the listing. Strong text uses
-weight 700. Standard figure captions use 19.5px type with line height 1.3,
-and footnotes use 14px type with line height 1.4.
+Regular slides in lab, folio, muji and toshiba use 40px page headings,
+30px body type, 1.08em subheadings, 28px tables, 22px captions and 15px footnotes.
+Use `<!-- _class: normal compact -->` for a 22px table on a dense slide.
+A Markdown code row uses 26px for the explanation and 22px for the listing.
+Lab legacy flow uses 26px body type and 22.75px tables. Strong text in
+Lab uses weight 700.
 Family declarations alone do not prove that Japanese glyphs loaded.
 These defaults can alter wrapping and available space even when column
 order, grouping and alignment stay the same.
@@ -558,8 +592,12 @@ in frontmatter to preserve their original flow. This transformation runs on pars
 tokens, shared by preview, export, and validation through the configured engine.
 
 A page heading is the default title. Optional context headers identify a section
-across multiple pages; do not copy the page title into them. On ordinary
-slides without headers, `.slide-logos` displays decorative logos in the bottom
+across multiple pages; do not copy the page title into them. [Ordered logos](usage.md#slide-logos) use a flex row with a 20px gap.
+Images retain their aspect ratio at 28px in context headers, 24px at the bottom
+and 48px on covers. Numbered slides reserve 82px outside the row.
+The automatic body reserves space above both the row and the source text.
+
+For legacy CSS logos on ordinary slides without headers, `.slide-logos` displays decorative logos in the bottom
 safe area (24px high, right aligned); the footer uses the left part of that area.
 No empty header or header-height clearance is introduced. Existing headers keep
 their theme-specific logo treatment. Check unusually wide logos and long footers

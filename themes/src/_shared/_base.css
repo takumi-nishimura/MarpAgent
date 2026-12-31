@@ -185,10 +185,10 @@ section:not(.title) > header:not(.paper-header) + * {
 section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> .paper-header)):has(> .body) {
   display: flex;
   flex-direction: column;
-  padding-top: var(--body-top-gap);
+  padding-top: calc(var(--body-top-gap) + var(--heading-top-adjust, 0px));
 }
 section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> .paper-header)):has(> .body):has(> header) {
-  padding-top: 0;
+  padding-top: var(--context-top, 0px);
 }
 section:not(.title):not([data-marpagent-scroll="true"]):not(:has(> .paper-header)):has(> .body) > :not(.body) {
   flex-shrink: 0;

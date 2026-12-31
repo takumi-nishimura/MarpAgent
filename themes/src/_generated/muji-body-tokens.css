@@ -1,8 +1,5 @@
 /* Generated from designs/muji/DESIGN.md by scripts/generate-design-tokens.js. Do not edit. */
 section.type-muji:where(:has(> .body):not(.title, :has(> .paper-header))) {
-  --text-slide-heading: 40px;
-  --text-slide-body: 30px;
-  --text-slide-table: 27px;
   --type-reading-size: 24px;
   --type-heading-font: "Helvetica Neue";
   --type-heading-weight: 700;
@@ -23,7 +20,8 @@ section.palette-muji:where(:has(> .body):not(.title, :has(> .paper-header))) {
   --color-strong: #7f0019;
   --bg-gray-5: #f5f5f5;
   --palette-link: var(--fg);
-  --palette-table-header: #f5f5f5;
+  --palette-table-header: transparent;
+  --palette-table-ink: var(--fg);
   --palette-invert-text: #ffffff;
   --palette-invert-bg: #3c3c43;
   --palette-invert-muted: #c4c4c6;

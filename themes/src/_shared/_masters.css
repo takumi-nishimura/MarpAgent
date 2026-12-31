@@ -1,0 +1,14 @@
+/* Explicit roles only. Leave the paper and scrolling contracts intact. */
+section:is(.divider,.closing,.blank):where(:not(:has(> .paper-header),[data-marpagent-scroll])) {
+  &.blank { background: var(--bg); }
+  &:is(.divider,.closing) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    & > :is(h1,h2) { font-family: var(--font-display); font-size: var(--text-display,2em); }
+    & > .body:empty { display:none; }
+  }
+  &:where(.divider) > :is(h1,h2) { border-top: 3px solid var(--highlight); padding-top: .5em; }
+  &:where(.closing) > :is(h1,h2) { text-align: center; }
+}
+@import "./_identity.css";

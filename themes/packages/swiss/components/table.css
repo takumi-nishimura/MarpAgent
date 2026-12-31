@@ -1,0 +1,8 @@
+section:not(.invert) .body table th {
+    background: #151515;
+    color: white;
+}
+section .body figcaption {
+    border-top: 2px solid;
+    text-align: left;
+}

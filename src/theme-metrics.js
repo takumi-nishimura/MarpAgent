@@ -109,7 +109,7 @@ function measureThemeInPage(sections) {
     const figures = [];
     for (const element of section.querySelectorAll("img, video, svg, canvas")) {
       if (element.parentElement.closest("svg") !== section.closest("svg")) continue;
-      if (element.closest("header, footer, mjx-container, .katex, math, .slide-logos, .logos, .logo, [role=presentation]")) continue;
+      if (element.closest("header, footer, mjx-container, .katex, math, .slide-logos, .brand-row, .logos, .logo, [role=presentation]")) continue;
       if (!visible(element) || (element instanceof HTMLImageElement && !element.naturalWidth)) continue;
       figures.push(measureFigure(element, section, canvas, scale));
     }

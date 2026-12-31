@@ -2,6 +2,8 @@
 @import "../_generated/muji-body-tokens.css";
 @import "../_generated/toshiba-body-tokens.css";
 @import "../_generated/folio-body-tokens.css";
+@import "./_slide-type.css";
+@import "./_branding.css";
 
 /* Scope projection choices to ordinary bodies, including centered contents.
    Titles, paper, scrolling appendices and legacy flow keep their own scales. */
@@ -18,6 +20,7 @@ section:not(.title):where(:has(> .body):not(:has(> .paper-header))):is(.type-lab
   }
 
   &.type-folio {
+    --type-fallback: "Hiragino Mincho ProN", "Yu Mincho", serif;
     --type-heading-fallback: "Hiragino Mincho ProN", "Yu Mincho", serif;
   }
 
@@ -68,6 +71,7 @@ section:not(.title):where(:has(> .body):not(:has(> .paper-header))):is(.palette-
   > .body strong { color: var(--color-strong); }
   > .body table { color: var(--fg); }
   > .body :is(th, td) { border-color: var(--palette-rule); }
+  &.palette-toshiba:not(.invert) > .body th { color: var(--palette-table-ink); }
   > .body th { background-color: var(--palette-table-header); }
   > .body tbody tr:nth-child(even) { background-color: var(--palette-stripe); }
 }

@@ -1,5 +1,4 @@
-const fs = require("node:fs");
-const path = require("node:path");
+const { registry, loadTheme } = require("./theme-registry");
 const { Parser } = require("htmlparser2");
 const postcss = require("postcss");
 const selectorParser = require("postcss-selector-parser");
@@ -8,7 +7,6 @@ const { parseSource } = require("./markdown-source");
 const { normalizeMarkdown } = require("./markdown-input");
 const { buildSlideMap, createConfiguredMarp } = require("./slide-map");
 
-const THEME_DIR = path.join(__dirname, "..", "themes");
 const DYNAMIC_CLASS = /\$\{|\{\{|<%|\[\[/;
 const CLASS_BINDING =
     /^(?::class|v-bind:class|\[class(?:\.[^\]]+)?\]|class:.*)$/i;
@@ -183,11 +181,12 @@ function collectHtml(source, slideMap) {
 function parseDirectives(source) {
     const marp = createConfiguredMarp();
     const themes = new Map();
-    for (const file of fs
-        .readdirSync(THEME_DIR)
-        .filter((name) => name.endsWith(".css"))) {
-        const css = fs.readFileSync(path.join(THEME_DIR, file), "utf8");
+    const selected = require("./canvas-size").readFrontmatterValue(source, "theme");
+    const available = registry();
+    for (const entry of available.values()) {
+        if (!entry.css && entry.name !== selected) continue;
         try {
+            const { css } = loadTheme(entry.name, available);
             const theme = marp.themeSet.add(css);
             themes.set(theme.name, css);
         } catch {
